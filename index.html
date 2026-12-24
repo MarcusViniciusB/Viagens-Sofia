@@ -683,10 +683,7 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPT PRINCIPAL -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+    <script>
         // =====================================================================
         // 1. DADOS DAS 36 CIDADES TURÍSTICAS DE MINAS GERAIS (distBH em km)
         // =====================================================================
@@ -805,16 +802,503 @@
         let pinchLastMidX = 0;
         let pinchLastMidY = 0;
 
-        // Firebase
-        const COLLECTION_NAME = "cidades_minas";
+        // Cache Local
         const LOCAL_CACHE_KEY = "nosso_mapa_de_minas_cache_v1";
-        let db = null;
 
         // Referências DOM
         const viewport = document.getElementById("viewport");
         const panZoomLayer = document.getElementById("pan-zoom-layer");
         const mapStage = document.getElementById("map-stage");
         const pinsLayer = document.getElementById("pins-layer");
+
+        // =====================================================================
+        // 4. UTILITÁRIOS DE DISTÂNCIA, ZOOM, PAN E RENDERIZAÇÃO
+        // =====================================================================
+        function estimateDistBH(x, y) {
+            const dx = (x - BH_COORDS.x) * 12.2;
+            const dy = (y - BH_COORDS.y) * 9.8;
+            return Math.max(5, Math.round(Math.hypot(dx, dy)));
+        }
+
+        function computeInitialZoom() {
+            const vw = viewport.clientWidth || window.innerWidth;
+            const vh = viewport.clientHeight || window.innerHeight;
+            const fitX = (vw * 0.92) / MAP_WIDTH;
+            const fitY = (vh * 0.90) / MAP_HEIGHT;
+            return Math.max(MIN_ZOOM, Math.min(1.1, Number(Math.min(fitX, fitY).toFixed(2))));
+        }
+
+        function clampPan() {
+            const vw = viewport.clientWidth || window.innerWidth;
+            const vh = viewport.clientHeight || window.innerHeight;
+            const scaledW = MAP_WIDTH * zoom;
+            const scaledH = MAP_HEIGHT * zoom;
+            const marginX = Math.max(120, vw * 0.28);
+            const marginY = Math.max(100, vh * 0.25);
+            const maxX = Math.max(0, (scaledW - vw) / 2) + marginX;
+            const maxY = Math.max(0, (scaledH - vh) / 2) + marginY;
+            panX = Math.max(-maxX, Math.min(maxX, panX));
+            panY = Math.max(-maxY, Math.min(maxY, panY));
+        }
+
+        function applyTransform(smooth = false) {
+            clampPan();
+            panZoomLayer.style.transition = smooth ? "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+            panZoomLayer.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
+
+            // Escala proporcional inversa dos ícones
+            const invScale = zoom >= 1
+                ? Math.max(0.32, Math.min(1, 1 / Math.pow(zoom, 0.72)))
+                : Math.min(1.18, 1 / Math.pow(zoom, 0.35));
+            pinsLayer.style.setProperty("--pin-scale", invScale.toFixed(3));
+            viewport.classList.toggle("zoom-far", zoom < 1.35);
+        }
+
+        function zoomAtPoint(newZoom, clientX, clientY, smooth = false) {
+            const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+            const rect = viewport.getBoundingClientRect();
+            const cx = clientX - rect.left - rect.width / 2;
+            const cy = clientY - rect.top - rect.height / 2;
+            const factor = clamped / zoom;
+            panX = cx - (cx - panX) * factor;
+            panY = cy - (cy - panY) * factor;
+            zoom = clamped;
+            applyTransform(smooth);
+        }
+
+        function focusOnPlace(place) {
+            const targetZoom = Math.max(zoom, 2.2);
+            zoom = Math.min(MAX_ZOOM, targetZoom);
+            const offsetX = ((place.x / 100) - 0.5) * MAP_WIDTH;
+            const offsetY = ((place.y / 100) - 0.5) * MAP_HEIGHT;
+            panX = -offsetX * zoom;
+            panY = -offsetY * zoom;
+            applyTransform(true);
+            openPanel(place.id);
+        }
+
+        // Controles de View (2.5D / 2D)
+        document.getElementById("btn-toggle-view").addEventListener("click", () => {
+            is25D = !is25D;
+            viewport.classList.toggle("view-25d", is25D);
+            viewport.classList.toggle("view-2d", !is25D);
+            document.getElementById("view-icon").textContent = is25D ? "🧊" : "🗺️";
+            document.getElementById("view-label").textContent = is25D ? "Visão 2.5D" : "Visão 2D";
+        });
+
+        // Botões flutuantes de Zoom
+        document.getElementById("btn-zoom-in").addEventListener("click", () => {
+            const rect = viewport.getBoundingClientRect();
+            zoomAtPoint(zoom * 1.3, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+        });
+        document.getElementById("btn-zoom-out").addEventListener("click", () => {
+            const rect = viewport.getBoundingClientRect();
+            zoomAtPoint(zoom / 1.3, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+        });
+        document.getElementById("btn-zoom-reset").addEventListener("click", () => {
+            zoom = computeInitialZoom();
+            panX = 0;
+            panY = 0;
+            applyTransform(true);
+        });
+
+        // Zoom por Scroll do Mouse focado no cursor
+        viewport.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 1.14 : 0.88;
+            zoomAtPoint(zoom * delta, e.clientX, e.clientY, false);
+        }, { passive: false });
+
+        // Arrastar com Mouse
+        viewport.addEventListener("mousedown", (e) => {
+            if (e.button !== 0 || isAddMode) return;
+            isDragging = true;
+            hasDragged = false;
+            dragStartX = e.clientX - panX;
+            dragStartY = e.clientY - panY;
+        });
+        window.addEventListener("mousemove", (e) => {
+            if (!isDragging) return;
+            const nx = e.clientX - dragStartX;
+            const ny = e.clientY - dragStartY;
+            if (Math.hypot(nx - panX, ny - panY) > 3) hasDragged = true;
+            panX = nx;
+            panY = ny;
+            applyTransform(false);
+        });
+        window.addEventListener("mouseup", () => { isDragging = false; });
+
+        // Touch: Arrastar com 1 dedo e Pinça com 2 dedos
+        function getTouchDist(t1, t2) {
+            return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        }
+        function getTouchMid(t1, t2) {
+            return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+        }
+
+        viewport.addEventListener("touchstart", (e) => {
+            if (isAddMode) return;
+            if (e.touches.length === 2) {
+                isPinching = true;
+                isDragging = false;
+                pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+                pinchStartZoom = zoom;
+                const mid = getTouchMid(e.touches[0], e.touches[1]);
+                pinchLastMidX = mid.x;
+                pinchLastMidY = mid.y;
+            } else if (e.touches.length === 1) {
+                isPinching = false;
+                isDragging = true;
+                hasDragged = false;
+                dragStartX = e.touches[0].clientX - panX;
+                dragStartY = e.touches[0].clientY - panY;
+            }
+        }, { passive: true });
+
+        viewport.addEventListener("touchmove", (e) => {
+            if (e.touches.length === 2 && isPinching) {
+                e.preventDefault();
+                const dist = getTouchDist(e.touches[0], e.touches[1]);
+                const mid = getTouchMid(e.touches[0], e.touches[1]);
+                panX += mid.x - pinchLastMidX;
+                panY += mid.y - pinchLastMidY;
+                pinchLastMidX = mid.x;
+                pinchLastMidY = mid.y;
+                const targetZoom = pinchStartZoom * (dist / (pinchStartDist || 1));
+                zoomAtPoint(targetZoom, mid.x, mid.y, false);
+            } else if (e.touches.length === 1 && isDragging) {
+                e.preventDefault();
+                const nx = e.touches[0].clientX - dragStartX;
+                const ny = e.touches[0].clientY - dragStartY;
+                if (Math.hypot(nx - panX, ny - panY) > 4) hasDragged = true;
+                panX = nx;
+                panY = ny;
+                applyTransform(false);
+            }
+        }, { passive: false });
+
+        viewport.addEventListener("touchend", (e) => {
+            if (e.touches.length < 2) isPinching = false;
+            if (e.touches.length === 1) {
+                isDragging = true;
+                dragStartX = e.touches[0].clientX - panX;
+                dragStartY = e.touches[0].clientY - panY;
+            } else if (e.touches.length === 0) {
+                isDragging = false;
+            }
+        });
+
+        window.addEventListener("resize", () => applyTransform(false));
+
+        // Renderização dos marcadores no mapa
+        function matchesFilterAndSearch(place) {
+            if (activeFilter !== "all" && place.status !== activeFilter) return false;
+            if (searchQuery.trim()) {
+                const q = searchQuery.trim().toLowerCase();
+                return place.name.toLowerCase().includes(q) || (place.region || "").toLowerCase().includes(q);
+            }
+            return true;
+        }
+
+        function renderMarkers() {
+            pinsLayer.innerHTML = "";
+            placesMap.forEach((place) => {
+                const pin = document.createElement("div");
+                const isSelected = place.id === selectedPlaceId;
+                const visible = matchesFilterAndSearch(place);
+                const hasStatus = place.status === "visited" || place.status === "wishlist";
+
+                pin.className = `city-pin ${place.priority ? "" : "secondary-city"} ${isSelected ? "selected" : ""} ${visible ? "" : "dimmed"} ${hasStatus ? "has-status" : ""}`;
+                pin.style.left = `${place.x}%`;
+                pin.style.top = `${place.y}%`;
+
+                const statusBadge = place.status === "visited"
+                    ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-serra border border-ink text-[9px] flex items-center justify-center shadow">✓</span>`
+                    : place.status === "wishlist"
+                    ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ouro border border-ink text-[9px] flex items-center justify-center shadow">★</span>`
+                    : "";
+
+                const distLabel = place.distBH === 0 ? "Ponto de partida" : `${place.distBH} km de BH`;
+
+                pin.innerHTML = `
+                    <div class="city-pin-body">
+                        <div class="city-tooltip">
+                            <div class="text-xs font-bold leading-tight">${place.name}</div>
+                            <div class="text-[10px] font-bold text-ouro">🚗 ${distLabel}</div>
+                        </div>
+                        <div class="city-pin-visual relative w-11 h-11 flex items-center justify-center">
+                            <svg viewBox="-18 -30 36 38" class="w-11 h-11 drop-shadow-[0_3px_2px_rgba(45,36,30,0.3)]">${getIconSvg(place.icon)}</svg>
+                            ${statusBadge}
+                        </div>
+                        <span class="city-pin-label">${place.name}</span>
+                    </div>
+                `;
+
+                pin.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (hasDragged || isAddMode) return;
+                    openPanel(place.id);
+                });
+
+                pinsLayer.appendChild(pin);
+            });
+        }
+
+        function renderCityList() {
+            const container = document.getElementById("city-list-container");
+            if (!container) return;
+
+            let list = Array.from(placesMap.values()).filter(matchesFilterAndSearch);
+            list.sort((a, b) => {
+                if (currentSort === "distance-asc") return (a.distBH ?? 0) - (b.distBH ?? 0);
+                if (currentSort === "distance-desc") return (b.distBH ?? 0) - (a.distBH ?? 0);
+                if (currentSort === "region") return (a.region || "").localeCompare(b.region || "") || a.name.localeCompare(b.name);
+                return a.name.localeCompare(b.name);
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-sm font-bold text-ink/50">Nenhuma cidade encontrada.</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            list.forEach(place => {
+                const photoCount = Array.isArray(place.photos) ? place.photos.length : 0;
+                const statusChip = place.status === "visited"
+                    ? `<span class="px-2 py-0.5 rounded-full bg-serra/20 border border-serraDark text-[10px] font-extrabold text-serraDark">🏆 Visitado</span>`
+                    : place.status === "wishlist"
+                    ? `<span class="px-2 py-0.5 rounded-full bg-ouro/35 border border-ink/40 text-[10px] font-extrabold text-ink">⭐ Quero ir</span>`
+                    : "";
+
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "w-full text-left bg-white hover:bg-creme border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_#2D241E] transition-transform active:translate-y-0.5 flex items-center gap-2.5";
+                item.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl bg-creme border border-ink flex items-center justify-center shrink-0">
+                        <svg viewBox="-18 -30 36 38" class="w-8 h-8">${getIconSvg(place.icon)}</svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-cartoon font-bold text-sm text-ink truncate">${place.name}</div>
+                        <div class="text-[11px] font-bold text-ink/60 truncate">${place.region}</div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span class="px-2 py-0.5 rounded-full bg-ouro/30 border border-ink/30 text-[10px] font-extrabold text-ink">🚗 ${place.distBH} km</span>
+                            ${statusChip}
+                            ${photoCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-ceu border border-ink/30 text-[10px] font-extrabold text-ink">📷 ${photoCount}</span>` : ""}
+                        </div>
+                    </div>
+                `;
+                item.addEventListener("click", () => {
+                    closeListDrawer();
+                    focusOnPlace(place);
+                });
+                container.appendChild(item);
+            });
+        }
+
+        function updateStats() {
+            const all = Array.from(placesMap.values());
+            const total = all.length;
+            const visited = all.filter(p => p.status === "visited").length;
+            const wishlist = all.filter(p => p.status === "wishlist").length;
+            const pct = total > 0 ? Math.round((visited / total) * 100) : 0;
+
+            document.getElementById("progress-text").textContent = `${visited} / ${total} visitadas`;
+            document.getElementById("wishlist-count").textContent = `⭐ ${wishlist} quero ir`;
+            document.getElementById("progress-percent").textContent = `${pct}%`;
+            document.getElementById("progress-bar").style.width = `${pct}%`;
+        }
+
+        function openPanel(id) {
+            const place = placesMap.get(id);
+            if (!place) return;
+            selectedPlaceId = id;
+            syncPanelWithPlace(place);
+            document.getElementById("city-panel").classList.remove("translate-x-[120%]");
+            renderMarkers();
+        }
+
+        function closePanel() {
+            selectedPlaceId = null;
+            document.getElementById("city-panel").classList.add("translate-x-[120%]");
+            renderMarkers();
+        }
+
+        function syncPanelWithPlace(place) {
+            document.getElementById("panel-icon").innerHTML = `<svg viewBox="-18 -30 36 38" class="w-10 h-10">${getIconSvg(place.icon)}</svg>`;
+            document.getElementById("panel-region").textContent = place.region || "Minas Gerais";
+            document.getElementById("panel-name").textContent = place.name;
+            document.getElementById("panel-distance").textContent = place.distBH === 0 ? "📍 Ponto de partida (BH)" : `🚗 ${place.distBH} km de BH`;
+            document.getElementById("panel-highlights").textContent = place.highlights || "";
+            document.getElementById("diary-date").value = place.date || "";
+            document.getElementById("diary-notes").value = place.notes || "";
+            document.getElementById("delete-custom-wrapper").classList.toggle("hidden", !place.isCustom);
+
+            document.querySelectorAll(".status-btn").forEach(btn => {
+                const active = btn.dataset.status === place.status;
+                btn.classList.toggle("bg-ouro", active && place.status === "wishlist");
+                btn.classList.toggle("bg-serra", active && place.status === "visited");
+                btn.classList.toggle("text-white", active && place.status === "visited");
+                btn.classList.toggle("bg-white", !active);
+                btn.classList.toggle("scale-[1.03]", active);
+            });
+
+            renderRating(place.rating || 0);
+            renderPhotos(place);
+        }
+
+        function renderRating(currentRating) {
+            const container = document.getElementById("rating-container");
+            container.innerHTML = "";
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "text-2xl transition-transform hover:scale-125 focus:outline-none";
+                btn.textContent = i <= currentRating ? "💖" : "🤍";
+                btn.addEventListener("click", () => {
+                    if (!selectedPlaceId) return;
+                    const place = placesMap.get(selectedPlaceId);
+                    if (!place) return;
+                    place.rating = place.rating === i ? 0 : i;
+                    renderRating(place.rating);
+                    savePlaceToCloud(place);
+                });
+                container.appendChild(btn);
+            }
+        }
+
+        // Galeria de fotos com compressão Canvas (máx. 800px, JPEG 0.72)
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const MAX = 800;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > MAX || h > MAX) {
+                            if (w >= h) { h = Math.round((h * MAX) / w); w = MAX; }
+                            else { w = Math.round((w * MAX) / h); h = MAX; }
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", 0.72));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPhotos(place) {
+            const grid = document.getElementById("photos-grid");
+            const countLabel = document.getElementById("photos-count-label");
+            const photos = Array.isArray(place.photos) ? place.photos : [];
+            countLabel.textContent = photos.length === 0 ? "Nenhuma foto ainda" : `${photos.length} foto${photos.length > 1 ? "s" : ""}`;
+            grid.innerHTML = "";
+
+            photos.forEach((photo, idx) => {
+                const card = document.createElement("div");
+                card.className = "bg-creme border-2 border-ink rounded-xl overflow-hidden flex flex-col";
+                card.innerHTML = `
+                    <div class="relative aspect-square bg-ink/10 cursor-pointer overflow-hidden">
+                        <img src="${photo.url}" alt="Foto" class="w-full h-full object-cover">
+                        <button type="button" data-del="${idx}" title="Excluir foto" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>
+                    </div>
+                    <input type="text" data-cap="${idx}" value="${(photo.caption || "").replace(/"/g, "&quot;")}" placeholder="Legenda..." class="w-full px-2 py-1 text-[11px] font-bold bg-white border-t border-ink/20 focus:outline-none">
+                `;
+                card.querySelector("img").addEventListener("click", () => openLightbox(idx));
+                card.querySelector(`[data-del="${idx}"]`).addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    place.photos.splice(idx, 1);
+                    renderPhotos(place);
+                    renderCityList();
+                    savePlaceToCloud(place);
+                });
+                const capInput = card.querySelector(`[data-cap="${idx}"]`);
+                capInput.addEventListener("change", () => {
+                    place.photos[idx].caption = capInput.value.trim();
+                    savePlaceToCloud(place);
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById("photo-upload-input").addEventListener("change", async (e) => {
+            if (!selectedPlaceId) return;
+            const place = placesMap.get(selectedPlaceId);
+            if (!place) return;
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            const statusEl = document.getElementById("photo-compress-status");
+            statusEl.classList.remove("hidden");
+            if (!Array.isArray(place.photos)) place.photos = [];
+
+            try {
+                for (const file of files) {
+                    const dataUrl = await compressImage(file);
+                    place.photos.push({ url: dataUrl, caption: "" });
+                }
+                renderPhotos(place);
+                renderCityList();
+                savePlaceToCloud(place);
+                showToast(`📸 ${files.length} foto(s) adicionada(s)!`);
+            } catch (err) {
+                console.error("Erro ao comprimir foto:", err);
+                showToast("Não foi possível carregar uma das imagens.");
+            } finally {
+                statusEl.classList.add("hidden");
+                e.target.value = "";
+            }
+        });
+
+        function openLightbox(index) {
+            if (!selectedPlaceId) return;
+            const place = placesMap.get(selectedPlaceId);
+            if (!place || !Array.isArray(place.photos) || !place.photos.length) return;
+            lightboxIndex = index;
+            updateLightbox();
+            const modal = document.getElementById("lightbox-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById("lightbox-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function updateLightbox() {
+            const place = placesMap.get(selectedPlaceId);
+            if (!place || !place.photos.length) return;
+            const p = place.photos[lightboxIndex];
+            document.getElementById("lightbox-img").src = p.url;
+            document.getElementById("lightbox-counter").textContent = `${lightboxIndex + 1} / ${place.photos.length}`;
+            document.getElementById("lightbox-caption").textContent = p.caption || place.name;
+        }
+
+        document.getElementById("btn-lightbox-close").addEventListener("click", closeLightbox);
+        document.getElementById("btn-lightbox-prev").addEventListener("click", () => {
+            const place = placesMap.get(selectedPlaceId);
+            if (!place || !place.photos.length) return;
+            lightboxIndex = (lightboxIndex - 1 + place.photos.length) % place.photos.length;
+            updateLightbox();
+        });
+        document.getElementById("btn-lightbox-next").addEventListener("click", () => {
+            const place = placesMap.get(selectedPlaceId);
+            if (!place || !place.photos.length) return;
+            lightboxIndex = (lightboxIndex + 1) % place.photos.length;
+            updateLightbox();
+        });
+        document.getElementById("lightbox-modal").addEventListener("click", (e) => {
+            if (e.target.id === "lightbox-modal") closeLightbox();
+        });
 
         // =====================================================================
         // 5. CARREGAMENTO SÍNCRONO DAS 36 CIDADES + CACHE LOCAL
@@ -896,9 +1380,9 @@
                 if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
                 if (syncText) syncText.textContent = "Salvando...";
             } else {
-                if (headerBadge) headerBadge.innerHTML = `<span>🔴</span><span>Offline</span>`;
-                if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-                if (syncText) syncText.textContent = "Offline (cache local)";
+                if (headerBadge) headerBadge.innerHTML = `<span>🟠</span><span>Modo Local</span>`;
+                if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+                if (syncText) syncText.textContent = "Modo Local";
             }
         }
 
@@ -1420,6 +1904,86 @@
         // =====================================================================
         // 12. INICIALIZAÇÃO IMEDIATA E SÍNCRONA
         // =====================================================================
+        // 11. PONTE DESACOPLADA COM A NUVEM (FIREBASE OPCIONAL)
+        // =====================================================================
+        function savePlaceToCloud(place) {
+            saveToLocalCache();
+            showSaveIndicator();
+            const payload = {
+                id: place.id,
+                name: place.name,
+                region: place.region || "Minas Gerais",
+                highlights: place.highlights || "",
+                icon: place.icon || "mountain",
+                x: place.x,
+                y: place.y,
+                distBH: typeof place.distBH === "number" ? place.distBH : estimateDistBH(place.x, place.y),
+                status: place.status || "unvisited",
+                date: place.date || "",
+                rating: place.rating || 0,
+                notes: place.notes || "",
+                photos: Array.isArray(place.photos) ? place.photos : [],
+                isCustom: Boolean(place.isCustom),
+                updatedAt: Date.now()
+            };
+            if (typeof window.NossoMapaSalvarNuvem === "function") {
+                window.NossoMapaSalvarNuvem(place.id, payload);
+            }
+        }
+
+        function deletePlaceFromCloud(placeId) {
+            saveToLocalCache();
+            if (typeof window.NossoMapaExcluirNuvem === "function") {
+                window.NossoMapaExcluirNuvem(placeId);
+            }
+        }
+
+        window.NossoMapa = {
+            setSyncBadge,
+            aplicarDadosNuvem(mudancas) {
+                if (!Array.isArray(mudancas)) return;
+                mudancas.forEach(({ type, id, data }) => {
+                    if (type === "removed") {
+                        const existing = placesMap.get(id);
+                        if (existing && existing.isCustom) {
+                            placesMap.delete(id);
+                            if (selectedPlaceId === id) closePanel();
+                        }
+                    } else if (data) {
+                        const base = placesMap.get(id);
+                        if (base) {
+                            placesMap.set(id, {
+                                ...base,
+                                status: data.status || base.status,
+                                date: data.date ?? base.date,
+                                rating: typeof data.rating === "number" ? data.rating : base.rating,
+                                notes: data.notes ?? base.notes,
+                                photos: Array.isArray(data.photos) ? data.photos : (base.photos || []),
+                                distBH: typeof data.distBH === "number" ? data.distBH : base.distBH
+                            });
+                        } else if (data.isCustom && typeof data.x === "number" && typeof data.y === "number") {
+                            placesMap.set(id, {
+                                ...data,
+                                id,
+                                photos: Array.isArray(data.photos) ? data.photos : [],
+                                distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
+                            });
+                        }
+                    }
+                });
+                saveToLocalCache();
+                renderMarkers();
+                renderCityList();
+                updateStats();
+                if (selectedPlaceId && placesMap.has(selectedPlaceId)) {
+                    syncPanelWithPlace(placesMap.get(selectedPlaceId));
+                }
+            }
+        };
+
+        // =====================================================================
+        // 12. INICIALIZAÇÃO IMEDIATA E SÍNCRONA
+        // =====================================================================
         initDefaultPlaces();
         initIconPicker();
         zoom = computeInitialZoom();
@@ -1427,10 +1991,71 @@
         renderMarkers();
         renderCityList();
         updateStats();
+    </script>
 
-        window.addEventListener("load", () => {
-            initFirebase();
-        });
+    <!-- SCRIPT ISOLADO PARA SINCRONIZAÇÃO EM TEMPO REAL (FIREBASE OPCIONAL) -->
+    <script type="module">
+        const firebaseConfig = {
+            apiKey: "AIzaSyDxP6isBR3fPd57pF4XX3W85ZYGfECXzt0",
+            authDomain: "viagens-9fbcb.firebaseapp.com",
+            projectId: "viagens-9fbcb",
+            storageBucket: "viagens-9fbcb.firebasestorage.app",
+            messagingSenderId: "227901128367",
+            appId: "1:227901128367:web:9e7e8d29e96ae8fdff1e5a",
+            measurementId: "G-QYPF7719N7"
+        };
+        const COLLECTION_NAME = "cidades_minas";
+
+        async function initFirebase() {
+            try {
+                const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+                const { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+                const app = initializeApp(firebaseConfig);
+                const db = getFirestore(app);
+                const colRef = collection(db, COLLECTION_NAME);
+
+                window.NossoMapaSalvarNuvem = async (cidadeId, dados) => {
+                    window.NossoMapa?.setSyncBadge("saving");
+                    try {
+                        await setDoc(doc(db, COLLECTION_NAME, cidadeId), dados, { merge: true });
+                        window.NossoMapa?.setSyncBadge("synced");
+                    } catch (err) {
+                        console.error("Erro ao salvar no Firestore:", err);
+                        window.NossoMapa?.setSyncBadge("local");
+                    }
+                };
+
+                window.NossoMapaExcluirNuvem = async (cidadeId) => {
+                    window.NossoMapa?.setSyncBadge("saving");
+                    try {
+                        await deleteDoc(doc(db, COLLECTION_NAME, cidadeId));
+                        window.NossoMapa?.setSyncBadge("synced");
+                    } catch (err) {
+                        console.error("Erro ao excluir no Firestore:", err);
+                        window.NossoMapa?.setSyncBadge("local");
+                    }
+                };
+
+                onSnapshot(colRef, (snapshot) => {
+                    const mudancas = snapshot.docChanges().map((change) => ({
+                        type: change.type,
+                        id: change.doc.id,
+                        data: change.doc.data()
+                    }));
+                    window.NossoMapa?.aplicarDadosNuvem(mudancas);
+                    window.NossoMapa?.setSyncBadge("synced");
+                }, (err) => {
+                    console.warn("Firestore offline/bloqueado:", err);
+                    window.NossoMapa?.setSyncBadge("local");
+                });
+            } catch (err) {
+                console.warn("Firebase indisponível, operando em modo local:", err);
+                window.NossoMapa?.setSyncBadge("local");
+            }
+        }
+
+        initFirebase();
     </script>
 </body>
 </html>
