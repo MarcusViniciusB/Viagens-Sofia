@@ -95,14 +95,6 @@ body::before {
     transform-origin: center center;
 }
 
-#map-stage {
-    position: absolute;
-    left: -500px;
-    top: -400px;
-    width: 1000px;
-    height: 800px;
-    transform-origin: center center;
-}
 
 #minas-lowpoly-svg {
     width: 100%;
