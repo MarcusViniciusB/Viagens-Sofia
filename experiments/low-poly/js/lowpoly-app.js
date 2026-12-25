@@ -403,7 +403,7 @@
             flipX = -1;
             angle += 180;
         }
-        carEl.setAttribute("transform", 	ranslate(, ) rotate() scale(, 1));
+        carEl.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${flipX}, 1)`);
     }
 
     function updateLowPolyRoute(place) {
@@ -437,7 +437,7 @@
         };
 
         routePoints = { p0, p1, p2, dist };
-        const dAttr = M , Q , ,;
+        const dAttr = `M ${p0.x.toFixed(1)},${p0.y.toFixed(1)} Q ${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
         pathEl.setAttribute("d", dAttr);
         if (glowEl) glowEl.setAttribute("d", dAttr);
         layer.style.display = "";
