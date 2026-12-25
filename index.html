@@ -52,8 +52,8 @@
     <canvas id="confetti-canvas"></canvas>
 
     <!-- BARRA SUPERIOR -->
-    <header class="z-30 px-3 pt-3 pb-2 shrink-0">
-        <div class="max-w-7xl mx-auto cartoon-card px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
+    <header class="fixed top-0 left-0 right-0 z-30 px-3 pt-3 pointer-events-none flex flex-col gap-2">
+        <div class="max-w-7xl w-full mx-auto cartoon-card px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2.5 pointer-events-auto">
             <!-- Logo, Seletor de Mapas & Progresso -->
             <div class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-terracota border-2 border-ink flex items-center justify-center shadow-[0_2px_0_#2D241E] shrink-0">
@@ -123,16 +123,35 @@
                 </button>
             </div>
         </div>
+
+        <!-- CONTROLES FLUTUANTES DE EFEITOS, NOTURNO & EXPLORAÇÃO (ABAIXO DO HEADER) -->
+        <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto self-start sm:ml-1">
+            <button id="btn-visual-effects" type="button" title="Ativar ou desativar melhorias visuais opcionais" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                <span id="fx-status-dot" class="w-2 h-2 rounded-full bg-serra"></span>
+                <span>✨ Efeitos visuais</span>
+            </button>
+            <button id="btn-gfx-settings" type="button" title="Configurações gráficas e desempenho" class="cartoon-btn-sm bg-creme text-ink w-8 h-8 rounded-xl text-sm font-bold flex items-center justify-center">
+                ⚙️
+            </button>
+            <button id="btn-night-mode" type="button" title="Alternar modo noturno" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                <span data-night-icon>☀️</span>
+                <span class="hidden sm:inline">Noturno</span>
+            </button>
+            <button id="btn-exploration-mode" type="button" title="Destacar cidades visitadas e neblina de exploração" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                <span>🧭</span>
+                <span class="hidden sm:inline">Exploração</span>
+            </button>
+        </div>
+
+        <!-- BANNER MODO ADICIONAR -->
+        <div id="add-mode-banner" class="hidden mx-auto px-4 py-2 bg-ouro border-2 border-ink rounded-full shadow-[0_3px_0_#2D241E] text-xs sm:text-sm font-extrabold flex items-center gap-3 animate-pop pointer-events-auto">
+            <span>📍 Clique em qualquer ponto do mapa de Minas para cadastrar um novo destino!</span>
+            <button id="btn-cancel-add" class="bg-white border-2 border-ink px-2.5 py-0.5 rounded-full text-xs hover:bg-rose-100">Cancelar</button>
+        </div>
     </header>
 
-    <!-- BANNER MODO ADICIONAR -->
-    <div id="add-mode-banner" class="hidden z-30 mx-auto px-4 py-2 mb-1 bg-ouro border-2 border-ink rounded-full shadow-[0_3px_0_#2D241E] text-xs sm:text-sm font-extrabold flex items-center gap-3 animate-pop">
-        <span>📍 Clique em qualquer ponto do mapa de Minas para cadastrar um novo destino!</span>
-        <button id="btn-cancel-add" class="bg-white border-2 border-ink px-2.5 py-0.5 rounded-full text-xs hover:bg-rose-100">Cancelar</button>
-    </div>
-
     <!-- ÁREA PRINCIPAL DO MAPA -->
-    <main class="relative flex-1 w-full overflow-hidden">
+    <main class="relative flex-1 w-full h-full overflow-hidden">
 
         <!-- Viewport de Pan & Zoom -->
         <div id="viewport" class="view-25d zoom-far">
@@ -460,25 +479,6 @@
 
             <!-- CAMADA DOS PINOS EM COORDENADAS DE TELA (FORA DO SCALE DO SVG = ZERO BLUR E LEVEZA NO MOBILE) -->
             <div id="pins-layer"></div>
-        </div>
-
-        <!-- CONTROLES FLUTUANTES DE EFEITOS, NOTURNO & EXPLORAÇÃO (CANTO SUPERIOR ESQUERDO DO MAPA) -->
-        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 z-30 flex flex-wrap items-center gap-1.5 pointer-events-auto">
-            <button id="btn-visual-effects" type="button" title="Ativar ou desativar melhorias visuais opcionais" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
-                <span id="fx-status-dot" class="w-2 h-2 rounded-full bg-serra"></span>
-                <span>✨ Efeitos visuais</span>
-            </button>
-            <button id="btn-gfx-settings" type="button" title="Configurações gráficas e desempenho" class="cartoon-btn-sm bg-creme text-ink w-8 h-8 rounded-xl text-sm font-bold flex items-center justify-center">
-                ⚙️
-            </button>
-            <button id="btn-night-mode" type="button" title="Alternar modo noturno" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
-                <span data-night-icon>☀️</span>
-                <span class="hidden sm:inline">Noturno</span>
-            </button>
-            <button id="btn-exploration-mode" type="button" title="Destacar cidades visitadas e neblina de exploração" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
-                <span>🧭</span>
-                <span class="hidden sm:inline">Exploração</span>
-            </button>
         </div>
 
         <!-- CONTROLES FLUTUANTES DE ZOOM (CANTO INFERIOR DIREITO) -->
