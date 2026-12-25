@@ -1,0 +1,368 @@
+// =====================================================================
+// PERSISTÊNCIA LOCAL POR MAPA, MÚLTIPLOS MAPAS E PONTE COM A NUVEM
+// =====================================================================
+
+function getCurrentMapCacheKey(mapId = currentMapId) {
+    return MAP_CACHE_PREFIX + mapId;
+}
+
+function getCurrentMapMeta() {
+    return mapsList.find(m => m.id === currentMapId) || mapsList[0] || DEFAULT_MAPS[0];
+}
+
+function updateCurrentMapHeader() {
+    const meta = getCurrentMapMeta();
+    const emojiEl = document.getElementById("current-map-emoji");
+    const nameEl = document.getElementById("current-map-name");
+    if (emojiEl) emojiEl.textContent = meta.emoji || "🗺️";
+    if (nameEl) nameEl.textContent = meta.name || "Meu Mapa";
+}
+
+function loadMapsListFromLocal() {
+    try {
+        const raw = localStorage.getItem(MAPS_LIST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+            mapsList = parsed;
+        } else {
+            mapsList = DEFAULT_MAPS.map(m => ({ ...m }));
+        }
+    } catch (err) {
+        mapsList = DEFAULT_MAPS.map(m => ({ ...m }));
+    }
+
+    const savedActive = localStorage.getItem(ACTIVE_MAP_STORAGE_KEY);
+    if (savedActive && mapsList.some(m => m.id === savedActive)) {
+        currentMapId = savedActive;
+    } else {
+        currentMapId = mapsList[0].id;
+    }
+    updateCurrentMapHeader();
+}
+
+function saveMapsListToLocal() {
+    try {
+        localStorage.setItem(MAPS_LIST_STORAGE_KEY, JSON.stringify(mapsList));
+        localStorage.setItem(ACTIVE_MAP_STORAGE_KEY, currentMapId);
+    } catch (err) {
+        console.warn("Não foi possível salvar lista de mapas localmente:", err);
+    }
+}
+
+function resetPlacesToDefault() {
+    placesMap.clear();
+    INITIAL_PLACES.forEach(p => {
+        placesMap.set(p.id, {
+            ...p,
+            status: "unvisited",
+            date: "",
+            rating: 0,
+            notes: "",
+            photos: [],
+            isCustom: false
+        });
+    });
+}
+
+function initDefaultPlaces() {
+    resetPlacesToDefault();
+    loadFromLocalCache();
+}
+
+function loadFromLocalCache() {
+    try {
+        const raw = localStorage.getItem(getCurrentMapCacheKey(currentMapId));
+        if (!raw) return;
+        const cached = JSON.parse(raw);
+        if (!Array.isArray(cached)) return;
+        cached.forEach(data => {
+            if (!data || !data.id) return;
+            const base = placesMap.get(data.id);
+            if (base) {
+                placesMap.set(data.id, {
+                    ...base,
+                    status: data.status || base.status,
+                    date: data.date ?? base.date,
+                    rating: typeof data.rating === "number" ? data.rating : base.rating,
+                    notes: data.notes ?? base.notes,
+                    photos: Array.isArray(data.photos) ? data.photos : (base.photos || []),
+                    distBH: typeof data.distBH === "number" ? data.distBH : base.distBH
+                });
+            } else if (data.isCustom && typeof data.x === "number" && typeof data.y === "number") {
+                placesMap.set(data.id, {
+                    ...data,
+                    photos: Array.isArray(data.photos) ? data.photos : [],
+                    distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
+                });
+            }
+        });
+    } catch (err) {
+        console.warn("Não foi possível ler cache local:", err);
+    }
+}
+
+function saveToLocalCache() {
+    try {
+        const serialized = Array.from(placesMap.values()).filter(p =>
+            p.isCustom ||
+            p.status !== "unvisited" ||
+            Boolean(p.date) ||
+            (p.rating || 0) > 0 ||
+            Boolean(p.notes) ||
+            (Array.isArray(p.photos) && p.photos.length > 0)
+        );
+        localStorage.setItem(getCurrentMapCacheKey(currentMapId), JSON.stringify(serialized));
+    } catch (err) {
+        console.warn("Cache local cheio ou indisponível:", err);
+    }
+}
+
+// Troca de mapa ativo (atualiza UI, pinos, lista, estatísticas e inscrição no Firestore)
+function switchMap(mapId) {
+    if (!mapsList.some(m => m.id === mapId)) return;
+    currentMapId = mapId;
+    saveMapsListToLocal();
+    closePanel();
+    updateCurrentMapHeader();
+    resetPlacesToDefault();
+    loadFromLocalCache();
+    renderMarkers();
+    renderCityList();
+    updateStats();
+    renderMapsModalList();
+
+    if (typeof window.NossoMapaAssinarMapa === "function") {
+        window.NossoMapaAssinarMapa(currentMapId);
+    }
+}
+
+function openMapsModal() {
+    renderMapsModalList();
+    const modal = document.getElementById("maps-modal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeMapsModal() {
+    const modal = document.getElementById("maps-modal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+}
+
+function renderMapsModalList() {
+    const container = document.getElementById("maps-list-container");
+    if (!container) return;
+    container.innerHTML = "";
+
+    mapsList.forEach(meta => {
+        const isActive = meta.id === currentMapId;
+        const card = document.createElement("div");
+        card.className = `flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-ink transition-all ${isActive ? "bg-ouro/30 shadow-[0_3px_0_#2D241E]" : "bg-white hover:bg-creme"}`;
+        card.innerHTML = `
+            <button type="button" data-select="${meta.id}" class="flex-1 flex items-center gap-3 text-left min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-white border-2 border-ink flex items-center justify-center text-2xl shrink-0">${meta.emoji || "🗺️"}</div>
+                <div class="min-w-0">
+                    <div class="font-cartoon font-bold text-sm text-ink truncate flex items-center gap-1.5">
+                        <span>${meta.name}</span>
+                        ${isActive ? `<span class="px-1.5 py-0.5 rounded-full bg-serra text-white text-[9px] font-extrabold border border-ink">ATIVO</span>` : ""}
+                    </div>
+                    <p class="text-[11px] font-bold text-ink/60 truncate">${meta.description || "Mapa personalizado de Minas Gerais"}</p>
+                </div>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit="${meta.id}" title="Renomear/Editar" class="cartoon-btn-sm bg-creme w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">✏️</button>
+                ${mapsList.length > 1 ? `<button type="button" data-delete="${meta.id}" title="Excluir mapa" class="cartoon-btn-sm bg-rose-50 text-rose-700 w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">🗑️</button>` : ""}
+            </div>
+        `;
+        card.querySelector(`[data-select="${meta.id}"]`).addEventListener("click", () => {
+            switchMap(meta.id);
+            closeMapsModal();
+            showToast(`🗺️ Mapa "${meta.name}" aberto!`);
+        });
+        card.querySelector(`[data-edit="${meta.id}"]`).addEventListener("click", (e) => {
+            e.stopPropagation();
+            openRenameMapModal(meta.id);
+        });
+        const delBtn = card.querySelector(`[data-delete="${meta.id}"]`);
+        if (delBtn) {
+            delBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (mapsList.length <= 1) return;
+                const removedName = meta.name;
+                mapsList = mapsList.filter(m => m.id !== meta.id);
+                try { localStorage.removeItem(getCurrentMapCacheKey(meta.id)); } catch (_) {}
+                if (typeof window.NossoMapaExcluirMapaNuvem === "function") {
+                    window.NossoMapaExcluirMapaNuvem(meta.id);
+                }
+                if (currentMapId === meta.id) {
+                    currentMapId = mapsList[0].id;
+                    switchMap(currentMapId);
+                } else {
+                    saveMapsListToLocal();
+                    renderMapsModalList();
+                }
+                showToast(`🗑️ Mapa "${removedName}" removido.`);
+            });
+        }
+        container.appendChild(card);
+    });
+}
+
+function openRenameMapModal(mapId) {
+    const meta = mapsList.find(m => m.id === mapId);
+    if (!meta) return;
+    renamingMapId = mapId;
+    document.getElementById("rename-map-emoji").value = meta.emoji || "🗺️";
+    document.getElementById("rename-map-name").value = meta.name || "";
+    document.getElementById("rename-map-desc").value = meta.description || "";
+    const modal = document.getElementById("rename-map-modal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeRenameMapModal() {
+    renamingMapId = null;
+    const modal = document.getElementById("rename-map-modal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+}
+
+document.getElementById("btn-open-maps-modal").addEventListener("click", openMapsModal);
+document.getElementById("btn-close-maps-modal").addEventListener("click", closeMapsModal);
+document.getElementById("btn-close-rename-modal").addEventListener("click", closeRenameMapModal);
+document.getElementById("btn-cancel-rename").addEventListener("click", closeRenameMapModal);
+
+document.getElementById("create-map-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const emoji = document.getElementById("new-map-emoji").value.trim() || "🗺️";
+    const name = document.getElementById("new-map-name").value.trim();
+    if (!name) return;
+    const description = document.getElementById("new-map-desc").value.trim();
+    const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const id = (slug || "mapa") + "-" + Date.now().toString(36);
+
+    const newMeta = { id, name, emoji, description, createdAt: Date.now() };
+    mapsList.push(newMeta);
+    saveMapsListToLocal();
+    if (typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
+        window.NossoMapaSalvarMapaMetaNuvem(newMeta);
+    }
+    document.getElementById("create-map-form").reset();
+    document.getElementById("new-map-emoji").value = "🚗";
+    switchMap(id);
+    closeMapsModal();
+    showToast(`🎉 Mapa "${name}" criado!`);
+});
+
+document.getElementById("rename-map-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!renamingMapId) return;
+    const meta = mapsList.find(m => m.id === renamingMapId);
+    if (!meta) return;
+    const name = document.getElementById("rename-map-name").value.trim();
+    if (!name) return;
+    meta.emoji = document.getElementById("rename-map-emoji").value.trim() || "🗺️";
+    meta.name = name;
+    meta.description = document.getElementById("rename-map-desc").value.trim();
+    meta.updatedAt = Date.now();
+    saveMapsListToLocal();
+    updateCurrentMapHeader();
+    renderMapsModalList();
+    if (typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
+        window.NossoMapaSalvarMapaMetaNuvem(meta);
+    }
+    closeRenameMapModal();
+    showToast(`✏️ Mapa atualizado para "${name}"!`);
+});
+
+// =====================================================================
+// PONTE DESACOPLADA COM A NUVEM (FIREBASE OPCIONAL)
+// =====================================================================
+function savePlaceToCloud(place) {
+    saveToLocalCache();
+    showSaveIndicator();
+    const payload = {
+        id: place.id,
+        name: place.name,
+        region: place.region || "Minas Gerais",
+        highlights: place.highlights || "",
+        icon: place.icon || "mountain",
+        x: place.x,
+        y: place.y,
+        distBH: typeof place.distBH === "number" ? place.distBH : estimateDistBH(place.x, place.y),
+        status: place.status || "unvisited",
+        date: place.date || "",
+        rating: place.rating || 0,
+        notes: place.notes || "",
+        photos: Array.isArray(place.photos) ? place.photos : [],
+        isCustom: Boolean(place.isCustom),
+        updatedAt: Date.now()
+    };
+    if (typeof window.NossoMapaSalvarNuvem === "function") {
+        window.NossoMapaSalvarNuvem(currentMapId, place.id, payload);
+    }
+}
+
+function deletePlaceFromCloud(placeId) {
+    saveToLocalCache();
+    if (typeof window.NossoMapaExcluirNuvem === "function") {
+        window.NossoMapaExcluirNuvem(currentMapId, placeId);
+    }
+}
+
+window.NossoMapa = {
+    setSyncBadge,
+    getCurrentMapId: () => currentMapId,
+    getMapsList: () => mapsList,
+    aplicarListaMapasNuvem(listaNuvem) {
+        if (!Array.isArray(listaNuvem) || listaNuvem.length === 0) return;
+        mapsList = listaNuvem;
+        if (!mapsList.some(m => m.id === currentMapId)) {
+            currentMapId = mapsList[0].id;
+            switchMap(currentMapId);
+        } else {
+            saveMapsListToLocal();
+            updateCurrentMapHeader();
+            renderMapsModalList();
+        }
+    },
+    aplicarDadosNuvem(mapId, mudancas) {
+        if (mapId !== currentMapId || !Array.isArray(mudancas)) return;
+        mudancas.forEach(({ type, id, data }) => {
+            if (type === "removed") {
+                const existing = placesMap.get(id);
+                if (existing && existing.isCustom) {
+                    placesMap.delete(id);
+                    if (selectedPlaceId === id) closePanel();
+                }
+            } else if (data) {
+                const base = placesMap.get(id);
+                if (base) {
+                    placesMap.set(id, {
+                        ...base,
+                        status: data.status || base.status,
+                        date: data.date ?? base.date,
+                        rating: typeof data.rating === "number" ? data.rating : base.rating,
+                        notes: data.notes ?? base.notes,
+                        photos: Array.isArray(data.photos) ? data.photos : (base.photos || []),
+                        distBH: typeof data.distBH === "number" ? data.distBH : base.distBH
+                    });
+                } else if (data.isCustom && typeof data.x === "number" && typeof data.y === "number") {
+                    placesMap.set(id, {
+                        ...data,
+                        id,
+                        photos: Array.isArray(data.photos) ? data.photos : [],
+                        distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
+                    });
+                }
+            }
+        });
+        saveToLocalCache();
+        renderMarkers();
+        renderCityList();
+        updateStats();
+        if (selectedPlaceId && placesMap.has(selectedPlaceId)) {
+            syncPanelWithPlace(placesMap.get(selectedPlaceId));
+        }
+    }
+};

@@ -1,0 +1,43 @@
+// =====================================================================
+// ESTADO GLOBAL E REFERÊNCIAS DOM PRINCIPAIS
+// =====================================================================
+
+const placesMap = new Map();
+let selectedPlaceId = null;
+let activeFilter = "all";
+let searchQuery = "";
+let currentSort = "distance-asc";
+let is25D = true;
+let isAddMode = false;
+let pendingCoords = null;
+let selectedNewIcon = "mountain";
+
+// Estado de Pan & Zoom
+let zoom = 1;
+let panX = 0;
+let panY = 0;
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let hasDragged = false;
+
+// Estado de Pinch-to-zoom (mobile)
+let isPinching = false;
+let pinchStartDist = 0;
+let pinchStartZoom = 1;
+let pinchLastMidX = 0;
+let pinchLastMidY = 0;
+
+// Estado do Lightbox de fotos
+let lightboxIndex = 0;
+
+// Estado de Múltiplos Mapas
+let mapsList = [];
+let currentMapId = "eu-e-sofia";
+let renamingMapId = null;
+
+// Referências DOM principais do mapa
+const viewport = document.getElementById("viewport");
+const panZoomLayer = document.getElementById("pan-zoom-layer");
+const mapStage = document.getElementById("map-stage");
+const pinsLayer = document.getElementById("pins-layer");

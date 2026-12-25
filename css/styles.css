@@ -1,0 +1,254 @@
+:root {
+    --ink: #2D241E;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: radial-gradient(circle at 50% 30%, #EFF9FC 0%, #D9EFF5 60%, #CBE6EE 100%);
+    color: var(--ink);
+    overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, .font-cartoon {
+    font-family: 'Fredoka', sans-serif;
+}
+
+/* Estilo Cartoon */
+.cartoon-card {
+    background-color: #FDF6EC;
+    border: 3px solid var(--ink);
+    box-shadow: 0 5px 0 var(--ink);
+    border-radius: 1.25rem;
+}
+
+.cartoon-btn {
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 3.5px 0 var(--ink);
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    cursor: pointer;
+}
+
+.cartoon-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5.5px 0 var(--ink);
+}
+
+.cartoon-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+
+.cartoon-btn-sm {
+    border: 2px solid var(--ink);
+    box-shadow: 0 2.5px 0 var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    cursor: pointer;
+}
+
+.cartoon-btn-sm:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.cartoon-btn-sm:active {
+    transform: translateY(1.5px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+
+/* Arquitetura Limpa de Camadas para Pan & Zoom + 2.5D */
+#viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1400px;
+}
+
+#viewport:active {
+    cursor: grabbing;
+}
+
+#viewport.adding-mode {
+    cursor: crosshair !important;
+}
+
+#pan-zoom-layer {
+    transform-origin: center center;
+    will-change: transform;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#map-stage {
+    position: relative;
+    width: 1000px;
+    height: 800px;
+    flex-shrink: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Visão 2.5D inclinada vs 2D plana */
+.view-25d #map-stage {
+    transform: rotateX(34deg) rotateZ(-2deg);
+}
+
+.view-2d #map-stage {
+    transform: rotateX(0deg) rotateZ(0deg);
+}
+
+/* Camada de Pinos acima do SVG */
+#pins-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    --pin-scale: 1;
+}
+
+/* Marcador individual ancorado na ponta inferior (bottom center) */
+.city-pin {
+    position: absolute;
+    transform: translate(-50%, -100%) scale(var(--pin-scale, 1));
+    transform-origin: bottom center;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 10;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+    will-change: transform;
+}
+
+.city-pin:hover,
+.city-pin.selected {
+    z-index: 90 !important;
+}
+
+.city-pin.dimmed {
+    opacity: 0.24;
+    filter: grayscale(0.8);
+}
+
+.city-pin-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.city-pin-visual {
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+
+.city-pin:hover .city-pin-visual {
+    transform: translateY(-4px) scale(1.16);
+    filter: drop-shadow(0 6px 5px rgba(45, 36, 30, 0.32));
+}
+
+.city-pin.selected .city-pin-visual {
+    transform: translateY(-6px) scale(1.22);
+    filter: drop-shadow(0 8px 6px rgba(45, 36, 30, 0.38));
+}
+
+/* Tooltip cartoon ao passar o mouse */
+.city-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px) scale(0.92);
+    background-color: #2D241E;
+    color: #FDF6EC;
+    border: 2px solid #F4B942;
+    border-radius: 0.75rem;
+    padding: 5px 10px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    box-shadow: 0 5px 12px rgba(45, 36, 30, 0.3);
+    z-index: 100;
+    text-align: center;
+}
+
+.city-pin:hover .city-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* Rótulo da cidade */
+.city-pin-label {
+    margin-top: -2px;
+    background-color: #FDF6EC;
+    border: 1.8px solid #2D241E;
+    border-radius: 9999px;
+    padding: 1px 7px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: #2D241E;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 rgba(45, 36, 30, 0.22);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    line-height: 1.25;
+}
+
+/* Em zoom afastado (< 1.35x), oculta apenas o texto das cidades secundárias */
+.zoom-far .city-pin.secondary-city:not(:hover):not(.selected):not(.has-status) .city-pin-label {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.85);
+}
+
+/* Nuvens animadas */
+@keyframes floatCloud {
+    0%, 100% { transform: translateX(0px) translateY(0px); }
+    50% { transform: translateX(18px) translateY(-4px); }
+}
+@keyframes floatCloudReverse {
+    0%, 100% { transform: translateX(0px) translateY(0px); }
+    50% { transform: translateX(-16px) translateY(4px); }
+}
+.cloud-1 { animation: floatCloud 14s ease-in-out infinite; }
+.cloud-2 { animation: floatCloudReverse 18s ease-in-out infinite; }
+.cloud-3 { animation: floatCloud 22s ease-in-out infinite; }
+
+@keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    75% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop {
+    animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Animação de erro (shake) na tela de login */
+@keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    18% { transform: translateX(-8px); }
+    36% { transform: translateX(8px); }
+    54% { transform: translateX(-6px); }
+    72% { transform: translateX(6px); }
+    90% { transform: translateX(-3px); }
+}
+.animate-shake {
+    animation: shakeX 0.42s ease-in-out;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #F4E9D8; border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: #C8643B; border-radius: 10px; border: 2px solid #F4E9D8; }
+
+#confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 120;
+}

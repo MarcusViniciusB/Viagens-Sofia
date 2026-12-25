@@ -1,0 +1,137 @@
+// =====================================================================
+// GALERIA DE FOTOS (COMPRESSÃO CANVAS) E LIGHTBOX
+// =====================================================================
+
+// Galeria de fotos com compressão Canvas (máx. 800px, JPEG 0.72)
+function compressImage(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                const MAX = 800;
+                let w = img.width;
+                let h = img.height;
+                if (w > MAX || h > MAX) {
+                    if (w >= h) { h = Math.round((h * MAX) / w); w = MAX; }
+                    else { w = Math.round((w * MAX) / h); h = MAX; }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL("image/jpeg", 0.72));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+function renderPhotos(place) {
+    const grid = document.getElementById("photos-grid");
+    const countLabel = document.getElementById("photos-count-label");
+    const photos = Array.isArray(place.photos) ? place.photos : [];
+    countLabel.textContent = photos.length === 0 ? "Nenhuma foto ainda" : `${photos.length} foto${photos.length > 1 ? "s" : ""}`;
+    grid.innerHTML = "";
+
+    photos.forEach((photo, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-creme border-2 border-ink rounded-xl overflow-hidden flex flex-col";
+        card.innerHTML = `
+            <div class="relative aspect-square bg-ink/10 cursor-pointer overflow-hidden">
+                <img src="${photo.url}" alt="Foto" class="w-full h-full object-cover">
+                <button type="button" data-del="${idx}" title="Excluir foto" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>
+            </div>
+            <input type="text" data-cap="${idx}" value="${(photo.caption || "").replace(/"/g, "&quot;")}" placeholder="Legenda..." class="w-full px-2 py-1 text-[11px] font-bold bg-white border-t border-ink/20 focus:outline-none">
+        `;
+        card.querySelector("img").addEventListener("click", () => openLightbox(idx));
+        card.querySelector(`[data-del="${idx}"]`).addEventListener("click", (e) => {
+            e.stopPropagation();
+            place.photos.splice(idx, 1);
+            renderPhotos(place);
+            renderCityList();
+            savePlaceToCloud(place);
+        });
+        const capInput = card.querySelector(`[data-cap="${idx}"]`);
+        capInput.addEventListener("change", () => {
+            place.photos[idx].caption = capInput.value.trim();
+            savePlaceToCloud(place);
+        });
+        grid.appendChild(card);
+    });
+}
+
+document.getElementById("photo-upload-input").addEventListener("change", async (e) => {
+    if (!selectedPlaceId) return;
+    const place = placesMap.get(selectedPlaceId);
+    if (!place) return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const statusEl = document.getElementById("photo-compress-status");
+    statusEl.classList.remove("hidden");
+    if (!Array.isArray(place.photos)) place.photos = [];
+
+    try {
+        for (const file of files) {
+            const dataUrl = await compressImage(file);
+            place.photos.push({ url: dataUrl, caption: "" });
+        }
+        renderPhotos(place);
+        renderCityList();
+        savePlaceToCloud(place);
+        showToast(`📸 ${files.length} foto(s) adicionada(s)!`);
+    } catch (err) {
+        console.error("Erro ao comprimir foto:", err);
+        showToast("Não foi possível carregar uma das imagens.");
+    } finally {
+        statusEl.classList.add("hidden");
+        e.target.value = "";
+    }
+});
+
+function openLightbox(index) {
+    if (!selectedPlaceId) return;
+    const place = placesMap.get(selectedPlaceId);
+    if (!place || !Array.isArray(place.photos) || !place.photos.length) return;
+    lightboxIndex = index;
+    updateLightbox();
+    const modal = document.getElementById("lightbox-modal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeLightbox() {
+    const modal = document.getElementById("lightbox-modal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+}
+
+function updateLightbox() {
+    const place = placesMap.get(selectedPlaceId);
+    if (!place || !place.photos.length) return;
+    const p = place.photos[lightboxIndex];
+    document.getElementById("lightbox-img").src = p.url;
+    document.getElementById("lightbox-counter").textContent = `${lightboxIndex + 1} / ${place.photos.length}`;
+    document.getElementById("lightbox-caption").textContent = p.caption || place.name;
+}
+
+document.getElementById("btn-lightbox-close").addEventListener("click", closeLightbox);
+document.getElementById("btn-lightbox-prev").addEventListener("click", () => {
+    const place = placesMap.get(selectedPlaceId);
+    if (!place || !place.photos.length) return;
+    lightboxIndex = (lightboxIndex - 1 + place.photos.length) % place.photos.length;
+    updateLightbox();
+});
+document.getElementById("btn-lightbox-next").addEventListener("click", () => {
+    const place = placesMap.get(selectedPlaceId);
+    if (!place || !place.photos.length) return;
+    lightboxIndex = (lightboxIndex + 1) % place.photos.length;
+    updateLightbox();
+});
+document.getElementById("lightbox-modal").addEventListener("click", (e) => {
+    if (e.target.id === "lightbox-modal") closeLightbox();
+});
