@@ -4,7 +4,7 @@
 
 body {
     font-family: 'Nunito', sans-serif;
-    background: radial-gradient(circle at 50% 30%, #EFF9FC 0%, #D9EFF5 60%, #CBE6EE 100%);
+    background: radial-gradient(circle at 50% 42%, #6BD3F0 0%, #44B8DF 55%, #2B9AC4 100%);
     color: var(--ink);
     overflow: hidden;
     user-select: none;
@@ -211,7 +211,7 @@ h1, h2, h3, h4, .font-cartoon {
     pointer-events: none;
 }
 
-/* Nuvens animadas apenas em telas com mouse (evita repintar o SVG a 60fps continuamente no celular) */
+/* Nuvens e elementos do "Mar de Minas" animados apenas em telas com mouse (evita repintar o SVG a 60fps continuamente no celular) */
 @keyframes floatCloud {
     0%, 100% { transform: translateX(0px) translateY(0px); }
     50% { transform: translateX(18px) translateY(-4px); }
@@ -220,10 +220,27 @@ h1, h2, h3, h4, .font-cartoon {
     0%, 100% { transform: translateX(0px) translateY(0px); }
     50% { transform: translateX(-16px) translateY(4px); }
 }
+@keyframes seaBob {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(2.5deg); }
+}
+@keyframes seaWaveDrift {
+    0%, 100% { transform: translateX(0px); opacity: 0.75; }
+    50% { transform: translateX(10px); opacity: 0.95; }
+}
+@keyframes seaFoamPulse {
+    0%, 100% { stroke-dashoffset: 0; opacity: 0.72; }
+    50% { stroke-dashoffset: 22; opacity: 0.92; }
+}
 @media (hover: hover) and (min-width: 768px) {
     .cloud-1 { animation: floatCloud 14s ease-in-out infinite; }
     .cloud-2 { animation: floatCloudReverse 18s ease-in-out infinite; }
     .cloud-3 { animation: floatCloud 22s ease-in-out infinite; }
+    .sea-bob { animation: seaBob 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .sea-bob-slow { animation: seaBob 6s ease-in-out infinite reverse; transform-box: fill-box; transform-origin: center; }
+    .sea-wave { animation: seaWaveDrift 6s ease-in-out infinite; }
+    .sea-wave-alt { animation: seaWaveDrift 7.5s ease-in-out infinite reverse; }
+    .sea-foam-ring { animation: seaFoamPulse 5s ease-in-out infinite; }
 }
 
 @keyframes popIn {
