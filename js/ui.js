@@ -48,6 +48,24 @@ function initAuthGate() {
     });
 }
 
+// Monta URL oficial de rotas do Google Maps com a cidade como destino
+const CUSTOM_MAPS_QUERIES = {
+    "brumadinho-inhotim": "Instituto Inhotim, Brumadinho, MG, Brasil",
+    "serra-do-cipo": "Serra do Cipó, Santana do Riacho, MG, Brasil",
+    "caete-piedade": "Santuário Basílica de Nossa Senhora da Piedade, Caeté, MG, Brasil",
+    "cordisburgo-maquine": "Gruta de Maquiné, Cordisburgo, MG, Brasil",
+    "santa-barbara-caraca": "Santuário do Caraça, Catas Altas, MG, Brasil",
+    "sao-roque-de-minas": "São Roque de Minas, Serra da Canastra, MG, Brasil",
+    "ibitipoca": "Conceição do Ibitipoca, Lima Duarte, MG, Brasil",
+    "januaria-peruacu": "Parque Nacional Cavernas do Peruaçu, Januária, MG, Brasil"
+};
+
+function getGoogleMapsRouteUrl(place) {
+    const destination = CUSTOM_MAPS_QUERIES[place.id]
+        || `${place.name.replace(/\s*\/\s*/g, ", ")}, Minas Gerais, Brasil`;
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+}
+
 // Lista lateral de cidades e distâncias
 function renderCityList() {
     const container = document.getElementById("city-list-container");
@@ -69,15 +87,17 @@ function renderCityList() {
     container.innerHTML = "";
     list.forEach(place => {
         const photoCount = Array.isArray(place.photos) ? place.photos.length : 0;
+        const mapsUrl = getGoogleMapsRouteUrl(place);
         const statusChip = place.status === "visited"
             ? `<span class="px-2 py-0.5 rounded-full bg-serra/20 border border-serraDark text-[10px] font-extrabold text-serraDark">🏆 Visitado</span>`
             : place.status === "wishlist"
             ? `<span class="px-2 py-0.5 rounded-full bg-ouro/35 border border-ink/40 text-[10px] font-extrabold text-ink">⭐ Quero ir</span>`
             : "";
 
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "w-full text-left bg-white hover:bg-creme border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_#2D241E] transition-transform active:translate-y-0.5 flex items-center gap-2.5";
+        const item = document.createElement("div");
+        item.role = "button";
+        item.tabIndex = 0;
+        item.className = "w-full text-left bg-white hover:bg-creme border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_#2D241E] transition-transform active:translate-y-0.5 flex items-center gap-2.5 cursor-pointer";
         item.innerHTML = `
             <div class="w-10 h-10 rounded-xl bg-creme border border-ink flex items-center justify-center shrink-0">
                 <svg viewBox="-18 -30 36 38" class="w-8 h-8">${getIconSvg(place.icon)}</svg>
@@ -91,7 +111,14 @@ function renderCityList() {
                     ${photoCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-ceu border border-ink/30 text-[10px] font-extrabold text-ink">📷 ${photoCount}</span>` : ""}
                 </div>
             </div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" data-maps-link title="Traçar rota no Google Maps" class="cartoon-btn-sm bg-ceu hover:bg-ouro/50 px-2 py-1.5 rounded-xl text-[11px] font-extrabold text-ink shrink-0 flex items-center gap-1">
+                <span>🧭</span>
+                <span>Maps</span>
+            </a>
         `;
+        item.querySelector("[data-maps-link]").addEventListener("click", (e) => {
+            e.stopPropagation();
+        });
         item.addEventListener("click", () => {
             closeListDrawer();
             focusOnPlace(place);
@@ -135,6 +162,7 @@ function syncPanelWithPlace(place) {
     document.getElementById("panel-region").textContent = place.region || "Minas Gerais";
     document.getElementById("panel-name").textContent = place.name;
     document.getElementById("panel-distance").textContent = place.distBH === 0 ? "📍 Ponto de partida (BH)" : `🚗 ${place.distBH} km de BH`;
+    document.getElementById("btn-google-maps").href = getGoogleMapsRouteUrl(place);
     document.getElementById("panel-highlights").textContent = place.highlights || "";
     document.getElementById("diary-date").value = place.date || "";
     document.getElementById("diary-notes").value = place.notes || "";
