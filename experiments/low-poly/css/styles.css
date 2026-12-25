@@ -79,6 +79,10 @@ body::before {
     top: 50%;
     width: 0;
     height: 0;
+}
+
+#pan-zoom-layer.is-interacting,
+#pan-zoom-layer.is-interacting #map-stage {
     will-change: transform;
 }
 
@@ -89,7 +93,6 @@ body::before {
     width: 1000px;
     height: 800px;
     transform-origin: center center;
-    will-change: transform;
 }
 
 #minas-lowpoly-svg {

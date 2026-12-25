@@ -54,7 +54,16 @@
     let viewAnimFrame = null;
     let tiltAnimFrame = null;
     let rafRenderPending = false;
+    let interactionIdleTimer = null;
     let lastClusterZoomBucket = null;
+
+    function markInteracting() {
+        panZoomLayer.classList.add("is-interacting");
+        clearTimeout(interactionIdleTimer);
+        interactionIdleTimer = setTimeout(() => {
+            panZoomLayer.classList.remove("is-interacting");
+        }, 90);
+    }
 
     let pinEntries = [];
     let clusterEntries = [];
@@ -293,6 +302,7 @@
 
     function renderFrame() {
         rafRenderPending = false;
+        markInteracting();
         clampPan();
 
         const yFactor = 1 - 0.17 * tiltProgress;

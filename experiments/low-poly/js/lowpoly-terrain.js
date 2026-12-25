@@ -381,21 +381,85 @@
     }
 
     // Balão geométrico Low Poly
-    function createBalloonGroup(x, y) {
+    function createBalloonGroup(x, y, variant = "warm") {
         const g = createSvgEl("g", {
             transform: `translate(${x}, ${y})`,
             class: "lp-anim-float"
         });
+        const c1 = variant === "sky" ? "#3B9ED8" : "#D97448";
+        const c2 = variant === "sky" ? "#7ED4F7" : "#E9B44C";
         g.appendChild(createSvgEl("polygon", { points: "-3,4 3,4 2,8 -2,8", fill: "#8C5230" }));
-        g.appendChild(createSvgEl("polygon", { points: "-8,-10 0,-18 0,-2 -4,0", fill: "#D97448" }));
-        g.appendChild(createSvgEl("polygon", { points: "0,-18 8,-10 4,0 0,-2", fill: "#E9B44C" }));
+        g.appendChild(createSvgEl("polygon", { points: "-8,-10 0,-18 0,-2 -4,0", fill: c1 }));
+        g.appendChild(createSvgEl("polygon", { points: "0,-18 8,-10 4,0 0,-2", fill: c2 }));
         g.appendChild(createSvgEl("polygon", { points: "-4,-10 0,-18 4,-10 0,-2", fill: "#FAF6EE" }));
+        return g;
+    }
+
+    // Moinho rural Low Poly
+    function createWindmillGroup(x, y) {
+        const g = createSvgEl("g", { transform: `translate(${x}, ${y})` });
+        g.appendChild(createSvgEl("polygon", { points: "-7,4 8,4 11,7 -4,7", fill: "#242C30", opacity: "0.14" }));
+        g.appendChild(createSvgEl("polygon", { points: "-5,4 -3,-11 0,-11 0,4", fill: "#FAF6EE" }));
+        g.appendChild(createSvgEl("polygon", { points: "0,4 0,-11 3,-11 5,4", fill: "#DFD5C3" }));
+        g.appendChild(createSvgEl("polygon", { points: "-4,-11 0,-17 4,-11", fill: "#C8643B" }));
+        g.appendChild(createSvgEl("polygon", { points: "-8,-10 8,-10 0,-12", fill: "#242C30" }));
+        g.appendChild(createSvgEl("polygon", { points: "-1,-18 1,-18 0,-2", fill: "#242C30" }));
+        g.appendChild(createSvgEl("polygon", { points: "-2,-10 0,-12 2,-10 0,-8", fill: "#E9B44C" }));
+        return g;
+    }
+
+    // Vaquinha e Cavalinho rurais Low Poly
+    function createAnimalGroup(x, y, kind = "cow") {
+        const g = createSvgEl("g", { transform: `translate(${x}, ${y})` });
+        g.appendChild(createSvgEl("polygon", { points: "-5,3 6,3 8,5 -3,5", fill: "#242C30", opacity: "0.14" }));
+        if (kind === "cow") {
+            g.appendChild(createSvgEl("polygon", { points: "-5,1 -5,-4 4,-4 4,1", fill: "#FAF6EE" }));
+            g.appendChild(createSvgEl("polygon", { points: "-3,-4 0,-4 -1,-1 -4,-1", fill: "#242C30" }));
+            g.appendChild(createSvgEl("polygon", { points: "3,-5 7,-4 6,-1 3,-2", fill: "#FAF6EE" }));
+        } else {
+            g.appendChild(createSvgEl("polygon", { points: "-5,1 -5,-4 4,-4 4,1", fill: "#B56D3B" }));
+            g.appendChild(createSvgEl("polygon", { points: "2,-4 6,-9 8,-7 4,-2", fill: "#9B582C" }));
+        }
+        return g;
+    }
+
+    // Carrinho miniatura Low Poly nas estradas
+    function createMiniCarGroup(x, y, color = "#E9B44C") {
+        const g = createSvgEl("g", { transform: `translate(${x}, ${y})` });
+        g.appendChild(createSvgEl("polygon", { points: "-6,2 7,2 9,4 -4,4", fill: "#242C30", opacity: "0.18" }));
+        g.appendChild(createSvgEl("polygon", { points: "-7,1 -7,-3 7,-3 7,1", fill: color }));
+        g.appendChild(createSvgEl("polygon", { points: "-4,-3 -2,-6 3,-6 5,-3", fill: "#AEE8FF" }));
+        g.appendChild(createSvgEl("circle", { cx: "-4", cy: "1.5", r: "1.6", fill: "#242C30" }));
+        g.appendChild(createSvgEl("circle", { cx: "4", cy: "1.5", r: "1.6", fill: "#242C30" }));
+        return g;
+    }
+
+    // Borboleta geométrica Low Poly
+    function createButterflyGroup(x, y) {
+        const g = createSvgEl("g", { transform: `translate(${x}, ${y})`, class: "lp-anim-float" });
+        g.appendChild(createSvgEl("polygon", { points: "0,0 -5,-4 -4,1", fill: "#E9B44C" }));
+        g.appendChild(createSvgEl("polygon", { points: "0,0 5,-4 4,1", fill: "#FBE08B" }));
+        g.appendChild(createSvgEl("polygon", { points: "0,0 -3,3 -1,4", fill: "#D97448" }));
+        g.appendChild(createSvgEl("polygon", { points: "0,0 3,3 1,4", fill: "#D97448" }));
         return g;
     }
 
     // Popula todos os elementos decorativos 3D respeitando as posições das cidades
     function buildDecorProps(container, places) {
         const frag = document.createDocumentFragment();
+
+        // Curvas topográficas sutis das grandes serras
+        const contours = createSvgEl("g", {
+            fill: "none",
+            stroke: "#2B6A4A",
+            "stroke-width": "1.1",
+            "stroke-dasharray": "7 6",
+            opacity: "0.20"
+        });
+        contours.appendChild(createSvgEl("ellipse", { cx: "560", cy: "390", rx: "82", ry: "130", transform: "rotate(-12 560 390)" }));
+        contours.appendChild(createSvgEl("ellipse", { cx: "445", cy: "700", rx: "125", ry: "48", transform: "rotate(-8 445 700)" }));
+        contours.appendChild(createSvgEl("ellipse", { cx: "315", cy: "590", rx: "72", ry: "40", transform: "rotate(10 315 590)" }));
+        frag.appendChild(contours);
 
         // Montanhas principais das serras mineiras
         const mountains = [
@@ -457,7 +521,20 @@
 
         frag.appendChild(createBoatGroup(348, 560, 0.95)); // Lago de Furnas
         frag.appendChild(createBoatGroup(368, 294, 0.86)); // Três Marias
-        frag.appendChild(createBalloonGroup(248, 245));    // Balão Low Poly no céu mineiro
+        frag.appendChild(createBalloonGroup(248, 245, "warm")); // Balão quente
+        frag.appendChild(createBalloonGroup(716, 212, "sky"));  // Balão azul
+
+        // Moinho, animaizinhos rurais, carrinhos e borboletas
+        if (!isNearAnyPlace(206, 405, places, 22)) frag.appendChild(createWindmillGroup(206, 405));
+        if (!isNearAnyPlace(258, 396, places, 20)) frag.appendChild(createAnimalGroup(258, 396, "cow"));
+        if (!isNearAnyPlace(362, 464, places, 20)) frag.appendChild(createAnimalGroup(362, 464, "cow"));
+        if (!isNearAnyPlace(422, 608, places, 20)) frag.appendChild(createAnimalGroup(422, 608, "horse"));
+        if (!isNearAnyPlace(638, 512, places, 20)) frag.appendChild(createAnimalGroup(638, 512, "horse"));
+
+        frag.appendChild(createMiniCarGroup(518, 398, "#E9B44C"));
+        frag.appendChild(createMiniCarGroup(445, 588, "#3B9ED8"));
+        frag.appendChild(createButterflyGroup(566, 362));
+        frag.appendChild(createButterflyGroup(672, 496));
 
         // Árvores e pedras distribuídas de forma determinística e limpa
         const rng = mulberry32(991144);

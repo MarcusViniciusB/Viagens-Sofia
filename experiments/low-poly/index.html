@@ -64,11 +64,62 @@
                         </linearGradient>
                     </defs>
 
-                    <!-- Elementos Ambientais Externos (Nuvens Low Poly e halo de água) -->
+                    <!-- Elementos Ambientais Externos (Mar de Minas Low Poly, Nuvens e Bússola) -->
                     <g id="lp-ambient-outer" class="lp-decor-optional" aria-hidden="true">
-                        <!-- Halo sutil de água cristalina ao redor da maquete -->
-                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#B6E5F5" stroke-width="48" stroke-linejoin="round" opacity="0.34"/>
-                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#E2F6FC" stroke-width="20" stroke-linejoin="round" opacity="0.52"/>
+                        <!-- Halo cristalino e espuma geométrica (Mar de Minas!) -->
+                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#8CE9FA" stroke-width="68" stroke-linejoin="round" opacity="0.32"/>
+                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#B6E5F5" stroke-width="40" stroke-linejoin="round" opacity="0.46"/>
+                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-dasharray="24 18" stroke-linejoin="bevel" opacity="0.72"/>
+
+                        <!-- Ondas geométricas no mar -->
+                        <g fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.74">
+                            <polyline points="35,235 50,226 65,235 80,226 95,235"/>
+                            <polyline points="195,95 208,87 221,95 234,87 247,95"/>
+                            <polyline points="650,42 664,34 678,42 692,34 706,42"/>
+                            <polyline points="885,220 899,212 913,220 927,212 941,220"/>
+                            <polyline points="855,485 869,477 883,485 897,477 911,485"/>
+                            <polyline points="225,742 239,734 253,742 267,734 281,742"/>
+                        </g>
+
+                        <!-- Barquinho a vela Low Poly com a bandeira de Minas Gerais -->
+                        <g transform="translate(155, 278)">
+                            <g class="lp-anim-float">
+                                <polyline points="-26,16 -13,12 0,16 13,12 26,16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="bevel"/>
+                                <polygon points="-22,2 0,2 0,14 -15,14" fill="#D97448"/>
+                                <polygon points="0,2 22,2 15,14 0,14" fill="#A84B28"/>
+                                <polygon points="-1,2 -1,-32 1,-32 1,2" fill="#242C30"/>
+                                <polygon points="1,-30 19,-14 18,-2 1,-2" fill="#FAF6EE"/>
+                                <polygon points="8,-17 13,-8 4,-8" fill="#D94A38"/>
+                                <polygon points="-1,-26 -14,-13 -14,-2 -1,-2" fill="#E9B44C"/>
+                                <polygon points="1,-32 11,-29 1,-26" fill="#D94A38"/>
+                            </g>
+                        </g>
+
+                        <!-- Baleia Low Poly soltando esguicho -->
+                        <g transform="translate(910, 392)">
+                            <g class="lp-anim-float">
+                                <polyline points="2,-16 -4,-27 -11,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+                                <polyline points="2,-16 8,-27 14,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+                                <!-- Corpo facetado -->
+                                <polygon points="-20,10 -22,-2 -4,-16 0,10" fill="#4FA6DF"/>
+                                <polygon points="-4,-16 16,-10 24,2 0,10" fill="#327FB5"/>
+                                <polygon points="-12,10 0,3 18,10" fill="#DDF5FF"/>
+                                <!-- Cauda -->
+                                <polygon points="-20,4 -32,-10 -24,-2 -34,2 -20,9" fill="#327FB5"/>
+                                <circle cx="11" cy="-2" r="2" fill="#242C30"/>
+                                <polyline points="-26,12 -12,9 0,12 14,9 26,12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="bevel"/>
+                            </g>
+                        </g>
+
+                        <!-- Boia salva-vidas Low Poly -->
+                        <g transform="translate(868, 535)">
+                            <g class="lp-anim-float">
+                                <polygon points="-16,4 -8,-4 8,-4 16,4 8,12 -8,12" fill="#FAF6EE" stroke="#242C30" stroke-width="1.4"/>
+                                <polygon points="-7,4 -3,0 3,0 7,4 3,8 -3,8" fill="#3B9ED8"/>
+                                <polygon points="-12,-1 -5,2 -7,4 -14,2" fill="#D94A38"/>
+                                <polygon points="12,-1 5,2 7,4 14,2" fill="#D94A38"/>
+                            </g>
+                        </g>
 
                         <!-- Nuvem Low Poly 1 (Noroeste) -->
                         <g class="lp-anim-cloud" transform="translate(135, 145)">
