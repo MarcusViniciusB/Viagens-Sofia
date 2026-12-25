@@ -49,19 +49,8 @@ function initAuthGate() {
 }
 
 // Monta URL oficial de rotas do Google Maps com a cidade como destino
-const CUSTOM_MAPS_QUERIES = {
-    "brumadinho-inhotim": "Instituto Inhotim, Brumadinho, MG, Brasil",
-    "serra-do-cipo": "Serra do Cipó, Santana do Riacho, MG, Brasil",
-    "caete-piedade": "Santuário Basílica de Nossa Senhora da Piedade, Caeté, MG, Brasil",
-    "cordisburgo-maquine": "Gruta de Maquiné, Cordisburgo, MG, Brasil",
-    "santa-barbara-caraca": "Santuário do Caraça, Catas Altas, MG, Brasil",
-    "sao-roque-de-minas": "São Roque de Minas, Serra da Canastra, MG, Brasil",
-    "ibitipoca": "Conceição do Ibitipoca, Lima Duarte, MG, Brasil",
-    "januaria-peruacu": "Parque Nacional Cavernas do Peruaçu, Januária, MG, Brasil"
-};
-
 function getGoogleMapsRouteUrl(place) {
-    const destination = CUSTOM_MAPS_QUERIES[place.id]
+    const destination = place.mapsQuery
         || `${place.name.replace(/\s*\/\s*/g, ", ")}, Minas Gerais, Brasil`;
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=driving`;
 }

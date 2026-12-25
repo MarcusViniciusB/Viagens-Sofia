@@ -1,5 +1,6 @@
 // =====================================================================
 // DADOS DAS 36 CIDADES TURÍSTICAS DE MINAS GERAIS (distBH em km)
+// Para editar ou adicionar cidades fixas no mapa, basta alterar esta lista.
 // =====================================================================
 
 const BH_COORDS = { x: 48.6, y: 54.0 };
@@ -7,11 +8,11 @@ const BH_COORDS = { x: 48.6, y: 54.0 };
 const INITIAL_PLACES = [
     // BH e Entorno
     { id: "belo-horizonte", name: "Belo Horizonte", region: "BH e Entorno", distBH: 0, icon: "city", priority: true, x: 48.6, y: 54.0, highlights: "Lagoa da Pampulha, Mercado Central, Praça da Liberdade, mirantes e botecos tradicionais." },
-    { id: "brumadinho-inhotim", name: "Brumadinho / Inhotim", region: "BH e Entorno", distBH: 60, icon: "museum", priority: true, x: 44.2, y: 57.5, highlights: "Maior museu a céu aberto da América Latina, arte contemporânea e jardim botânico." },
-    { id: "serra-do-cipo", name: "Serra do Cipó / Santana do Riacho", region: "BH e Entorno", distBH: 100, icon: "waterfall", priority: true, x: 52.6, y: 46.2, highlights: "Parque Nacional, Cachoeira Grande, Véu da Noiva, cânions e trilhas." },
+    { id: "brumadinho-inhotim", name: "Brumadinho / Inhotim", mapsQuery: "Instituto Inhotim, Brumadinho, MG, Brasil", region: "BH e Entorno", distBH: 60, icon: "museum", priority: true, x: 44.2, y: 57.5, highlights: "Maior museu a céu aberto da América Latina, arte contemporânea e jardim botânico." },
+    { id: "serra-do-cipo", name: "Serra do Cipó / Santana do Riacho", mapsQuery: "Serra do Cipó, Santana do Riacho, MG, Brasil", region: "BH e Entorno", distBH: 100, icon: "waterfall", priority: true, x: 52.6, y: 46.2, highlights: "Parque Nacional, Cachoeira Grande, Véu da Noiva, cânions e trilhas." },
     { id: "sabara", name: "Sabará", region: "BH e Entorno", distBH: 25, icon: "church", x: 50.8, y: 52.8, highlights: "Igreja de Nossa Senhora do Ó, Teatro Municipal e Festival da Jabuticaba." },
-    { id: "caete-piedade", name: "Caeté / Serra da Piedade", region: "BH e Entorno", distBH: 50, icon: "mountain", x: 53.5, y: 52.0, highlights: "Santuário Basílica de Nossa Senhora da Piedade e vista 360° das montanhas." },
-    { id: "cordisburgo-maquine", name: "Cordisburgo / Gruta de Maquiné", region: "BH e Entorno", distBH: 120, icon: "cave", x: 44.8, y: 41.8, highlights: "Gruta de Maquiné, Museu Casa Guimarães Rosa e sertão mineiro." },
+    { id: "caete-piedade", name: "Caeté / Serra da Piedade", mapsQuery: "Santuário Basílica de Nossa Senhora da Piedade, Caeté, MG, Brasil", region: "BH e Entorno", distBH: 50, icon: "mountain", x: 53.5, y: 52.0, highlights: "Santuário Basílica de Nossa Senhora da Piedade e vista 360° das montanhas." },
+    { id: "cordisburgo-maquine", name: "Cordisburgo / Gruta de Maquiné", mapsQuery: "Gruta de Maquiné, Cordisburgo, MG, Brasil", region: "BH e Entorno", distBH: 120, icon: "cave", x: 44.8, y: 41.8, highlights: "Gruta de Maquiné, Museu Casa Guimarães Rosa e sertão mineiro." },
     { id: "sete-lagoas", name: "Sete Lagoas", region: "BH e Entorno", distBH: 72, icon: "cave", x: 45.4, y: 46.8, highlights: "Gruta Rei do Mato, Serra de Santa Helena e Lagoa Paulino." },
 
     // Cidades Históricas
@@ -21,7 +22,7 @@ const INITIAL_PLACES = [
     { id: "tiradentes", name: "Tiradentes", region: "Cidades Históricas", distBH: 190, icon: "church", priority: true, x: 50.4, y: 69.0, highlights: "Alta gastronomia mineira, Serra de São José e charme colonial." },
     { id: "sao-joao-del-rei", name: "São João del-Rei", region: "Cidades Históricas", distBH: 185, icon: "train", priority: true, x: 46.6, y: 67.8, highlights: "Passeio de Maria Fumaça, Igreja de São Francisco e sinos que falam." },
     { id: "lavras-novas", name: "Lavras Novas", region: "Cidades Históricas", distBH: 115, icon: "mountain", x: 53.0, y: 62.4, highlights: "Vilarejo romântico nas montanhas, mirantes, cachoeiras e lareiras." },
-    { id: "santa-barbara-caraca", name: "Santa Bárbara / Caraça", region: "Cidades Históricas", distBH: 105, icon: "church", x: 57.2, y: 52.8, highlights: "Santuário do Caraça, observação do lobo-guará e mel artesanal." },
+    { id: "santa-barbara-caraca", name: "Santa Bárbara / Caraça", mapsQuery: "Santuário do Caraça, Catas Altas, MG, Brasil", region: "Cidades Históricas", distBH: 105, icon: "church", x: 57.2, y: 52.8, highlights: "Santuário do Caraça, observação do lobo-guará e mel artesanal." },
 
     // Estrada Real / Jequitinhonha
     { id: "diamantina", name: "Diamantina", region: "Estrada Real / Jequitinhonha", distBH: 295, icon: "church", priority: true, x: 54.6, y: 33.2, highlights: "Vesperata, Casa de Chica da Silva e Passadiço da Glória." },
@@ -31,7 +32,7 @@ const INITIAL_PLACES = [
 
     // Capitólio e Canastra
     { id: "capitolio", name: "Capitólio", region: "Capitólio e Canastra", distBH: 285, icon: "canyon", priority: true, x: 34.8, y: 68.0, highlights: "Cânions de Furnas, passeio de lancha pelo 'Mar de Minas' e Lagoa Azul." },
-    { id: "sao-roque-de-minas", name: "São Roque de Minas / Serra da Canastra", region: "Capitólio e Canastra", distBH: 320, icon: "cheese", priority: true, x: 30.8, y: 63.8, highlights: "Parque Nacional da Serra da Canastra, Casca d'Anta e Queijo Canastra." },
+    { id: "sao-roque-de-minas", name: "São Roque de Minas / Serra da Canastra", mapsQuery: "São Roque de Minas, Serra da Canastra, MG, Brasil", region: "Capitólio e Canastra", distBH: 320, icon: "cheese", priority: true, x: 30.8, y: 63.8, highlights: "Parque Nacional da Serra da Canastra, Casca d'Anta e Queijo Canastra." },
     { id: "delfinopolis", name: "Delfinópolis", region: "Capitólio e Canastra", distBH: 380, icon: "waterfall", x: 26.8, y: 68.5, highlights: "Mais de 150 cachoeiras cristalinas e travessia de balsa na Serra da Canastra." },
 
     // Sul de Minas e Mantiqueira
@@ -45,7 +46,7 @@ const INITIAL_PLACES = [
     { id: "aiuruoca", name: "Aiuruoca", region: "Sul de Minas", distBH: 360, icon: "mountain", x: 50.4, y: 80.0, highlights: "Vale do Matutu, Pico do Papagaio e cachoeiras preservadas." },
 
     // Zona da Mata
-    { id: "ibitipoca", name: "Ibitipoca / Lima Duarte", region: "Zona da Mata", distBH: 295, icon: "waterfall", priority: true, x: 55.6, y: 75.6, highlights: "Parque Estadual do Ibitipoca, Janela do Céu, grutas e vila rústica." },
+    { id: "ibitipoca", name: "Ibitipoca / Lima Duarte", mapsQuery: "Conceição do Ibitipoca, Lima Duarte, MG, Brasil", region: "Zona da Mata", distBH: 295, icon: "waterfall", priority: true, x: 55.6, y: 75.6, highlights: "Parque Estadual do Ibitipoca, Janela do Céu, grutas e vila rústica." },
     { id: "alto-caparao", name: "Alto Caparaó", region: "Zona da Mata", distBH: 310, icon: "mountain", priority: true, x: 72.2, y: 65.4, highlights: "Pico da Bandeira, cafés especiais premiados e cachoeiras geladas." },
     { id: "juiz-de-fora", name: "Juiz de Fora", region: "Zona da Mata", distBH: 260, icon: "city", x: 60.2, y: 76.2, highlights: "Museu Mariano Procópio, Morro do Cristo e polo cultural e gastronômico." },
 
@@ -57,5 +58,5 @@ const INITIAL_PLACES = [
     { id: "uberlandia", name: "Uberlândia", region: "Triângulo e Alto Paranaíba", distBH: 540, icon: "city", priority: true, x: 16.5, y: 52.5, highlights: "Parque do Sabiá, Teatro Municipal, gastronomia e vida cultural." },
 
     // Norte de Minas
-    { id: "januaria-peruacu", name: "Januária / Parque Cavernas do Peruaçu", region: "Norte de Minas", distBH: 605, icon: "cave", priority: true, x: 46.5, y: 17.5, highlights: "Cavernas gigantescas, pinturas rupestres milenares e cânions do Peruaçu." }
+    { id: "januaria-peruacu", name: "Januária / Parque Cavernas do Peruaçu", mapsQuery: "Parque Nacional Cavernas do Peruaçu, Januária, MG, Brasil", region: "Norte de Minas", distBH: 605, icon: "cave", priority: true, x: 46.5, y: 17.5, highlights: "Cavernas gigantescas, pinturas rupestres milenares e cânions do Peruaçu." }
 ];
