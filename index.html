@@ -267,6 +267,19 @@
             animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
+        /* Animação de erro (shake) na tela de login */
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-8px); }
+            36% { transform: translateX(8px); }
+            54% { transform: translateX(-6px); }
+            72% { transform: translateX(6px); }
+            90% { transform: translateX(-3px); }
+        }
+        .animate-shake {
+            animation: shakeX 0.42s ease-in-out;
+        }
+
         /* Scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #F4E9D8; border-radius: 10px; }
@@ -282,13 +295,42 @@
 </head>
 <body class="h-screen w-screen flex flex-col overflow-hidden">
 
+    <!-- TELA DE LOGIN COM DUAS SENHAS (OVERLAY EM TELA CHEIA) -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: radial-gradient(circle at 50% 25%, #EFF9FC 0%, #D9EFF5 55%, #C4E2EB 100%);">
+        <div id="login-card" class="cartoon-card w-full max-w-sm p-6 sm:p-7 space-y-5 animate-pop text-center">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-terracota border-3 border-ink flex items-center justify-center shadow-[0_4px_0_#2D241E]">
+                <svg viewBox="0 0 36 36" class="w-10 h-10">
+                    <rect x="2" y="6" width="32" height="24" rx="4" fill="#FDF6EC" stroke="#2D241E" stroke-width="2.5"/>
+                    <polygon points="18,11 26,24 10,24" fill="#E04F3E" stroke="#2D241E" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-ink leading-tight">Nosso Mapa de Minas</h1>
+                <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Digite a senha secreta para acessar nossas viagens e memórias</p>
+            </div>
+            <form id="login-form" class="space-y-3 text-left">
+                <div>
+                    <label for="login-password" class="block text-xs font-extrabold text-ink/75 mb-1">🔑 Senha de acesso</label>
+                    <input id="login-password" type="password" autocomplete="current-password" required placeholder="Digite a senha..." class="w-full px-3.5 py-2.5 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                </div>
+                <p id="login-error" class="hidden text-xs font-extrabold text-rose-700 bg-rose-50 border-2 border-rose-300 rounded-xl px-3 py-2 text-center">
+                    Senha incorreta! Tente novamente.
+                </p>
+                <button type="submit" class="cartoon-btn w-full bg-terracota text-white py-2.5 rounded-xl text-sm font-extrabold">
+                    Entrar no Mapa 🗺️
+                </button>
+            </form>
+            <p class="text-[11px] font-bold text-ink/50">Acesso protegido • Sessão salva neste dispositivo</p>
+        </div>
+    </div>
+
     <!-- Canvas de Confetes -->
     <canvas id="confetti-canvas"></canvas>
 
     <!-- BARRA SUPERIOR -->
     <header class="z-30 px-3 pt-3 pb-2 shrink-0">
         <div class="max-w-7xl mx-auto cartoon-card px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
-            <!-- Logo & Progresso -->
+            <!-- Logo, Seletor de Mapas & Progresso -->
             <div class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-terracota border-2 border-ink flex items-center justify-center shadow-[0_2px_0_#2D241E] shrink-0">
                     <svg viewBox="0 0 36 36" class="w-7 h-7">
@@ -297,8 +339,15 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold leading-tight text-ink">Nosso Mapa de Minas</h1>
-                    <div class="flex items-center gap-2 text-xs font-bold text-ink/75">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold leading-tight text-ink">Mapa de Minas</h1>
+                        <button id="btn-open-maps-modal" title="Trocar ou criar novo mapa" class="cartoon-btn-sm bg-white hover:bg-ouro/25 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-ink flex items-center gap-1">
+                            <span id="current-map-emoji">❤️</span>
+                            <span id="current-map-name">Eu &amp; Sofia</span>
+                            <span class="text-[10px] text-ink/60">▾</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-ink/75 mt-0.5">
                         <span id="progress-text">0 / 36 visitadas</span>
                         <span class="text-terracota">•</span>
                         <span id="wishlist-count" class="text-amber-600">⭐ 0 quero ir</span>
@@ -337,6 +386,11 @@
                 <button id="btn-add-mode" class="cartoon-btn-sm bg-terracota text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
                     <span class="text-base leading-none">+</span>
                     <span>Adicionar Lugar</span>
+                </button>
+
+                <button id="btn-logout" title="Encerrar sessão e voltar ao login" class="cartoon-btn-sm bg-white text-ink/80 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
+                    <span>🚪</span>
+                    <span class="hidden md:inline">Sair</span>
                 </button>
             </div>
         </div>
@@ -627,6 +681,76 @@
         <button id="btn-lightbox-next" title="Próxima foto" class="cartoon-btn-sm bg-creme/95 text-ink w-10 h-10 sm:w-12 sm:h-12 rounded-full font-black text-xl flex items-center justify-center absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-[80]">›</button>
     </div>
 
+    <!-- MODAL DE GERENCIAMENTO DE MÚLTIPLOS MAPAS -->
+    <div id="maps-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
+        <div class="cartoon-card w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-ouro/30 to-terracota/20 p-4 border-b-2 border-ink flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-ink">🗺️ Meus Mapas de Minas</h2>
+                    <p class="text-[11px] font-bold text-ink/70">Cada mapa tem suas próprias cidades, diário e fotos!</p>
+                </div>
+                <button id="btn-close-maps-modal" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm">✕</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4 flex-1">
+                <!-- Lista de mapas existentes -->
+                <div id="maps-list-container" class="space-y-2.5"></div>
+
+                <!-- Formulário para criar novo mapa -->
+                <form id="create-map-form" class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <h3 class="text-sm font-extrabold text-ink">➕ Criar Novo Mapa</h3>
+                    <div class="grid grid-cols-[72px_1fr] gap-2.5">
+                        <div>
+                            <label for="new-map-emoji" class="block text-[11px] font-extrabold text-ink/70 mb-1">Emoji</label>
+                            <input id="new-map-emoji" type="text" maxlength="4" value="🚗" class="w-full px-2 py-1.5 text-center text-lg bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        </div>
+                        <div>
+                            <label for="new-map-name" class="block text-[11px] font-extrabold text-ink/70 mb-1">Nome do mapa *</label>
+                            <input id="new-map-name" type="text" required maxlength="40" placeholder="Ex: Amigos, Solo, Família..." class="w-full px-3 py-1.5 text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="new-map-desc" class="block text-[11px] font-extrabold text-ink/70 mb-1">Descrição curta (opcional)</label>
+                        <input id="new-map-desc" type="text" maxlength="80" placeholder="Ex: Viagens de férias com a turma" class="w-full px-3 py-1.5 text-xs font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="cartoon-btn-sm bg-serra text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">Criar e Abrir Mapa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RENOMEAR MAPA -->
+    <div id="rename-map-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
+        <div class="cartoon-card w-full max-w-sm p-5 space-y-4 animate-pop">
+            <div class="flex items-center justify-between border-b-2 border-ink/15 pb-2.5">
+                <h2 class="text-lg font-bold text-ink">✏️ Editar Mapa</h2>
+                <button id="btn-close-rename-modal" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm">✕</button>
+            </div>
+            <form id="rename-map-form" class="space-y-3">
+                <div class="grid grid-cols-[72px_1fr] gap-2.5">
+                    <div>
+                        <label for="rename-map-emoji" class="block text-[11px] font-extrabold text-ink/70 mb-1">Emoji</label>
+                        <input id="rename-map-emoji" type="text" maxlength="4" class="w-full px-2 py-1.5 text-center text-lg bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                    <div>
+                        <label for="rename-map-name" class="block text-[11px] font-extrabold text-ink/70 mb-1">Nome *</label>
+                        <input id="rename-map-name" type="text" required maxlength="40" class="w-full px-3 py-1.5 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                </div>
+                <div>
+                    <label for="rename-map-desc" class="block text-[11px] font-extrabold text-ink/70 mb-1">Descrição</label>
+                    <input id="rename-map-desc" type="text" maxlength="80" class="w-full px-3 py-1.5 text-xs font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" id="btn-cancel-rename" class="cartoon-btn-sm bg-white px-3 py-1.5 rounded-xl text-xs font-extrabold">Cancelar</button>
+                    <button type="submit" class="cartoon-btn-sm bg-ouro text-ink px-4 py-1.5 rounded-xl text-xs font-extrabold">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL ADICIONAR NOVO LUGAR -->
     <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-[2px] p-4">
         <div class="cartoon-card w-full max-w-md p-5 space-y-4 animate-pop">
@@ -684,6 +808,13 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
+        // =====================================================================
+        // 0. CONFIGURAÇÃO DE LOGIN (DUAS SENHAS)
+        // Você pode alterar facilmente as duas senhas abaixo quando quiser!
+        // =====================================================================
+        const AUTH_PASSWORDS = ['minas2026', 'amor2026'];
+        const AUTH_STORAGE_KEY = 'mapa_minas_auth';
+
         // =====================================================================
         // 1. DADOS DAS 36 CIDADES TURÍSTICAS DE MINAS GERAIS (distBH em km)
         // =====================================================================
@@ -791,19 +922,19 @@
         let dragStartX = 0;
         let dragStartY = 0;
         let hasDragged = false;
+        // Cache Local e Múltiplos Mapas
+        const MAPS_LIST_STORAGE_KEY = "nosso_mapa_de_minas_lista_v1";
+        const ACTIVE_MAP_STORAGE_KEY = "nosso_mapa_de_minas_ativo_v1";
+        const MAP_CACHE_PREFIX = "nosso_mapa_de_minas_dados_v1_";
 
-        // Lightbox de fotos
-        let lightboxIndex = 0;
+        const DEFAULT_MAPS = [
+            { id: "eu-e-sofia", name: "Eu & Sofia", emoji: "❤️", description: "Nossas viagens românticas por Minas", isDefault: true },
+            { id: "familia", name: "Família", emoji: "🏡", description: "Passeios em família pelas terras mineiras", isDefault: true }
+        ];
 
-        // Pinch-to-zoom
-        let isPinching = false;
-        let pinchStartDist = 0;
-        let pinchStartZoom = 1;
-        let pinchLastMidX = 0;
-        let pinchLastMidY = 0;
-
-        // Cache Local
-        const LOCAL_CACHE_KEY = "nosso_mapa_de_minas_cache_v1";
+        let mapsList = [];
+        let currentMapId = "eu-e-sofia";
+        let renamingMapId = null;
 
         // Referências DOM
         const viewport = document.getElementById("viewport");
@@ -812,235 +943,326 @@
         const pinsLayer = document.getElementById("pins-layer");
 
         // =====================================================================
-        // 4. UTILITÁRIOS DE DISTÂNCIA, ZOOM, PAN E RENDERIZAÇÃO
+        // 5. CARREGAMENTO SÍNCRONO DAS 36 CIDADES + CACHE LOCAL POR MAPA
         // =====================================================================
-        function estimateDistBH(x, y) {
-            const dx = (x - BH_COORDS.x) * 12.2;
-            const dy = (y - BH_COORDS.y) * 9.8;
-            return Math.max(5, Math.round(Math.hypot(dx, dy)));
+        function getCurrentMapCacheKey(mapId = currentMapId) {
+            return MAP_CACHE_PREFIX + mapId;
         }
 
-        function computeInitialZoom() {
-            const vw = viewport.clientWidth || window.innerWidth;
-            const vh = viewport.clientHeight || window.innerHeight;
-            const fitX = (vw * 0.92) / MAP_WIDTH;
-            const fitY = (vh * 0.90) / MAP_HEIGHT;
-            return Math.max(MIN_ZOOM, Math.min(1.1, Number(Math.min(fitX, fitY).toFixed(2))));
+        function getCurrentMapMeta() {
+            return mapsList.find(m => m.id === currentMapId) || mapsList[0] || DEFAULT_MAPS[0];
         }
 
-        function clampPan() {
-            const vw = viewport.clientWidth || window.innerWidth;
-            const vh = viewport.clientHeight || window.innerHeight;
-            const scaledW = MAP_WIDTH * zoom;
-            const scaledH = MAP_HEIGHT * zoom;
-            const marginX = Math.max(120, vw * 0.28);
-            const marginY = Math.max(100, vh * 0.25);
-            const maxX = Math.max(0, (scaledW - vw) / 2) + marginX;
-            const maxY = Math.max(0, (scaledH - vh) / 2) + marginY;
-            panX = Math.max(-maxX, Math.min(maxX, panX));
-            panY = Math.max(-maxY, Math.min(maxY, panY));
+        function updateCurrentMapHeader() {
+            const meta = getCurrentMapMeta();
+            const emojiEl = document.getElementById("current-map-emoji");
+            const nameEl = document.getElementById("current-map-name");
+            if (emojiEl) emojiEl.textContent = meta.emoji || "🗺️";
+            if (nameEl) nameEl.textContent = meta.name || "Meu Mapa";
         }
 
-        function applyTransform(smooth = false) {
-            clampPan();
-            panZoomLayer.style.transition = smooth ? "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-            panZoomLayer.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
-
-            // Escala proporcional inversa dos ícones
-            const invScale = zoom >= 1
-                ? Math.max(0.32, Math.min(1, 1 / Math.pow(zoom, 0.72)))
-                : Math.min(1.18, 1 / Math.pow(zoom, 0.35));
-            pinsLayer.style.setProperty("--pin-scale", invScale.toFixed(3));
-            viewport.classList.toggle("zoom-far", zoom < 1.35);
-        }
-
-        function zoomAtPoint(newZoom, clientX, clientY, smooth = false) {
-            const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
-            const rect = viewport.getBoundingClientRect();
-            const cx = clientX - rect.left - rect.width / 2;
-            const cy = clientY - rect.top - rect.height / 2;
-            const factor = clamped / zoom;
-            panX = cx - (cx - panX) * factor;
-            panY = cy - (cy - panY) * factor;
-            zoom = clamped;
-            applyTransform(smooth);
-        }
-
-        function focusOnPlace(place) {
-            const targetZoom = Math.max(zoom, 2.2);
-            zoom = Math.min(MAX_ZOOM, targetZoom);
-            const offsetX = ((place.x / 100) - 0.5) * MAP_WIDTH;
-            const offsetY = ((place.y / 100) - 0.5) * MAP_HEIGHT;
-            panX = -offsetX * zoom;
-            panY = -offsetY * zoom;
-            applyTransform(true);
-            openPanel(place.id);
-        }
-
-        // Controles de View (2.5D / 2D)
-        document.getElementById("btn-toggle-view").addEventListener("click", () => {
-            is25D = !is25D;
-            viewport.classList.toggle("view-25d", is25D);
-            viewport.classList.toggle("view-2d", !is25D);
-            document.getElementById("view-icon").textContent = is25D ? "🧊" : "🗺️";
-            document.getElementById("view-label").textContent = is25D ? "Visão 2.5D" : "Visão 2D";
-        });
-
-        // Botões flutuantes de Zoom
-        document.getElementById("btn-zoom-in").addEventListener("click", () => {
-            const rect = viewport.getBoundingClientRect();
-            zoomAtPoint(zoom * 1.3, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
-        });
-        document.getElementById("btn-zoom-out").addEventListener("click", () => {
-            const rect = viewport.getBoundingClientRect();
-            zoomAtPoint(zoom / 1.3, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
-        });
-        document.getElementById("btn-zoom-reset").addEventListener("click", () => {
-            zoom = computeInitialZoom();
-            panX = 0;
-            panY = 0;
-            applyTransform(true);
-        });
-
-        // Zoom por Scroll do Mouse focado no cursor
-        viewport.addEventListener("wheel", (e) => {
-            e.preventDefault();
-            const delta = e.deltaY < 0 ? 1.14 : 0.88;
-            zoomAtPoint(zoom * delta, e.clientX, e.clientY, false);
-        }, { passive: false });
-
-        // Arrastar com Mouse
-        viewport.addEventListener("mousedown", (e) => {
-            if (e.button !== 0 || isAddMode) return;
-            isDragging = true;
-            hasDragged = false;
-            dragStartX = e.clientX - panX;
-            dragStartY = e.clientY - panY;
-        });
-        window.addEventListener("mousemove", (e) => {
-            if (!isDragging) return;
-            const nx = e.clientX - dragStartX;
-            const ny = e.clientY - dragStartY;
-            if (Math.hypot(nx - panX, ny - panY) > 3) hasDragged = true;
-            panX = nx;
-            panY = ny;
-            applyTransform(false);
-        });
-        window.addEventListener("mouseup", () => { isDragging = false; });
-
-        // Touch: Arrastar com 1 dedo e Pinça com 2 dedos
-        function getTouchDist(t1, t2) {
-            return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-        }
-        function getTouchMid(t1, t2) {
-            return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
-        }
-
-        viewport.addEventListener("touchstart", (e) => {
-            if (isAddMode) return;
-            if (e.touches.length === 2) {
-                isPinching = true;
-                isDragging = false;
-                pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
-                pinchStartZoom = zoom;
-                const mid = getTouchMid(e.touches[0], e.touches[1]);
-                pinchLastMidX = mid.x;
-                pinchLastMidY = mid.y;
-            } else if (e.touches.length === 1) {
-                isPinching = false;
-                isDragging = true;
-                hasDragged = false;
-                dragStartX = e.touches[0].clientX - panX;
-                dragStartY = e.touches[0].clientY - panY;
+        function loadMapsListFromLocal() {
+            try {
+                const raw = localStorage.getItem(MAPS_LIST_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    mapsList = parsed;
+                } else {
+                    mapsList = DEFAULT_MAPS.map(m => ({ ...m }));
+                }
+            } catch (err) {
+                mapsList = DEFAULT_MAPS.map(m => ({ ...m }));
             }
-        }, { passive: true });
 
-        viewport.addEventListener("touchmove", (e) => {
-            if (e.touches.length === 2 && isPinching) {
-                e.preventDefault();
-                const dist = getTouchDist(e.touches[0], e.touches[1]);
-                const mid = getTouchMid(e.touches[0], e.touches[1]);
-                panX += mid.x - pinchLastMidX;
-                panY += mid.y - pinchLastMidY;
-                pinchLastMidX = mid.x;
-                pinchLastMidY = mid.y;
-                const targetZoom = pinchStartZoom * (dist / (pinchStartDist || 1));
-                zoomAtPoint(targetZoom, mid.x, mid.y, false);
-            } else if (e.touches.length === 1 && isDragging) {
-                e.preventDefault();
-                const nx = e.touches[0].clientX - dragStartX;
-                const ny = e.touches[0].clientY - dragStartY;
-                if (Math.hypot(nx - panX, ny - panY) > 4) hasDragged = true;
-                panX = nx;
-                panY = ny;
-                applyTransform(false);
+            const savedActive = localStorage.getItem(ACTIVE_MAP_STORAGE_KEY);
+            if (savedActive && mapsList.some(m => m.id === savedActive)) {
+                currentMapId = savedActive;
+            } else {
+                currentMapId = mapsList[0].id;
             }
-        }, { passive: false });
-
-        viewport.addEventListener("touchend", (e) => {
-            if (e.touches.length < 2) isPinching = false;
-            if (e.touches.length === 1) {
-                isDragging = true;
-                dragStartX = e.touches[0].clientX - panX;
-                dragStartY = e.touches[0].clientY - panY;
-            } else if (e.touches.length === 0) {
-                isDragging = false;
-            }
-        });
-
-        window.addEventListener("resize", () => applyTransform(false));
-
-        // Renderização dos marcadores no mapa
-        function matchesFilterAndSearch(place) {
-            if (activeFilter !== "all" && place.status !== activeFilter) return false;
-            if (searchQuery.trim()) {
-                const q = searchQuery.trim().toLowerCase();
-                return place.name.toLowerCase().includes(q) || (place.region || "").toLowerCase().includes(q);
-            }
-            return true;
+            updateCurrentMapHeader();
         }
 
-        function renderMarkers() {
-            pinsLayer.innerHTML = "";
-            placesMap.forEach((place) => {
-                const pin = document.createElement("div");
-                const isSelected = place.id === selectedPlaceId;
-                const visible = matchesFilterAndSearch(place);
-                const hasStatus = place.status === "visited" || place.status === "wishlist";
+        function saveMapsListToLocal() {
+            try {
+                localStorage.setItem(MAPS_LIST_STORAGE_KEY, JSON.stringify(mapsList));
+                localStorage.setItem(ACTIVE_MAP_STORAGE_KEY, currentMapId);
+            } catch (err) {
+                console.warn("Não foi possível salvar lista de mapas localmente:", err);
+            }
+        }
 
-                pin.className = `city-pin ${place.priority ? "" : "secondary-city"} ${isSelected ? "selected" : ""} ${visible ? "" : "dimmed"} ${hasStatus ? "has-status" : ""}`;
-                pin.style.left = `${place.x}%`;
-                pin.style.top = `${place.y}%`;
+        function resetPlacesToDefault() {
+            placesMap.clear();
+            INITIAL_PLACES.forEach(p => {
+                placesMap.set(p.id, {
+                    ...p,
+                    status: "unvisited",
+                    date: "",
+                    rating: 0,
+                    notes: "",
+                    photos: [],
+                    isCustom: false
+                });
+            });
+        }
 
-                const statusBadge = place.status === "visited"
-                    ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-serra border border-ink text-[9px] flex items-center justify-center shadow">✓</span>`
-                    : place.status === "wishlist"
-                    ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ouro border border-ink text-[9px] flex items-center justify-center shadow">★</span>`
-                    : "";
+        function initDefaultPlaces() {
+            resetPlacesToDefault();
+            loadFromLocalCache();
+        }
 
-                const distLabel = place.distBH === 0 ? "Ponto de partida" : `${place.distBH} km de BH`;
+        function loadFromLocalCache() {
+            try {
+                const raw = localStorage.getItem(getCurrentMapCacheKey(currentMapId));
+                if (!raw) return;
+                const cached = JSON.parse(raw);
+                if (!Array.isArray(cached)) return;
+                cached.forEach(data => {
+                    if (!data || !data.id) return;
+                    const base = placesMap.get(data.id);
+                    if (base) {
+                        placesMap.set(data.id, {
+                            ...base,
+                            status: data.status || base.status,
+                            date: data.date ?? base.date,
+                            rating: typeof data.rating === "number" ? data.rating : base.rating,
+                            notes: data.notes ?? base.notes,
+                            photos: Array.isArray(data.photos) ? data.photos : (base.photos || []),
+                            distBH: typeof data.distBH === "number" ? data.distBH : base.distBH
+                        });
+                    } else if (data.isCustom && typeof data.x === "number" && typeof data.y === "number") {
+                        placesMap.set(data.id, {
+                            ...data,
+                            photos: Array.isArray(data.photos) ? data.photos : [],
+                            distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
+                        });
+                    }
+                });
+            } catch (err) {
+                console.warn("Não foi possível ler cache local:", err);
+            }
+        }
 
-                pin.innerHTML = `
-                    <div class="city-pin-body">
-                        <div class="city-tooltip">
-                            <div class="text-xs font-bold leading-tight">${place.name}</div>
-                            <div class="text-[10px] font-bold text-ouro">🚗 ${distLabel}</div>
+        function saveToLocalCache() {
+            try {
+                const serialized = Array.from(placesMap.values()).filter(p =>
+                    p.isCustom ||
+                    p.status !== "unvisited" ||
+                    Boolean(p.date) ||
+                    (p.rating || 0) > 0 ||
+                    Boolean(p.notes) ||
+                    (Array.isArray(p.photos) && p.photos.length > 0)
+                );
+                localStorage.setItem(getCurrentMapCacheKey(currentMapId), JSON.stringify(serialized));
+            } catch (err) {
+                console.warn("Cache local cheio ou indisponível:", err);
+            }
+        }
+
+        // Troca de mapa ativo (atualiza UI, pinos, lista, estatísticas e inscrição no Firestore)
+        function switchMap(mapId) {
+            if (!mapsList.some(m => m.id === mapId)) return;
+            currentMapId = mapId;
+            saveMapsListToLocal();
+            closePanel();
+            updateCurrentMapHeader();
+            resetPlacesToDefault();
+            loadFromLocalCache();
+            renderMarkers();
+            renderCityList();
+            updateStats();
+            renderMapsModalList();
+
+            if (typeof window.NossoMapaAssinarMapa === "function") {
+                window.NossoMapaAssinarMapa(currentMapId);
+            }
+        }
+
+        function openMapsModal() {
+            renderMapsModalList();
+            const modal = document.getElementById("maps-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeMapsModal() {
+            const modal = document.getElementById("maps-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function renderMapsModalList() {
+            const container = document.getElementById("maps-list-container");
+            if (!container) return;
+            container.innerHTML = "";
+
+            mapsList.forEach(meta => {
+                const isActive = meta.id === currentMapId;
+                const card = document.createElement("div");
+                card.className = `flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-ink transition-all ${isActive ? "bg-ouro/30 shadow-[0_3px_0_#2D241E]" : "bg-white hover:bg-creme"}`;
+                card.innerHTML = `
+                    <button type="button" data-select="${meta.id}" class="flex-1 flex items-center gap-3 text-left min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-white border-2 border-ink flex items-center justify-center text-2xl shrink-0">${meta.emoji || "🗺️"}</div>
+                        <div class="min-w-0">
+                            <div class="font-cartoon font-bold text-sm text-ink truncate flex items-center gap-1.5">
+                                <span>${meta.name}</span>
+                                ${isActive ? `<span class="px-1.5 py-0.5 rounded-full bg-serra text-white text-[9px] font-extrabold border border-ink">ATIVO</span>` : ""}
+                            </div>
+                            <p class="text-[11px] font-bold text-ink/60 truncate">${meta.description || "Mapa personalizado de Minas Gerais"}</p>
                         </div>
-                        <div class="city-pin-visual relative w-11 h-11 flex items-center justify-center">
-                            <svg viewBox="-18 -30 36 38" class="w-11 h-11 drop-shadow-[0_3px_2px_rgba(45,36,30,0.3)]">${getIconSvg(place.icon)}</svg>
-                            ${statusBadge}
-                        </div>
-                        <span class="city-pin-label">${place.name}</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-edit="${meta.id}" title="Renomear/Editar" class="cartoon-btn-sm bg-creme w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">✏️</button>
+                        ${mapsList.length > 1 ? `<button type="button" data-delete="${meta.id}" title="Excluir mapa" class="cartoon-btn-sm bg-rose-50 text-rose-700 w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">🗑️</button>` : ""}
                     </div>
                 `;
-
-                pin.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    if (hasDragged || isAddMode) return;
-                    openPanel(place.id);
+                card.querySelector(`[data-select="${meta.id}"]`).addEventListener("click", () => {
+                    switchMap(meta.id);
+                    closeMapsModal();
+                    showToast(`🗺️ Mapa "${meta.name}" aberto!`);
                 });
+                card.querySelector(`[data-edit="${meta.id}"]`).addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openRenameMapModal(meta.id);
+                });
+                const delBtn = card.querySelector(`[data-delete="${meta.id}"]`);
+                if (delBtn) {
+                    delBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        if (mapsList.length <= 1) return;
+                        const removedName = meta.name;
+                        mapsList = mapsList.filter(m => m.id !== meta.id);
+                        try { localStorage.removeItem(getCurrentMapCacheKey(meta.id)); } catch (_) {}
+                        if (typeof window.NossoMapaExcluirMapaNuvem === "function") {
+                            window.NossoMapaExcluirMapaNuvem(meta.id);
+                        }
+                        if (currentMapId === meta.id) {
+                            currentMapId = mapsList[0].id;
+                            switchMap(currentMapId);
+                        } else {
+                            saveMapsListToLocal();
+                            renderMapsModalList();
+                        }
+                        showToast(`🗑️ Mapa "${removedName}" removido.`);
+                    });
+                }
+                container.appendChild(card);
+            });
+        }
 
-                pinsLayer.appendChild(pin);
+        function openRenameMapModal(mapId) {
+            const meta = mapsList.find(m => m.id === mapId);
+            if (!meta) return;
+            renamingMapId = mapId;
+            document.getElementById("rename-map-emoji").value = meta.emoji || "🗺️";
+            document.getElementById("rename-map-name").value = meta.name || "";
+            document.getElementById("rename-map-desc").value = meta.description || "";
+            const modal = document.getElementById("rename-map-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeRenameMapModal() {
+            renamingMapId = null;
+            const modal = document.getElementById("rename-map-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        document.getElementById("btn-open-maps-modal").addEventListener("click", openMapsModal);
+        document.getElementById("btn-close-maps-modal").addEventListener("click", closeMapsModal);
+        document.getElementById("btn-close-rename-modal").addEventListener("click", closeRenameMapModal);
+        document.getElementById("btn-cancel-rename").addEventListener("click", closeRenameMapModal);
+
+        document.getElementById("create-map-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const emoji = document.getElementById("new-map-emoji").value.trim() || "🗺️";
+            const name = document.getElementById("new-map-name").value.trim();
+            if (!name) return;
+            const description = document.getElementById("new-map-desc").value.trim();
+            const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            const id = (slug || "mapa") + "-" + Date.now().toString(36);
+
+            const newMeta = { id, name, emoji, description, createdAt: Date.now() };
+            mapsList.push(newMeta);
+            saveMapsListToLocal();
+            if (typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
+                window.NossoMapaSalvarMapaMetaNuvem(newMeta);
+            }
+            document.getElementById("create-map-form").reset();
+            document.getElementById("new-map-emoji").value = "🚗";
+            switchMap(id);
+            closeMapsModal();
+            showToast(`🎉 Mapa "${name}" criado!`);
+        });
+
+        document.getElementById("rename-map-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!renamingMapId) return;
+            const meta = mapsList.find(m => m.id === renamingMapId);
+            if (!meta) return;
+            const name = document.getElementById("rename-map-name").value.trim();
+            if (!name) return;
+            meta.emoji = document.getElementById("rename-map-emoji").value.trim() || "🗺️";
+            meta.name = name;
+            meta.description = document.getElementById("rename-map-desc").value.trim();
+            meta.updatedAt = Date.now();
+            saveMapsListToLocal();
+            updateCurrentMapHeader();
+            renderMapsModalList();
+            if (typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
+                window.NossoMapaSalvarMapaMetaNuvem(meta);
+            }
+            closeRenameMapModal();
+            showToast(`✏️ Mapa atualizado para "${name}"!`);
+        });
+
+        // =====================================================================
+        // 5B. LÓGICA DE LOGIN COM DUAS SENHAS
+        // =====================================================================
+        function initAuthGate() {
+            const overlay = document.getElementById("login-overlay");
+            const card = document.getElementById("login-card");
+            const form = document.getElementById("login-form");
+            const input = document.getElementById("login-password");
+            const errEl = document.getElementById("login-error");
+
+            const isAuthed = localStorage.getItem(AUTH_STORAGE_KEY) === "true";
+            if (isAuthed) {
+                overlay.classList.add("hidden");
+            } else {
+                overlay.classList.remove("hidden");
+                setTimeout(() => input.focus(), 120);
+            }
+
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const typed = input.value.trim();
+                if (AUTH_PASSWORDS.includes(typed)) {
+                    localStorage.setItem(AUTH_STORAGE_KEY, "true");
+                    errEl.classList.add("hidden");
+                    overlay.classList.add("hidden");
+                    input.value = "";
+                    showToast("🔓 Bem-vindos de volta ao Nosso Mapa de Minas!");
+                } else {
+                    errEl.classList.remove("hidden");
+                    card.classList.remove("animate-shake");
+                    void card.offsetWidth;
+                    card.classList.add("animate-shake");
+                    input.select();
+                }
+            });
+
+            document.getElementById("btn-logout").addEventListener("click", () => {
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+                closePanel();
+                closeListDrawer();
+                closeMapsModal();
+                overlay.classList.remove("hidden");
+                input.value = "";
+                errEl.classList.add("hidden");
+                setTimeout(() => input.focus(), 120);
             });
         }
 
@@ -1655,255 +1877,6 @@
         }
 
         // =====================================================================
-        // 11. PERSISTÊNCIA ASSÍNCRONA NA NUVEM (NÃO BLOQUEIA O MAPA)
-        // =====================================================================
-        async function initFirebase() {
-            const syncDot = document.getElementById("sync-dot");
-            const syncText = document.getElementById("sync-text");
-
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    syncDot.className = "w-2.5 h-2.5 rounded-full bg-serra";
-                    syncText.textContent = "Pronto";
-                    return;
-                }
-
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
-
-                if (!currentUser) return;
-
-                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'minas_places');
-                onSnapshot(colRef, (snapshot) => {
-                    snapshot.docChanges().forEach((change) => {
-                        const data = change.doc.data();
-                        const id = change.doc.id;
-
-                        if (change.type === "removed") {
-                            const existing = placesMap.get(id);
-                            if (existing && existing.isCustom) {
-                                placesMap.delete(id);
-                                if (selectedPlaceId === id) closePanel();
-                            }
-                        } else {
-                            const base = placesMap.get(id);
-                            if (base) {
-                                placesMap.set(id, {
-                                    ...base,
-                                    status: data.status || base.status,
-                                    date: data.date ?? base.date,
-                                    rating: typeof data.rating === "number" ? data.rating : base.rating,
-                                    notes: data.notes ?? base.notes,
-                                    photos: Array.isArray(data.photos) ? data.photos : (base.photos || []),
-                                    distBH: typeof data.distBH === "number" ? data.distBH : base.distBH
-                                });
-                            } else if (data.isCustom && typeof data.x === "number" && typeof data.y === "number") {
-                                placesMap.set(id, {
-                                    ...data,
-                                    id,
-                                    photos: Array.isArray(data.photos) ? data.photos : [],
-                                    distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
-                                });
-                            }
-                        }
-                    });
-
-                    renderMarkers();
-                    renderCityList();
-                    updateStats();
-                    if (selectedPlaceId && placesMap.has(selectedPlaceId)) {
-                        syncPanelWithPlace(placesMap.get(selectedPlaceId));
-                    }
-
-                    syncDot.className = "w-2.5 h-2.5 rounded-full bg-serra";
-                    syncText.textContent = "Salvo na nuvem";
-                }, (err) => {
-                    console.error("Erro no onSnapshot:", err);
-                    syncDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-                    syncText.textContent = "Modo local";
-                });
-            } catch (err) {
-                console.error("Erro ao inicializar nuvem:", err);
-                syncDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-                syncText.textContent = "Modo local";
-            }
-        }
-
-        async function savePlaceToCloud(place) {
-            showSaveIndicator();
-            if (!db || !currentUser) return;
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'minas_places', place.id);
-                await setDoc(docRef, {
-                    id: place.id,
-                    name: place.name,
-                    region: place.region || "Minas Gerais",
-                    highlights: place.highlights || "",
-                    icon: place.icon || "mountain",
-                    x: place.x,
-                    y: place.y,
-                    distBH: typeof place.distBH === "number" ? place.distBH : estimateDistBH(place.x, place.y),
-                    status: place.status || "unvisited",
-                    date: place.date || "",
-                    rating: place.rating || 0,
-                    notes: place.notes || "",
-                    photos: Array.isArray(place.photos) ? place.photos : [],
-                    isCustom: Boolean(place.isCustom),
-                    updatedAt: Date.now()
-                }, { merge: true });
-            } catch (err) {
-                console.error("Erro ao salvar:", err);
-            }
-        }
-
-        async function deletePlaceFromCloud(placeId) {
-            if (!db || !currentUser) return;
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'minas_places', placeId);
-                await deleteDoc(docRef);
-            } catch (err) {
-                console.error("Erro ao remover:", err);
-            }
-        }
-
-        // =====================================================================
-        // 12. INICIALIZAÇÃO IMEDIATA E SÍNCRONA
-        // =====================================================================
-        // 11. PERSISTÊNCIA EM TEMPO REAL NO FIREBASE (viagens-9fbcb)
-        // =====================================================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyDxP6isBR3fPd57pF4XX3W85ZYGfECXzt0",
-            authDomain: "viagens-9fbcb.firebaseapp.com",
-            projectId: "viagens-9fbcb",
-            storageBucket: "viagens-9fbcb.firebasestorage.app",
-            messagingSenderId: "227901128367",
-            appId: "1:227901128367:web:9e7e8d29e96ae8fdff1e5a",
-            measurementId: "G-QYPF7719N7"
-        };
-
-        function initFirebase() {
-            try {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-
-                const colRef = collection(db, COLLECTION_NAME);
-                onSnapshot(colRef, (snapshot) => {
-                    snapshot.docChanges().forEach((change) => {
-                        const data = change.doc.data();
-                        const id = change.doc.id;
-
-                        if (change.type === "removed") {
-                            const existing = placesMap.get(id);
-                            if (existing && existing.isCustom) {
-                                placesMap.delete(id);
-                                if (selectedPlaceId === id) closePanel();
-                            }
-                        } else {
-                            const base = placesMap.get(id);
-                            if (base) {
-                                placesMap.set(id, {
-                                    ...base,
-                                    status: data.status || base.status,
-                                    date: data.date ?? base.date,
-                                    rating: typeof data.rating === "number" ? data.rating : base.rating,
-                                    notes: data.notes ?? base.notes,
-                                    photos: Array.isArray(data.photos) ? data.photos : (base.photos || []),
-                                    distBH: typeof data.distBH === "number" ? data.distBH : base.distBH
-                                });
-                            } else if (data.isCustom && typeof data.x === "number" && typeof data.y === "number") {
-                                placesMap.set(id, {
-                                    ...data,
-                                    id,
-                                    photos: Array.isArray(data.photos) ? data.photos : [],
-                                    distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
-                                });
-                            }
-                        }
-                    });
-
-                    saveToLocalCache();
-                    renderMarkers();
-                    renderCityList();
-                    updateStats();
-                    if (selectedPlaceId && placesMap.has(selectedPlaceId)) {
-                        syncPanelWithPlace(placesMap.get(selectedPlaceId));
-                    }
-
-                    setSyncBadge("synced");
-                }, (err) => {
-                    console.error("Erro no onSnapshot:", err);
-                    setSyncBadge("offline");
-                });
-            } catch (err) {
-                console.error("Erro ao inicializar Firebase:", err);
-                setSyncBadge("offline");
-            }
-        }
-
-        async function savePlaceToCloud(place) {
-            saveToLocalCache();
-            showSaveIndicator();
-            if (!db) {
-                setSyncBadge("offline");
-                return;
-            }
-            setSyncBadge("saving");
-            try {
-                const docRef = doc(db, COLLECTION_NAME, place.id);
-                await setDoc(docRef, {
-                    id: place.id,
-                    name: place.name,
-                    region: place.region || "Minas Gerais",
-                    highlights: place.highlights || "",
-                    icon: place.icon || "mountain",
-                    x: place.x,
-                    y: place.y,
-                    distBH: typeof place.distBH === "number" ? place.distBH : estimateDistBH(place.x, place.y),
-                    status: place.status || "unvisited",
-                    date: place.date || "",
-                    rating: place.rating || 0,
-                    notes: place.notes || "",
-                    photos: Array.isArray(place.photos) ? place.photos : [],
-                    isCustom: Boolean(place.isCustom),
-                    updatedAt: Date.now()
-                }, { merge: true });
-                setSyncBadge("synced");
-            } catch (err) {
-                console.error("Erro ao salvar no Firestore:", err);
-                setSyncBadge("offline");
-            }
-        }
-
-        async function deletePlaceFromCloud(placeId) {
-            saveToLocalCache();
-            if (!db) {
-                setSyncBadge("offline");
-                return;
-            }
-            setSyncBadge("saving");
-            try {
-                const docRef = doc(db, COLLECTION_NAME, placeId);
-                await deleteDoc(docRef);
-                setSyncBadge("synced");
-            } catch (err) {
-                console.error("Erro ao remover do Firestore:", err);
-                setSyncBadge("offline");
-            }
-        }
-
-        // =====================================================================
-        // 12. INICIALIZAÇÃO IMEDIATA E SÍNCRONA
-        // =====================================================================
         // 11. PONTE DESACOPLADA COM A NUVEM (FIREBASE OPCIONAL)
         // =====================================================================
         function savePlaceToCloud(place) {
@@ -1927,21 +1900,35 @@
                 updatedAt: Date.now()
             };
             if (typeof window.NossoMapaSalvarNuvem === "function") {
-                window.NossoMapaSalvarNuvem(place.id, payload);
+                window.NossoMapaSalvarNuvem(currentMapId, place.id, payload);
             }
         }
 
         function deletePlaceFromCloud(placeId) {
             saveToLocalCache();
             if (typeof window.NossoMapaExcluirNuvem === "function") {
-                window.NossoMapaExcluirNuvem(placeId);
+                window.NossoMapaExcluirNuvem(currentMapId, placeId);
             }
         }
 
         window.NossoMapa = {
             setSyncBadge,
-            aplicarDadosNuvem(mudancas) {
-                if (!Array.isArray(mudancas)) return;
+            getCurrentMapId: () => currentMapId,
+            getMapsList: () => mapsList,
+            aplicarListaMapasNuvem(listaNuvem) {
+                if (!Array.isArray(listaNuvem) || listaNuvem.length === 0) return;
+                mapsList = listaNuvem;
+                if (!mapsList.some(m => m.id === currentMapId)) {
+                    currentMapId = mapsList[0].id;
+                    switchMap(currentMapId);
+                } else {
+                    saveMapsListToLocal();
+                    updateCurrentMapHeader();
+                    renderMapsModalList();
+                }
+            },
+            aplicarDadosNuvem(mapId, mudancas) {
+                if (mapId !== currentMapId || !Array.isArray(mudancas)) return;
                 mudancas.forEach(({ type, id, data }) => {
                     if (type === "removed") {
                         const existing = placesMap.get(id);
@@ -1984,6 +1971,8 @@
         // =====================================================================
         // 12. INICIALIZAÇÃO IMEDIATA E SÍNCRONA
         // =====================================================================
+        initAuthGate();
+        loadMapsListFromLocal();
         initDefaultPlaces();
         initIconPicker();
         zoom = computeInitialZoom();
@@ -2004,7 +1993,7 @@
             appId: "1:227901128367:web:9e7e8d29e96ae8fdff1e5a",
             measurementId: "G-QYPF7719N7"
         };
-        const COLLECTION_NAME = "cidades_minas";
+        const MAPS_COLLECTION = "mapas_lista";
 
         async function initFirebase() {
             try {
@@ -2013,42 +2002,94 @@
 
                 const app = initializeApp(firebaseConfig);
                 const db = getFirestore(app);
-                const colRef = collection(db, COLLECTION_NAME);
+                let unsubscribeCidades = null;
 
-                window.NossoMapaSalvarNuvem = async (cidadeId, dados) => {
+                // Garante que os metadados dos mapas sejam sincronizados
+                window.NossoMapaSalvarMapaMetaNuvem = async (meta) => {
                     window.NossoMapa?.setSyncBadge("saving");
                     try {
-                        await setDoc(doc(db, COLLECTION_NAME, cidadeId), dados, { merge: true });
+                        await setDoc(doc(db, MAPS_COLLECTION, meta.id), meta, { merge: true });
                         window.NossoMapa?.setSyncBadge("synced");
                     } catch (err) {
-                        console.error("Erro ao salvar no Firestore:", err);
+                        console.error("Erro ao salvar metadados do mapa:", err);
                         window.NossoMapa?.setSyncBadge("local");
                     }
                 };
 
-                window.NossoMapaExcluirNuvem = async (cidadeId) => {
+                window.NossoMapaExcluirMapaNuvem = async (mapId) => {
                     window.NossoMapa?.setSyncBadge("saving");
                     try {
-                        await deleteDoc(doc(db, COLLECTION_NAME, cidadeId));
+                        await deleteDoc(doc(db, MAPS_COLLECTION, mapId));
                         window.NossoMapa?.setSyncBadge("synced");
                     } catch (err) {
-                        console.error("Erro ao excluir no Firestore:", err);
+                        console.error("Erro ao excluir mapa:", err);
                         window.NossoMapa?.setSyncBadge("local");
                     }
                 };
 
-                onSnapshot(colRef, (snapshot) => {
-                    const mudancas = snapshot.docChanges().map((change) => ({
-                        type: change.type,
-                        id: change.doc.id,
-                        data: change.doc.data()
-                    }));
-                    window.NossoMapa?.aplicarDadosNuvem(mudancas);
+                window.NossoMapaSalvarNuvem = async (mapId, cidadeId, dados) => {
+                    window.NossoMapa?.setSyncBadge("saving");
+                    try {
+                        await setDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId), dados, { merge: true });
+                        window.NossoMapa?.setSyncBadge("synced");
+                    } catch (err) {
+                        console.error("Erro ao salvar cidade no Firestore:", err);
+                        window.NossoMapa?.setSyncBadge("local");
+                    }
+                };
+
+                window.NossoMapaExcluirNuvem = async (mapId, cidadeId) => {
+                    window.NossoMapa?.setSyncBadge("saving");
+                    try {
+                        await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId));
+                        window.NossoMapa?.setSyncBadge("synced");
+                    } catch (err) {
+                        console.error("Erro ao excluir cidade no Firestore:", err);
+                        window.NossoMapa?.setSyncBadge("local");
+                    }
+                };
+
+                window.NossoMapaAssinarMapa = (mapId) => {
+                    if (typeof unsubscribeCidades === "function") {
+                        unsubscribeCidades();
+                    }
+                    const cidadesRef = collection(db, MAPS_COLLECTION, mapId, "cidades");
+                    unsubscribeCidades = onSnapshot(cidadesRef, (snapshot) => {
+                        const mudancas = snapshot.docChanges().map((change) => ({
+                            type: change.type,
+                            id: change.doc.id,
+                            data: change.doc.data()
+                        }));
+                        window.NossoMapa?.aplicarDadosNuvem(mapId, mudancas);
+                        window.NossoMapa?.setSyncBadge("synced");
+                    }, (err) => {
+                        console.warn("Firestore offline/bloqueado ao ler cidades:", err);
+                        window.NossoMapa?.setSyncBadge("local");
+                    });
+                };
+
+                // Ouve a lista de mapas em tempo real
+                onSnapshot(collection(db, MAPS_COLLECTION), (snapshot) => {
+                    if (snapshot.empty) {
+                        // Sobe os mapas padrão iniciais se a coleção estiver vazia
+                        const defaults = window.NossoMapa?.getMapsList() || [];
+                        defaults.forEach(m => window.NossoMapaSalvarMapaMetaNuvem(m));
+                    } else {
+                        const lista = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                        lista.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        window.NossoMapa?.aplicarListaMapasNuvem(lista);
+                    }
                     window.NossoMapa?.setSyncBadge("synced");
                 }, (err) => {
-                    console.warn("Firestore offline/bloqueado:", err);
+                    console.warn("Firestore offline/bloqueado ao ler mapas_lista:", err);
                     window.NossoMapa?.setSyncBadge("local");
                 });
+
+                // Assina imediatamente o mapa ativo
+                const activeId = window.NossoMapa?.getCurrentMapId();
+                if (activeId) {
+                    window.NossoMapaAssinarMapa(activeId);
+                }
             } catch (err) {
                 console.warn("Firebase indisponível, operando em modo local:", err);
                 window.NossoMapa?.setSyncBadge("local");
