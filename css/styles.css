@@ -57,7 +57,7 @@ h1, h2, h3, h4, .font-cartoon {
     box-shadow: 0 1px 0 var(--ink);
 }
 
-/* Arquitetura Vetorial Nítida de Camadas para Pan & Zoom + 2.5D (sem rasterização borrada de textura 3D) */
+/* Arquitetura Leve e Nítida para Mobile & Desktop (Pinos em Screen-Space + SVG Fixo 1000x800 sem estouro de VRAM) */
 #viewport {
     position: relative;
     width: 100%;
@@ -65,6 +65,7 @@ h1, h2, h3, h4, .font-cartoon {
     overflow: hidden;
     touch-action: none;
     cursor: grab;
+    contain: layout paint;
 }
 
 #viewport:active {
@@ -79,25 +80,23 @@ h1, h2, h3, h4, .font-cartoon {
     position: absolute;
     left: 50%;
     top: 50%;
-    transform-origin: center center;
+    width: 1000px;
+    height: 800px;
+    margin-left: -500px;
+    margin-top: -400px;
+    transform-origin: 500px 400px;
+}
+
+/* Ativa aceleração de GPU apenas durante o gesto ativo; ao soltar, o navegador re-rasteriza os vetores em alta definição */
+#pan-zoom-layer.is-interacting {
+    will-change: transform;
 }
 
 #map-stage {
     position: relative;
     width: 1000px;
     height: 800px;
-    flex-shrink: 0;
     --stroke-scale: 1;
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Visão 2.5D (projeção ortográfica 2D equivalente a rotateX(34deg) rotateZ(-2deg), mantendo nitidez vetorial infinita) */
-.view-25d #map-stage {
-    transform: scaleY(0.83) rotate(-2deg);
-}
-
-.view-2d #map-stage {
-    transform: scaleY(1) rotate(0deg);
 }
 
 /* Refinamento proporcional de traços do SVG em zoom alto */
@@ -114,29 +113,25 @@ h1, h2, h3, h4, .font-cartoon {
     stroke-width: calc(2.4px * var(--stroke-scale, 1));
 }
 
-/* Camada de Pinos acima do SVG */
+/* Camada de Pinos em coordenadas de tela (fora do #pan-zoom-layer: nunca estica, nunca borra e nunca pesa) */
 #pins-layer {
     position: absolute;
     inset: 0;
     z-index: 20;
     pointer-events: none;
-    --pin-scale: 1;
+    overflow: hidden;
 }
 
-/* Marcador individual ancorado na ponta inferior (bottom center), sempre em pé e nítido */
+/* Marcador individual posicionado via translate3d(x, y, 0) direto na tela */
 .city-pin {
     position: absolute;
-    transform: translate(-50%, -100%) scale(var(--pin-scale, 1));
+    left: 0;
+    top: 0;
     transform-origin: bottom center;
     pointer-events: auto;
     cursor: pointer;
     z-index: 10;
-    transition: opacity 0.2s ease, filter 0.2s ease;
-}
-
-/* Na visão 2.5D, compensa exatamente a inclinação do tabuleiro para manter textos e ícones 100% retos e nítidos */
-.view-25d .city-pin {
-    transform: translate(-50%, -100%) rotate(2deg) scaleY(1.204819) scale(var(--pin-scale, 1));
+    transition: opacity 0.2s ease;
 }
 
 .city-pin:hover,
@@ -146,7 +141,6 @@ h1, h2, h3, h4, .font-cartoon {
 
 .city-pin.dimmed {
     opacity: 0.24;
-    filter: grayscale(0.8);
 }
 
 .city-pin-body {
@@ -157,20 +151,24 @@ h1, h2, h3, h4, .font-cartoon {
 }
 
 .city-pin-visual {
-    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.city-pin:hover .city-pin-visual {
-    transform: translateY(-4px) scale(1.16);
-    filter: drop-shadow(0 6px 5px rgba(45, 36, 30, 0.32));
+@media (hover: hover) {
+    .city-pin:hover .city-pin-visual {
+        transform: translateY(-4px) scale(1.16);
+    }
+    .city-pin:hover .city-tooltip {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
 }
 
 .city-pin.selected .city-pin-visual {
     transform: translateY(-6px) scale(1.22);
-    filter: drop-shadow(0 8px 6px rgba(45, 36, 30, 0.38));
 }
 
-/* Tooltip cartoon ao passar o mouse */
+/* Tooltip cartoon ao passar o mouse (desktop) */
 .city-tooltip {
     position: absolute;
     bottom: calc(100% + 6px);
@@ -190,11 +188,6 @@ h1, h2, h3, h4, .font-cartoon {
     text-align: center;
 }
 
-.city-pin:hover .city-tooltip {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-}
-
 /* Rótulo da cidade */
 .city-pin-label {
     margin-top: -2px;
@@ -208,7 +201,7 @@ h1, h2, h3, h4, .font-cartoon {
     color: #2D241E;
     white-space: nowrap;
     box-shadow: 0 2px 0 rgba(45, 36, 30, 0.22);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.18s ease;
     line-height: 1.25;
 }
 
@@ -216,10 +209,9 @@ h1, h2, h3, h4, .font-cartoon {
 .zoom-far .city-pin.secondary-city:not(:hover):not(.selected):not(.has-status) .city-pin-label {
     opacity: 0;
     pointer-events: none;
-    transform: scale(0.85);
 }
 
-/* Nuvens animadas */
+/* Nuvens animadas apenas em telas com mouse (evita repintar o SVG a 60fps continuamente no celular) */
 @keyframes floatCloud {
     0%, 100% { transform: translateX(0px) translateY(0px); }
     50% { transform: translateX(18px) translateY(-4px); }
@@ -228,9 +220,11 @@ h1, h2, h3, h4, .font-cartoon {
     0%, 100% { transform: translateX(0px) translateY(0px); }
     50% { transform: translateX(-16px) translateY(4px); }
 }
-.cloud-1 { animation: floatCloud 14s ease-in-out infinite; }
-.cloud-2 { animation: floatCloudReverse 18s ease-in-out infinite; }
-.cloud-3 { animation: floatCloud 22s ease-in-out infinite; }
+@media (hover: hover) and (min-width: 768px) {
+    .cloud-1 { animation: floatCloud 14s ease-in-out infinite; }
+    .cloud-2 { animation: floatCloudReverse 18s ease-in-out infinite; }
+    .cloud-3 { animation: floatCloud 22s ease-in-out infinite; }
+}
 
 @keyframes popIn {
     0% { transform: scale(0.5); opacity: 0; }

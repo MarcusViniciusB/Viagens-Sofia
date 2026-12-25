@@ -17,7 +17,7 @@
     <!-- Estilos Customizados -->
     <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="h-screen w-screen flex flex-col overflow-hidden">
+<body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
     <!-- TELA DE LOGIN COM DUAS SENHAS (OVERLAY EM TELA CHEIA) -->
     <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: radial-gradient(circle at 50% 25%, #EFF9FC 0%, #D9EFF5 55%, #C4E2EB 100%);">
@@ -134,7 +134,7 @@
             <div id="pan-zoom-layer">
                 <div id="map-stage">
 
-                    <!-- SVG DIORAMA 2.5D DE MINAS GERAIS (100% VETORIAL DE ALTA DEFINIÇÃO) -->
+                    <!-- SVG DIORAMA 2.5D DE MINAS GERAIS (100% VETORIAL E OTIMIZADO PARA MOBILE) -->
                     <svg id="minas-svg" viewBox="0 0 1000 800" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" class="w-full h-full overflow-visible">
                         <defs>
                             <linearGradient id="mgSurface" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -150,21 +150,13 @@
                                 <stop offset="0%" stop-color="#8A3E22"/>
                                 <stop offset="100%" stop-color="#692D17"/>
                             </linearGradient>
-                            <!-- Textura cartográfica vetorial sutil (ganha detalhe fino ao dar zoom) -->
-                            <pattern id="mgTerrainPattern" width="64" height="64" patternUnits="userSpaceOnUse">
-                                <circle cx="14" cy="18" r="1.1" fill="#3E8232" opacity="0.22"/>
-                                <circle cx="46" cy="12" r="0.9" fill="#FDF6EC" opacity="0.2"/>
-                                <circle cx="32" cy="44" r="1.1" fill="#3E8232" opacity="0.2"/>
-                                <circle cx="54" cy="52" r="0.9" fill="#3E8232" opacity="0.18"/>
-                                <path d="M 18,50 Q 21,46 24,50" fill="none" stroke="#3E8232" stroke-width="1.1" stroke-linecap="round" opacity="0.22"/>
-                                <path d="M 48,30 Q 51,26 54,30" fill="none" stroke="#3E8232" stroke-width="1.1" stroke-linecap="round" opacity="0.2"/>
-                            </pattern>
+                            <path id="mg-outline-path" d="M 380,90 C 430,70 510,65 570,84 C 625,100 685,108 735,144 C 785,180 835,230 845,290 C 852,335 825,375 802,420 C 785,452 795,500 768,542 C 740,586 712,614 675,642 C 635,672 585,682 538,702 C 490,722 448,745 395,735 C 350,726 328,684 298,654 C 265,622 242,580 215,542 C 185,502 110,492 82,456 C 58,424 92,382 135,362 C 182,340 218,320 258,282 C 295,248 310,186 335,142 C 350,115 362,98 380,90 Z"/>
                             <clipPath id="mg-clip">
-                                <path id="mg-outline-path" d="M 380,90 C 430,70 510,65 570,84 C 625,100 685,108 735,144 C 785,180 835,230 845,290 C 852,335 825,375 802,420 C 785,452 795,500 768,542 C 740,586 712,614 675,642 C 635,672 585,682 538,702 C 490,722 448,745 395,735 C 350,726 328,684 298,654 C 265,622 242,580 215,542 C 185,502 110,492 82,456 C 58,424 92,382 135,362 C 182,340 218,320 258,282 C 295,248 310,186 335,142 C 350,115 362,98 380,90 Z"/>
+                                <use href="#mg-outline-path"/>
                             </clipPath>
                         </defs>
 
-                        <!-- Nuvens Flutuantes -->
+                        <!-- Nuvens Decorativas -->
                         <g class="cloud-1" opacity="0.9">
                             <path d="M 80,155 Q 80,133 103,133 Q 113,113 137,117 Q 160,110 173,131 Q 193,133 193,153 Q 193,171 171,171 L 100,171 Q 80,171 80,155 Z" fill="#FFFFFF" stroke="#2D241E" stroke-width="2.5"/>
                         </g>
@@ -175,7 +167,7 @@
                             <path d="M 790,650 Q 790,633 810,633 Q 820,617 842,623 Q 860,623 868,639 Q 882,643 880,657 Q 878,671 860,671 L 806,671 Q 790,671 790,650 Z" fill="#FFFFFF" stroke="#2D241E" stroke-width="2.5"/>
                         </g>
 
-                        <!-- Extrusão 3D Terracota do Diorama + Sombra Vetorial Suave (sem filter bitmap) -->
+                        <!-- Extrusão 3D Terracota do Diorama + Sombra Vetorial Suave -->
                         <g id="mg-3d-base">
                             <use href="#mg-outline-path" transform="translate(12, 48)" fill="rgba(45, 36, 30, 0.08)"/>
                             <use href="#mg-outline-path" transform="translate(8, 40)" fill="rgba(45, 36, 30, 0.15)"/>
@@ -192,9 +184,6 @@
                                 <ellipse cx="670" cy="475" rx="160" ry="120" fill="#58A644" opacity="0.32"/>
                                 <ellipse cx="220" cy="435" rx="140" ry="70" fill="#B2EA96" opacity="0.4"/>
                                 <ellipse cx="460" cy="635" rx="190" ry="95" fill="#54A241" opacity="0.34"/>
-
-                                <!-- Textura vetorial fina de terreno -->
-                                <rect x="50" y="50" width="850" height="720" fill="url(#mgTerrainPattern)"/>
 
                                 <!-- Curvas topográficas sutis -->
                                 <g fill="none" stroke="#3E8232" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.22">
@@ -266,11 +255,11 @@
                         </g>
                     </svg>
 
-                    <!-- CAMADA DOS PINOS DAS 36 CIDADES -->
-                    <div id="pins-layer"></div>
-
                 </div>
             </div>
+
+            <!-- CAMADA DOS PINOS EM COORDENADAS DE TELA (FORA DO SCALE DO SVG = ZERO BLUR E LEVEZA NO MOBILE) -->
+            <div id="pins-layer"></div>
         </div>
 
         <!-- CONTROLES FLUTUANTES DE ZOOM (CANTO INFERIOR DIREITO) -->
@@ -427,7 +416,7 @@
     </main>
 
     <!-- MODAL LIGHTBOX DE FOTOS -->
-    <div id="lightbox-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-ink/85 backdrop-blur-sm p-3 sm:p-6">
+    <div id="lightbox-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-ink/85 sm:backdrop-blur-sm p-3 sm:p-6">
         <button id="btn-lightbox-close" title="Fechar" class="cartoon-btn-sm bg-creme text-ink w-10 h-10 rounded-full font-black text-base flex items-center justify-center fixed top-4 right-4 z-[80]">✕</button>
 
         <button id="btn-lightbox-prev" title="Foto anterior" class="cartoon-btn-sm bg-creme/95 text-ink w-10 h-10 sm:w-12 sm:h-12 rounded-full font-black text-xl flex items-center justify-center absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-[80]">‹</button>
@@ -446,7 +435,7 @@
     </div>
 
     <!-- MODAL DE GERENCIAMENTO DE MÚLTIPLOS MAPAS -->
-    <div id="maps-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
+    <div id="maps-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ink/55 sm:backdrop-blur-[2px] p-4">
         <div class="cartoon-card w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden animate-pop">
             <div class="bg-gradient-to-r from-ouro/30 to-terracota/20 p-4 border-b-2 border-ink flex items-center justify-between">
                 <div>
@@ -486,7 +475,7 @@
     </div>
 
     <!-- MODAL RENOMEAR MAPA -->
-    <div id="rename-map-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
+    <div id="rename-map-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-ink/55 sm:backdrop-blur-[2px] p-4">
         <div class="cartoon-card w-full max-w-sm p-5 space-y-4 animate-pop">
             <div class="flex items-center justify-between border-b-2 border-ink/15 pb-2.5">
                 <h2 class="text-lg font-bold text-ink">✏️ Editar Mapa</h2>
@@ -516,7 +505,7 @@
     </div>
 
     <!-- MODAL ADICIONAR NOVO LUGAR -->
-    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-[2px] p-4">
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 sm:backdrop-blur-[2px] p-4">
         <div class="cartoon-card w-full max-w-md p-5 space-y-4 animate-pop">
             <div class="flex items-center justify-between border-b-2 border-ink/15 pb-3">
                 <h2 class="text-xl font-bold text-ink">📍 Novo Destino em Minas</h2>
