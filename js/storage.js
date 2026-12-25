@@ -6,6 +6,10 @@ function getCurrentMapCacheKey(mapId = currentMapId) {
     return MAP_CACHE_PREFIX + mapId;
 }
 
+function getCurrentBudgetsCacheKey(mapId = currentMapId) {
+    return BUDGETS_CACHE_PREFIX + mapId;
+}
+
 function getCurrentMapMeta() {
     return mapsList.find(m => m.id === currentMapId) || mapsList[0] || DEFAULT_MAPS[0];
 }
@@ -126,10 +130,14 @@ function switchMap(mapId) {
     updateCurrentMapHeader();
     resetPlacesToDefault();
     loadFromLocalCache();
+    loadBudgetsFromLocalCache();
     renderMarkers();
     renderCityList();
     updateStats();
     renderMapsModalList();
+    if (typeof onMapSwitchedCalculator === "function") {
+        onMapSwitchedCalculator();
+    }
 
     if (typeof window.NossoMapaAssinarMapa === "function") {
         window.NossoMapaAssinarMapa(currentMapId);
@@ -190,7 +198,10 @@ function renderMapsModalList() {
                 if (mapsList.length <= 1) return;
                 const removedName = meta.name;
                 mapsList = mapsList.filter(m => m.id !== meta.id);
-                try { localStorage.removeItem(getCurrentMapCacheKey(meta.id)); } catch (_) {}
+                try {
+                    localStorage.removeItem(getCurrentMapCacheKey(meta.id));
+                    localStorage.removeItem(getCurrentBudgetsCacheKey(meta.id));
+                } catch (_) {}
                 if (typeof window.NossoMapaExcluirMapaNuvem === "function") {
                     window.NossoMapaExcluirMapaNuvem(meta.id);
                 }
@@ -310,6 +321,47 @@ function deletePlaceFromCloud(placeId) {
     }
 }
 
+// Persistência local e na nuvem dos orçamentos de viagem (isolados por mapa)
+function loadBudgetsFromLocalCache() {
+    budgetsMap.clear();
+    try {
+        const raw = localStorage.getItem(getCurrentBudgetsCacheKey(currentMapId));
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return;
+        parsed.forEach(item => {
+            if (item && item.id) {
+                budgetsMap.set(item.id, item);
+            }
+        });
+    } catch (err) {
+        console.warn("Não foi possível ler orçamentos do cache local:", err);
+    }
+}
+
+function saveBudgetsToLocalCache() {
+    try {
+        const serialized = Array.from(budgetsMap.values());
+        localStorage.setItem(getCurrentBudgetsCacheKey(currentMapId), JSON.stringify(serialized));
+    } catch (err) {
+        console.warn("Não foi possível salvar orçamentos localmente:", err);
+    }
+}
+
+function saveBudgetToCloud(budget) {
+    saveBudgetsToLocalCache();
+    if (typeof window.NossoMapaSalvarOrcamentoNuvem === "function") {
+        window.NossoMapaSalvarOrcamentoNuvem(currentMapId, budget.id, budget);
+    }
+}
+
+function deleteBudgetFromCloud(budgetId) {
+    saveBudgetsToLocalCache();
+    if (typeof window.NossoMapaExcluirOrcamentoNuvem === "function") {
+        window.NossoMapaExcluirOrcamentoNuvem(currentMapId, budgetId);
+    }
+}
+
 window.NossoMapa = {
     setSyncBadge,
     getCurrentMapId: () => currentMapId,
@@ -363,6 +415,26 @@ window.NossoMapa = {
         updateStats();
         if (selectedPlaceId && placesMap.has(selectedPlaceId)) {
             syncPanelWithPlace(placesMap.get(selectedPlaceId));
+        }
+        if (typeof populateCalculatorDestinations === "function") {
+            populateCalculatorDestinations();
+        }
+    },
+    aplicarOrcamentosNuvem(mapId, mudancas) {
+        if (mapId !== currentMapId || !Array.isArray(mudancas)) return;
+        mudancas.forEach(({ type, id, data }) => {
+            if (type === "removed") {
+                budgetsMap.delete(id);
+                if (editingBudgetId === id && typeof resetBudgetEditingState === "function") {
+                    resetBudgetEditingState();
+                }
+            } else if (data) {
+                budgetsMap.set(id, { ...data, id });
+            }
+        });
+        saveBudgetsToLocalCache();
+        if (typeof renderSavedBudgets === "function") {
+            renderSavedBudgets();
         }
     }
 };

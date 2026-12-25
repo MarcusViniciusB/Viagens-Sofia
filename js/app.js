@@ -5,7 +5,9 @@
 initAuthGate();
 loadMapsListFromLocal();
 initDefaultPlaces();
+loadBudgetsFromLocalCache();
 initIconPicker();
+initCalculator();
 zoom = computeInitialZoom();
 applyTransform(false);
 renderMarkers();

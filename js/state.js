@@ -36,6 +36,10 @@ let mapsList = [];
 let currentMapId = "eu-e-sofia";
 let renamingMapId = null;
 
+// Estado da Calculadora de Gastos de Viagem
+const budgetsMap = new Map();
+let editingBudgetId = null;
+
 // Referências DOM principais do mapa
 const viewport = document.getElementById("viewport");
 const panZoomLayer = document.getElementById("pan-zoom-layer");

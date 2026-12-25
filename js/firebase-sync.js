@@ -22,6 +22,7 @@
             const app = initializeApp(firebaseConfig);
             const db = getFirestore(app);
             let unsubscribeCidades = null;
+            let unsubscribeOrcamentos = null;
 
             // Garante que os metadados dos mapas sejam sincronizados
             window.NossoMapaSalvarMapaMetaNuvem = async (meta) => {
@@ -68,9 +69,34 @@
                 }
             };
 
+            window.NossoMapaSalvarOrcamentoNuvem = async (mapId, budgetId, dados) => {
+                window.NossoMapa?.setSyncBadge("saving");
+                try {
+                    await setDoc(doc(db, MAPS_COLLECTION, mapId, "orcamentos", budgetId), dados, { merge: true });
+                    window.NossoMapa?.setSyncBadge("synced");
+                } catch (err) {
+                    console.error("Erro ao salvar orçamento no Firestore:", err);
+                    window.NossoMapa?.setSyncBadge("local");
+                }
+            };
+
+            window.NossoMapaExcluirOrcamentoNuvem = async (mapId, budgetId) => {
+                window.NossoMapa?.setSyncBadge("saving");
+                try {
+                    await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "orcamentos", budgetId));
+                    window.NossoMapa?.setSyncBadge("synced");
+                } catch (err) {
+                    console.error("Erro ao excluir orçamento no Firestore:", err);
+                    window.NossoMapa?.setSyncBadge("local");
+                }
+            };
+
             window.NossoMapaAssinarMapa = (mapId) => {
                 if (typeof unsubscribeCidades === "function") {
                     unsubscribeCidades();
+                }
+                if (typeof unsubscribeOrcamentos === "function") {
+                    unsubscribeOrcamentos();
                 }
                 const cidadesRef = collection(db, MAPS_COLLECTION, mapId, "cidades");
                 unsubscribeCidades = onSnapshot(cidadesRef, (snapshot) => {
@@ -83,6 +109,20 @@
                     window.NossoMapa?.setSyncBadge("synced");
                 }, (err) => {
                     console.warn("Firestore offline/bloqueado ao ler cidades:", err);
+                    window.NossoMapa?.setSyncBadge("local");
+                });
+
+                const orcamentosRef = collection(db, MAPS_COLLECTION, mapId, "orcamentos");
+                unsubscribeOrcamentos = onSnapshot(orcamentosRef, (snapshot) => {
+                    const mudancas = snapshot.docChanges().map((change) => ({
+                        type: change.type,
+                        id: change.doc.id,
+                        data: change.doc.data()
+                    }));
+                    window.NossoMapa?.aplicarOrcamentosNuvem?.(mapId, mudancas);
+                    window.NossoMapa?.setSyncBadge("synced");
+                }, (err) => {
+                    console.warn("Firestore offline/bloqueado ao ler orçamentos:", err);
                     window.NossoMapa?.setSyncBadge("local");
                 });
             };

@@ -16,6 +16,7 @@ const MAX_ZOOM = 6.0;
 const MAPS_LIST_STORAGE_KEY = "nosso_mapa_de_minas_lista_v1";
 const ACTIVE_MAP_STORAGE_KEY = "nosso_mapa_de_minas_ativo_v1";
 const MAP_CACHE_PREFIX = "nosso_mapa_de_minas_dados_v1_";
+const BUDGETS_CACHE_PREFIX = "nosso_mapa_de_minas_orcamentos_v1_";
 
 const DEFAULT_MAPS = [
     { id: "eu-e-sofia", name: "Eu & Sofia", emoji: "❤️", description: "Nossas viagens românticas por Minas", isDefault: true },

@@ -41,6 +41,7 @@ function initAuthGate() {
         closePanel();
         closeListDrawer();
         closeMapsModal();
+        if (typeof closeCalculatorModal === "function") closeCalculatorModal();
         overlay.classList.remove("hidden");
         input.value = "";
         errEl.classList.add("hidden");
@@ -305,6 +306,7 @@ document.getElementById("btn-delete-custom").addEventListener("click", () => {
     renderMarkers();
     renderCityList();
     updateStats();
+    if (typeof populateCalculatorDestinations === "function") populateCalculatorDestinations();
     showToast(`🗑️ ${name} removido do mapa.`);
 });
 
@@ -411,6 +413,7 @@ document.getElementById("add-place-form").addEventListener("submit", (e) => {
     renderMarkers();
     renderCityList();
     updateStats();
+    if (typeof populateCalculatorDestinations === "function") populateCalculatorDestinations();
     openPanel(newPlace.id);
 
     if (status === "visited") launchConfetti();
