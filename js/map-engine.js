@@ -568,7 +568,7 @@ function renderMarkers() {
         pin.className = `city-pin ${place.priority ? "" : "secondary-city"} ${isSelected ? "selected" : ""} ${visible ? "" : "dimmed"} ${hiddenByRoute ? "route-hidden" : ""} ${hasStatus ? "has-status" : ""} ${isVisitedHighlight ? "visited-highlight" : ""} ${isJustUnlocked ? "pin-unlock-burst" : ""}`;
 
         const statusBadge = place.status === "visited"
-            ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-serra border border-ink text-[9px] flex items-center justify-center shadow">✓</span>`
+            ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white font-bold border border-ink text-[9px] flex items-center justify-center shadow">✓</span>`
             : place.status === "wishlist"
             ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ouro border border-ink text-[9px] flex items-center justify-center shadow">★</span>`
             : "";
