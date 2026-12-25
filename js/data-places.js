@@ -25,7 +25,7 @@ const INITIAL_PLACES = [
     // Cidades Históricas
     { id: "ouro-preto", name: "Ouro Preto", region: "Cidades Históricas", distBH: 98, icon: "church", priority: true, x: 53.6, y: 59.4, highlights: "Igrejas barrocas de Aleijadinho, Praça Tiradentes e ladeiras de pedra." },
     { id: "mariana", name: "Mariana", region: "Cidades Históricas", distBH: 115, icon: "church", x: 57.6, y: 59.0, highlights: "Primeira capital de Minas, Mina da Passagem e Praça Minas Gerais." },
-    { id: "congonhas", name: "Congonhas", region: "Cidades Históricas", distBH: 80, icon: "church", x: 49.2, y: 62.2, highlights: "Santuário do Bom Jesus de Matosinhos e os 12 Profetas de Aleijadinho." },
+    { id: "congonhas", name: "Congonhas", region: "Cidades Históricas", distBH: 80, icon: "monument", x: 49.2, y: 62.2, highlights: "Santuário do Bom Jesus de Matosinhos e os 12 Profetas de Aleijadinho." },
     { id: "tiradentes", name: "Tiradentes", region: "Cidades Históricas", distBH: 190, icon: "church", priority: true, x: 50.4, y: 69.0, highlights: "Gastronomia mineira, Serra de São José e charme colonial." },
     { id: "sao-joao-del-rei", name: "São João del-Rei", region: "Cidades Históricas", distBH: 185, icon: "train", priority: true, x: 46.6, y: 67.8, highlights: "Maria Fumaça, Igreja de São Francisco e tradições históricas." },
     { id: "lavras-novas", name: "Lavras Novas", region: "Cidades Históricas", distBH: 115, icon: "mountain", x: 53.0, y: 62.4, highlights: "Vilarejo romântico, mirantes, cachoeiras e lareiras." },
@@ -60,14 +60,14 @@ const INITIAL_PLACES = [
 
     // Sul de Minas
     { id: "carrancas", name: "Carrancas", region: "Sul de Minas", distBH: 285, icon: "waterfall", x: 45.4, y: 74.4, highlights: "Complexos de cachoeiras da Zilda, Fumaça e Esmeralda." },
-    { id: "sao-thome-das-letras", name: "São Thomé das Letras", region: "Sul de Minas", distBH: 310, icon: "mountain", priority: true, x: 42.4, y: 79.2, highlights: "Casa da Pirâmide, construções em pedra e cachoeiras." },
+    { id: "sao-thome-das-letras", name: "São Thomé das Letras", region: "Sul de Minas", distBH: 310, icon: "mirante", priority: true, x: 42.4, y: 79.2, highlights: "Casa da Pirâmide, construções em pedra e cachoeiras." },
     { id: "pocos-de-caldas", name: "Poços de Caldas", region: "Sul de Minas", distBH: 465, icon: "thermal", priority: true, x: 32.4, y: 79.8, highlights: "Águas termais, teleférico, Cristo Redentor e Thermas Antônio Carlos." },
     { id: "sao-lourenco", name: "São Lourenço", region: "Sul de Minas", distBH: 390, icon: "train", x: 46.0, y: 84.2, highlights: "Parque das Águas, Trem das Águas e passeios turísticos." },
     { id: "caxambu", name: "Caxambu", region: "Sul de Minas", distBH: 375, icon: "thermal", x: 47.0, y: 80.2, highlights: "Parque das Águas, fontes minerais e gêiser." },
     { id: "aiuruoca", name: "Aiuruoca", region: "Sul de Minas", distBH: 360, icon: "mountain", x: 50.4, y: 80.0, highlights: "Vale do Matutu, Pico do Papagaio e cachoeiras." },
     { id: "lavras", name: "Lavras", region: "Sul de Minas", distBH: 240, icon: "city", x: 39.7, y: 72.9, highlights: "Universidade histórica, parques e gastronomia mineira." },
     { id: "alfenas", name: "Alfenas", region: "Sul de Minas", distBH: 340, icon: "city", x: 33.4, y: 75.2, highlights: "Lago de Furnas, paisagens rurais e tradição cafeeira." },
-    { id: "varginha", name: "Varginha", region: "Sul de Minas", distBH: 315, icon: "city", x: 38.5, y: 77.0, highlights: "Memorial do ET, cafés especiais e patrimônio urbano." },
+    { id: "varginha", name: "Varginha", region: "Sul de Minas", distBH: 315, icon: "coffee", x: 38.5, y: 77.0, highlights: "Memorial do ET, cafés especiais e patrimônio urbano." },
 
     // Sul de Minas e Mantiqueira
     { id: "monte-verde", name: "Monte Verde", region: "Sul de Minas e Mantiqueira", distBH: 485, icon: "mountain", priority: true, x: 38.2, y: 87.5, highlights: "Chalés, lareiras, fondues e trilhas panorâmicas." },

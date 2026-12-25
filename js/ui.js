@@ -263,6 +263,7 @@ document.querySelectorAll(".status-btn").forEach(btn => {
         if (!place) return;
         const wasVisited = place.status === "visited";
         place.status = btn.dataset.status;
+        lastUpdatedPlaceId = place.id;
 
         syncPanelWithPlace(place);
         renderMarkers();

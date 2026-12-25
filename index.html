@@ -159,7 +159,47 @@
                             <clipPath id="mg-clip">
                                 <use href="#mg-outline-path"/>
                             </clipPath>
+                            <radialGradient id="fog-clear-grad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="black" stop-opacity="1"/>
+                                <stop offset="62%" stop-color="black" stop-opacity="0.88"/>
+                                <stop offset="100%" stop-color="black" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="mgFogGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FDF6EC" stop-opacity="0.62"/>
+                                <stop offset="50%" stop-color="#E2F1F8" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="#CFE7F5" stop-opacity="0.62"/>
+                            </linearGradient>
+                            <mask id="exploration-fog-mask">
+                                <rect x="0" y="0" width="1000" height="800" fill="white"/>
+                                <g id="exploration-clear-spots"></g>
+                            </mask>
                         </defs>
+
+                        <!-- CÉU ESTRELADO & LUA (MODO NOTURNO) -->
+                        <g id="night-sky-stars" class="hidden" aria-hidden="true">
+                            <!-- Lua Crescente Cartoon -->
+                            <g transform="translate(885, 78)">
+                                <circle cx="0" cy="0" r="22" fill="#FDE68A" opacity="0.22"/>
+                                <path d="M -4,-16 A 16,16 0 1,0 14,10 A 13,13 0 1,1 -4,-16 Z" fill="#FDE68A" stroke="#2D241E" stroke-width="2" stroke-linejoin="round"/>
+                            </g>
+                            <!-- Estrelas cintilantes -->
+                            <g fill="#FEF3C7">
+                                <circle class="star-twinkle" cx="65" cy="65" r="2.2"/>
+                                <circle class="star-twinkle-alt" cx="145" cy="48" r="1.8"/>
+                                <circle class="star-twinkle" cx="245" cy="72" r="2.4"/>
+                                <circle class="star-twinkle-alt" cx="330" cy="42" r="1.6"/>
+                                <circle class="star-twinkle" cx="620" cy="46" r="2.1"/>
+                                <circle class="star-twinkle-alt" cx="735" cy="68" r="1.8"/>
+                                <circle class="star-twinkle" cx="945" cy="148" r="2.2"/>
+                                <circle class="star-twinkle-alt" cx="55" cy="310" r="1.9"/>
+                                <circle class="star-twinkle" cx="935" cy="290" r="2"/>
+                                <circle class="star-twinkle-alt" cx="915" cy="625" r="2.1"/>
+                                <circle class="star-twinkle" cx="72" cy="595" r="2.3"/>
+                                <circle class="star-twinkle-alt" cx="195" cy="745" r="1.8"/>
+                                <circle class="star-twinkle" cx="695" cy="755" r="2"/>
+                                <circle class="star-twinkle-alt" cx="845" cy="725" r="1.7"/>
+                            </g>
+                        </g>
 
                         <!-- MAR DE MINAS (PIADA: MINAS FINALMENTE TEM MAR!) -->
                         <g id="mar-de-minas">
@@ -274,16 +314,34 @@
 
                                 <!-- Rio São Francisco -->
                                 <path class="map-river-main" d="M 312,515 C 345,450 385,395 410,325 C 435,255 445,175 480,90" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.9"/>
-                                <path class="map-river-shine" d="M 312,515 C 345,450 385,395 410,325 C 435,255 445,175 480,90" fill="none" stroke="#BCEBFF" stroke-linecap="round" opacity="0.92"/>
+                                <path class="map-river-shine river-wave" d="M 312,515 C 345,450 385,395 410,325 C 435,255 445,175 480,90" fill="none" stroke="#BCEBFF" stroke-dasharray="14 16" stroke-linecap="round" opacity="0.92"/>
 
                                 <!-- Rio Grande & Lago de Furnas -->
                                 <path class="map-river-sec" d="M 210,545 C 265,535 310,560 365,580 C 405,595 440,615 475,640" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.88"/>
+                                <path class="river-wave-alt" d="M 210,545 C 265,535 310,560 365,580 C 405,595 440,615 475,640" fill="none" stroke="#BCEBFF" stroke-width="2.2" stroke-dasharray="10 14" stroke-linecap="round" opacity="0.72"/>
                                 <ellipse cx="348" cy="563" rx="26" ry="14" transform="rotate(-15 348 563)" fill="#5BBCE3" stroke="#2D241E" stroke-width="1.6" opacity="0.92"/>
                                 <ellipse cx="346" cy="561" rx="15" ry="6" transform="rotate(-15 346 561)" fill="#A6E3FA" opacity="0.7"/>
 
                                 <!-- Rio Doce & Rio Jequitinhonha -->
                                 <path class="map-river-sec" d="M 560,465 C 620,455 690,435 795,405" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.82"/>
+                                <path class="river-wave" d="M 560,465 C 620,455 690,435 795,405" fill="none" stroke="#BCEBFF" stroke-width="2" stroke-dasharray="10 14" stroke-linecap="round" opacity="0.7"/>
                                 <path class="map-river-sec" d="M 575,290 C 635,255 705,215 795,190" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.72"/>
+
+                                <!-- Pequenas Cachoeiras Ambientais -->
+                                <g class="svg-waterfall" opacity="0.85">
+                                    <g transform="translate(526, 368)">
+                                        <rect x="-4" y="-8" width="8" height="12" rx="2" fill="#6CC4E8"/>
+                                        <line class="waterfall-streak" x1="-1.5" y1="-6" x2="-1.5" y2="2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+                                        <line class="waterfall-streak-alt" x1="1.5" y1="-6" x2="1.5" y2="2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+                                        <ellipse cx="0" cy="5" rx="6" ry="2.2" fill="#BCEBFF"/>
+                                    </g>
+                                    <g transform="translate(308, 512)">
+                                        <rect x="-4" y="-8" width="8" height="12" rx="2" fill="#6CC4E8"/>
+                                        <line class="waterfall-streak" x1="-1.5" y1="-6" x2="-1.5" y2="2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+                                        <line class="waterfall-streak-alt" x1="1.5" y1="-6" x2="1.5" y2="2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+                                        <ellipse cx="0" cy="5" rx="6" ry="2.2" fill="#BCEBFF"/>
+                                    </g>
+                                </g>
 
                                 <!-- Rotas Turísticas Pontilhadas (Estrada Real, Canastra e Sul) -->
                                 <path class="map-route-dash" d="M 485,435 Q 520,465 542,485 T 505,570 T 435,675" fill="none" stroke="#FDF6EC" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.78"/>
@@ -303,12 +361,23 @@
                                 </g>
 
                                 <!-- Pequenos Bosques de Relevo Suave -->
-                                <g opacity="0.38" stroke="#357A29" stroke-width="1.2">
+                                <g class="veg-sway" opacity="0.38" stroke="#357A29" stroke-width="1.2">
                                     <circle cx="385" cy="395" r="6.5" fill="#4D9A3E"/><circle cx="393" cy="398" r="5" fill="#6BBF59"/>
                                     <circle cx="635" cy="365" r="6.5" fill="#4D9A3E"/><circle cx="643" cy="368" r="5" fill="#6BBF59"/>
                                     <circle cx="230" cy="468" r="6" fill="#4D9A3E"/><circle cx="238" cy="470" r="4.5" fill="#6BBF59"/>
                                     <circle cx="618" cy="560" r="6.5" fill="#4D9A3E"/><circle cx="626" cy="563" r="5" fill="#6BBF59"/>
                                     <circle cx="425" cy="245" r="6" fill="#4D9A3E"/><circle cx="433" cy="248" r="4.5" fill="#6BBF59"/>
+                                </g>
+
+                                <!-- Neblina Suave do Modo Exploração (áreas ainda não visitadas) -->
+                                <g id="exploration-fog-layer" class="hidden" mask="url(#exploration-fog-mask)" pointer-events="none">
+                                    <rect x="0" y="0" width="1000" height="800" fill="url(#mgFogGrad)"/>
+                                    <g fill="#FFFFFF" opacity="0.28">
+                                        <ellipse cx="260" cy="440" rx="85" ry="38"/>
+                                        <ellipse cx="520" cy="220" rx="110" ry="44"/>
+                                        <ellipse cx="700" cy="360" rx="95" ry="48"/>
+                                        <ellipse cx="440" cy="640" rx="105" ry="42"/>
+                                    </g>
                                 </g>
 
                                 <!-- Rótulos discretos das regiões -->
@@ -320,6 +389,55 @@
                                 <text x="605" y="618" font-family="Fredoka" font-size="11" font-weight="700" fill="#2D241E" opacity="0.22" letter-spacing="0.8">ZONA DA MATA</text>
                             </g>
                             <use href="#mg-outline-path" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.35" transform="translate(0, 2)"/>
+                        </g>
+
+                        <!-- Trajeto Ilustrativo & Veículo Animado (BH -> Destino Selecionado) -->
+                        <g id="illustrative-route-layer" class="hidden" pointer-events="none">
+                            <path id="illustrative-route-path" d="" fill="none" stroke="#FDF6EC" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round" opacity="0.92"/>
+                            <g id="illustrative-route-badge" transform="translate(486, 432)">
+                                <rect x="-46" y="-9" width="92" height="16" rx="8" fill="#FDF6EC" stroke="#2D241E" stroke-width="1.5" opacity="0.92"/>
+                                <text x="0" y="2" text-anchor="middle" font-family="Nunito" font-size="8.5" font-weight="800" fill="#2D241E">Trajeto ilustrativo</text>
+                            </g>
+                            <g id="animated-car" transform="translate(486, 432)">
+                                <!-- Farol noturno -->
+                                <polygon class="car-headlight" points="14,-3 34,-11 34,5" fill="#FDE68A" opacity="0"/>
+                                <!-- Sombra do carro -->
+                                <ellipse cx="0" cy="6.5" rx="13" ry="3" fill="rgba(45,36,30,0.28)"/>
+                                <!-- Carroceria Cartoon -->
+                                <path d="M -13,3 L -13,-3 Q -13,-6 -9,-6 L -6,-6 L -3,-12 L 6,-12 L 9,-6 L 12,-6 Q 15,-6 15,-2 L 15,3 Z" fill="#E04F3E" stroke="#2D241E" stroke-width="2" stroke-linejoin="round"/>
+                                <!-- Janelas -->
+                                <path d="M -4,-6 L -2,-10 L 5,-10 L 7,-6 Z" fill="#BCEBFF" stroke="#2D241E" stroke-width="1.4" stroke-linejoin="round"/>
+                                <!-- Farol dianteiro -->
+                                <circle cx="13.5" cy="-2" r="2" fill="#FDE68A" stroke="#2D241E" stroke-width="1"/>
+                                <!-- Rodas -->
+                                <circle cx="-7.5" cy="4" r="3.4" fill="#2D241E"/>
+                                <circle cx="-7.5" cy="4" r="1.4" fill="#FDF6EC"/>
+                                <circle cx="8" cy="4" r="3.4" fill="#2D241E"/>
+                                <circle cx="8" cy="4" r="1.4" fill="#FDF6EC"/>
+                            </g>
+                        </g>
+
+                        <!-- Pássaros & Partículas Ambientais -->
+                        <g id="ambient-birds" pointer-events="none" aria-hidden="true">
+                            <g class="ambient-bird bird-1" stroke="#2D241E" stroke-width="1.8" fill="none" stroke-linecap="round">
+                                <path d="M 220,175 Q 225,169 230,175 Q 235,169 240,175"/>
+                                <path d="M 244,186 Q 248,181 252,186 Q 256,181 260,186"/>
+                            </g>
+                            <g class="ambient-bird bird-2" stroke="#2D241E" stroke-width="1.7" fill="none" stroke-linecap="round">
+                                <path d="M 655,210 Q 660,204 665,210 Q 670,204 675,210"/>
+                                <path d="M 678,220 Q 682,215 686,220 Q 690,215 694,220"/>
+                            </g>
+                            <g class="ambient-bird bird-3" stroke="#2D241E" stroke-width="1.6" fill="none" stroke-linecap="round">
+                                <path d="M 410,605 Q 414,600 418,605 Q 422,600 426,605"/>
+                            </g>
+                        </g>
+
+                        <g id="ambient-particles" pointer-events="none" aria-hidden="true">
+                            <circle class="ambient-particle p-1" cx="465" cy="340" r="2.3" fill="#FEF3C7"/>
+                            <circle class="ambient-particle p-2" cx="565" cy="480" r="2.1" fill="#FEF3C7"/>
+                            <circle class="ambient-particle p-3" cx="355" cy="520" r="2.4" fill="#FEF3C7"/>
+                            <circle class="ambient-particle p-4" cx="620" cy="390" r="2" fill="#FEF3C7"/>
+                            <circle class="ambient-particle p-5" cx="430" cy="610" r="2.2" fill="#FEF3C7"/>
                         </g>
 
                         <!-- Rosa dos Ventos Cartoon -->
@@ -340,6 +458,25 @@
 
             <!-- CAMADA DOS PINOS EM COORDENADAS DE TELA (FORA DO SCALE DO SVG = ZERO BLUR E LEVEZA NO MOBILE) -->
             <div id="pins-layer"></div>
+        </div>
+
+        <!-- CONTROLES FLUTUANTES DE EFEITOS, NOTURNO & EXPLORAÇÃO (CANTO SUPERIOR ESQUERDO DO MAPA) -->
+        <div class="fixed top-20 sm:top-24 left-3 sm:left-4 z-30 flex flex-wrap items-center gap-1.5">
+            <button id="btn-visual-effects" type="button" title="Ativar ou desativar melhorias visuais opcionais" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                <span id="fx-status-dot" class="w-2 h-2 rounded-full bg-serra"></span>
+                <span>✨ Efeitos visuais</span>
+            </button>
+            <button id="btn-gfx-settings" type="button" title="Configurações gráficas e desempenho" class="cartoon-btn-sm bg-creme text-ink w-8 h-8 rounded-xl text-sm font-bold flex items-center justify-center">
+                ⚙️
+            </button>
+            <button id="btn-night-mode" type="button" title="Alternar modo noturno" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                <span data-night-icon>☀️</span>
+                <span class="hidden sm:inline">Noturno</span>
+            </button>
+            <button id="btn-exploration-mode" type="button" title="Destacar cidades visitadas e neblina de exploração" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                <span>🧭</span>
+                <span class="hidden sm:inline">Exploração</span>
+            </button>
         </div>
 
         <!-- CONTROLES FLUTUANTES DE ZOOM (CANTO INFERIOR DIREITO) -->
@@ -883,6 +1020,106 @@
         </div>
     </div>
 
+    <!-- MODAL: CONFIGURAÇÕES GRÁFICAS & DESEMPENHO -->
+    <div id="gfx-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-3 sm:p-4">
+        <div class="cartoon-card w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-ouro/35 to-ceu/40 p-4 border-b-2 border-ink flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h2 class="text-lg font-bold text-ink leading-tight">⚙️ Configurações Gráficas</h2>
+                    <p class="text-[11px] font-bold text-ink/70">Ajuste o nível visual e o desempenho do mapa</p>
+                </div>
+                <button id="btn-close-gfx-modal" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4">
+                <div id="gfx-reduced-motion-notice" class="hidden bg-amber-50 border-2 border-amber-400 rounded-xl px-3 py-2 text-[11px] font-extrabold text-amber-900">
+                    ♿ Preferência do sistema <code class="font-mono">prefers-reduced-motion</code> ativa: animações de movimento reduzidas automaticamente.
+                </div>
+
+                <!-- Ativação geral -->
+                <label class="flex items-center justify-between bg-white border-2 border-ink rounded-xl p-3 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-extrabold text-ink">✨ Efeitos visuais no mapa</div>
+                        <div class="text-[11px] font-bold text-ink/60">Ativa ou desativa todas as melhorias opcionais</div>
+                    </div>
+                    <input id="gfx-toggle-master" type="checkbox" class="w-5 h-5 accent-terracota cursor-pointer">
+                </label>
+
+                <!-- 3 Níveis / Perfis -->
+                <div>
+                    <div class="text-xs font-extrabold text-ink/75 uppercase tracking-wide mb-2">Nível de Desempenho</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-gfx-preset="economic" class="cartoon-btn-sm bg-white p-2 rounded-xl text-center">
+                            <div class="text-base">🔋</div>
+                            <div class="text-xs font-extrabold text-ink">Econômico</div>
+                            <div class="text-[10px] font-bold text-ink/60 leading-tight mt-0.5">Máxima leveza</div>
+                        </button>
+                        <button type="button" data-gfx-preset="balanced" class="cartoon-btn-sm bg-white p-2 rounded-xl text-center">
+                            <div class="text-base">⚖️</div>
+                            <div class="text-xs font-extrabold text-ink">Equilibrado</div>
+                            <div class="text-[10px] font-bold text-ink/60 leading-tight mt-0.5">Animações leves</div>
+                        </button>
+                        <button type="button" data-gfx-preset="full" class="cartoon-btn-sm bg-white p-2 rounded-xl text-center">
+                            <div class="text-base">🌟</div>
+                            <div class="text-xs font-extrabold text-ink">Completo</div>
+                            <div class="text-[10px] font-bold text-ink/60 leading-tight mt-0.5">Todos os efeitos</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modos Visuais -->
+                <div>
+                    <div class="text-xs font-extrabold text-ink/75 uppercase tracking-wide mb-2">Modos do Mapa</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-between bg-white border-2 border-ink rounded-xl px-3 py-2 cursor-pointer">
+                            <span class="text-xs font-extrabold text-ink">🌙 Modo noturno</span>
+                            <input id="gfx-toggle-night" type="checkbox" class="w-4 h-4 accent-ink cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border-2 border-ink rounded-xl px-3 py-2 cursor-pointer">
+                            <span class="text-xs font-extrabold text-ink">🧭 Exploração</span>
+                            <input id="gfx-toggle-exploration" type="checkbox" class="w-4 h-4 accent-serra cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Controles Individuais -->
+                <div>
+                    <div class="text-xs font-extrabold text-ink/75 uppercase tracking-wide mb-2">Controles Individuais</div>
+                    <div class="bg-white border-2 border-ink rounded-2xl divide-y divide-ink/10 overflow-hidden">
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">☁️ Animação das nuvens</span>
+                            <input id="gfx-toggle-clouds" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🌊 Animação dos rios e cachoeiras</span>
+                            <input id="gfx-toggle-water" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🚗 Movimento do veículo</span>
+                            <input id="gfx-toggle-vehicle" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🐦 Pássaros e partículas</span>
+                            <input id="gfx-toggle-birds" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🏔️ Sombras e efeitos de profundidade</span>
+                            <input id="gfx-toggle-shadows" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🌫️ Neblina de exploração</span>
+                            <input id="gfx-toggle-fog" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">📍 Animações dos marcadores</span>
+                            <input id="gfx-toggle-markers" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
@@ -896,6 +1133,9 @@
     <script src="js/map-engine.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/calculator.js"></script>
+    <script src="js/graphics-settings.js"></script>
+    <script src="js/vehicle.js"></script>
+    <script src="js/exploration.js"></script>
     <script src="js/app.js"></script>
     <script src="js/firebase-sync.js"></script>
 </body>

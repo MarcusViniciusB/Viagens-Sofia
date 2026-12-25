@@ -10,6 +10,12 @@ let tiltAnimFrame = null;
 let rafRenderPending = false;
 let interactionIdleTimer = null;
 let cachedPinEntries = [];
+let clusterEntries = [];
+let lastClusterZoomBucket = null;
+let lastUpdatedPlaceId = null;
+
+const CLUSTER_MAX_ZOOM = 1.62;
+const CLUSTER_RADIUS_PX = 44;
 
 function estimateDistBH(x, y) {
     const dx = (x - BH_COORDS.x) * 12.2;
@@ -91,6 +97,57 @@ function screenToMapPercent(clientX, clientY) {
     };
 }
 
+function clearClusterElements() {
+    for (let i = 0; i < clusterEntries.length; i++) {
+        clusterEntries[i].el.remove();
+    }
+    clusterEntries = [];
+}
+
+function projectMapToScreen(xPct, yPct, halfW, halfH, scaleX, scaleY, cos, sin) {
+    const dx = (xPct * 0.01 - 0.5) * MAP_WIDTH;
+    const dy = (yPct * 0.01 - 0.5) * MAP_HEIGHT;
+    const rx = dx * cos - dy * sin;
+    const ry = dx * sin + dy * cos;
+    return {
+        sx: Math.round((halfW + rx * scaleX) * 2) * 0.5,
+        sy: Math.round((halfH + ry * scaleY) * 2) * 0.5
+    };
+}
+
+function createClusterElement(cluster) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "pin-cluster";
+    const visitedCount = cluster.members.filter((m) => m.place.status === "visited").length;
+    const badgeColor = visitedCount === cluster.members.length
+        ? "bg-serra text-white"
+        : visitedCount > 0
+        ? "bg-ouro text-ink"
+        : "bg-creme text-ink";
+
+    el.innerHTML = `
+        <span class="pin-cluster-badge ${badgeColor}">
+            <span class="text-[11px] leading-none">📍</span>
+            <span>${cluster.members.length}</span>
+        </span>
+    `;
+    el.title = `${cluster.members.length} destinos próximos — clique para aproximar`;
+    el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (hasDragged || isAddMode) return;
+        const targetZoom = Math.min(MAX_ZOOM, Math.max(1.85, zoom * 1.65));
+        const dx = (cluster.avgX * 0.01 - 0.5) * MAP_WIDTH;
+        const dy = (cluster.avgY * 0.01 - 0.5) * MAP_HEIGHT;
+        const yFactor = 1 - 0.17 * tiltProgress;
+        const angleRad = (-2 * tiltProgress * Math.PI) / 180;
+        const rx = dx * Math.cos(angleRad) - dy * Math.sin(angleRad);
+        const ry = dx * Math.sin(angleRad) + dy * Math.cos(angleRad);
+        animateViewTo(targetZoom, -rx * targetZoom, -ry * targetZoom * yFactor, 320);
+    });
+    return el;
+}
+
 // Posiciona todos os pinos diretamente em coordenadas de tela (super leve e 100% nítido)
 function updatePinPositions() {
     if (!cachedPinEntries.length) return;
@@ -112,15 +169,92 @@ function updatePinPositions() {
 
     for (let i = 0; i < cachedPinEntries.length; i++) {
         const entry = cachedPinEntries[i];
-        const dx = (entry.place.x * 0.01 - 0.5) * MAP_WIDTH;
-        const dy = (entry.place.y * 0.01 - 0.5) * MAP_HEIGHT;
-        const rx = dx * cos - dy * sin;
-        const ry = dx * sin + dy * cos;
+        const pos = projectMapToScreen(entry.place.x, entry.place.y, halfW, halfH, scaleX, scaleY, cos, sin);
+        entry.sx = pos.sx;
+        entry.sy = pos.sy;
+    }
 
-        const sx = Math.round((halfW + rx * scaleX) * 2) * 0.5;
-        const sy = Math.round((halfH + ry * scaleY) * 2) * 0.5;
+    const shouldCluster = zoom < CLUSTER_MAX_ZOOM && !searchQuery.trim();
+    const zoomBucket = shouldCluster ? Math.round(zoom * 14) : -1;
 
-        entry.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%)${scaleStr}`;
+    if (zoomBucket !== lastClusterZoomBucket) {
+        lastClusterZoomBucket = zoomBucket;
+        clearClusterElements();
+
+        for (let i = 0; i < cachedPinEntries.length; i++) {
+            cachedPinEntries[i].clustered = false;
+        }
+
+        if (shouldCluster) {
+            const candidates = [];
+            for (let i = 0; i < cachedPinEntries.length; i++) {
+                const e = cachedPinEntries[i];
+                if (!e.visible || e.place.id === selectedPlaceId) continue;
+                candidates.push(e);
+            }
+            // Prioriza cidades principais como âncoras dos grupos
+            candidates.sort((a, b) => (b.place.priority ? 1 : 0) - (a.place.priority ? 1 : 0));
+
+            const assigned = new Set();
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < candidates.length; i++) {
+                const anchor = candidates[i];
+                if (assigned.has(anchor)) continue;
+
+                const members = [anchor];
+                for (let j = i + 1; j < candidates.length; j++) {
+                    const other = candidates[j];
+                    if (assigned.has(other)) continue;
+                    if (Math.hypot(other.sx - anchor.sx, other.sy - anchor.sy) <= CLUSTER_RADIUS_PX) {
+                        members.push(other);
+                    }
+                }
+
+                if (members.length >= 2) {
+                    let sumX = 0;
+                    let sumY = 0;
+                    for (let k = 0; k < members.length; k++) {
+                        assigned.add(members[k]);
+                        members[k].clustered = true;
+                        sumX += members[k].place.x;
+                        sumY += members[k].place.y;
+                    }
+                    const cluster = {
+                        avgX: sumX / members.length,
+                        avgY: sumY / members.length,
+                        members,
+                        el: null
+                    };
+                    cluster.el = createClusterElement(cluster);
+                    fragment.appendChild(cluster.el);
+                    clusterEntries.push(cluster);
+                }
+            }
+            pinsLayer.appendChild(fragment);
+        }
+    }
+
+    for (let i = 0; i < cachedPinEntries.length; i++) {
+        const entry = cachedPinEntries[i];
+        if (entry.clustered) {
+            if (!entry.isHiddenByCluster) {
+                entry.el.style.display = "none";
+                entry.isHiddenByCluster = true;
+            }
+            continue;
+        }
+        if (entry.isHiddenByCluster) {
+            entry.el.style.display = "";
+            entry.isHiddenByCluster = false;
+        }
+        entry.el.style.transform = `translate3d(${entry.sx}px, ${entry.sy}px, 0) translate(-50%, -100%)${scaleStr}`;
+    }
+
+    for (let i = 0; i < clusterEntries.length; i++) {
+        const c = clusterEntries[i];
+        const pos = projectMapToScreen(c.avgX, c.avgY, halfW, halfH, scaleX, scaleY, cos, sin);
+        c.el.style.transform = `translate3d(${pos.sx}px, ${pos.sy}px, 0) translate(-50%, -50%)`;
     }
 }
 
@@ -406,15 +540,21 @@ function matchesFilterAndSearch(place) {
 function renderMarkers() {
     pinsLayer.innerHTML = "";
     cachedPinEntries = [];
+    clusterEntries = [];
+    lastClusterZoomBucket = null;
     const fragment = document.createDocumentFragment();
+    const explorationActive = typeof gfxState !== "undefined" && Boolean(gfxState.explorationMode);
+    const markersAnimActive = typeof isFeatureActive === "function" && isFeatureActive("markers");
 
     placesMap.forEach((place) => {
         const pin = document.createElement("div");
         const isSelected = place.id === selectedPlaceId;
         const visible = matchesFilterAndSearch(place);
         const hasStatus = place.status === "visited" || place.status === "wishlist";
+        const isVisitedHighlight = explorationActive && place.status === "visited";
+        const isJustUnlocked = markersAnimActive && lastUpdatedPlaceId === place.id;
 
-        pin.className = `city-pin ${place.priority ? "" : "secondary-city"} ${isSelected ? "selected" : ""} ${visible ? "" : "dimmed"} ${hasStatus ? "has-status" : ""}`;
+        pin.className = `city-pin ${place.priority ? "" : "secondary-city"} ${isSelected ? "selected" : ""} ${visible ? "" : "dimmed"} ${hasStatus ? "has-status" : ""} ${isVisitedHighlight ? "visited-highlight" : ""} ${isJustUnlocked ? "pin-unlock-burst" : ""}`;
 
         const statusBadge = place.status === "visited"
             ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-serra border border-ink text-[9px] flex items-center justify-center shadow">✓</span>`
@@ -448,9 +588,13 @@ function renderMarkers() {
         });
 
         fragment.appendChild(pin);
-        cachedPinEntries.push({ el: pin, place });
+        cachedPinEntries.push({ el: pin, place, visible, sx: 0, sy: 0, clustered: false, isHiddenByCluster: false });
     });
 
+    lastUpdatedPlaceId = null;
     pinsLayer.appendChild(fragment);
     updatePinPositions();
+
+    if (typeof updateExplorationFog === "function") updateExplorationFog();
+    if (typeof updateVehicleRoute === "function") updateVehicleRoute();
 }
