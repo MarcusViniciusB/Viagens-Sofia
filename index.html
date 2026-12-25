@@ -102,6 +102,11 @@
                     <span>Lista &amp; Distâncias</span>
                 </button>
 
+                <button id="btn-open-calculator" class="cartoon-btn-sm bg-serra text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Calculadora</span>
+                </button>
+
                 <button id="btn-toggle-view" class="cartoon-btn-sm bg-ouro text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
                     <span id="view-icon">🧊</span>
                     <span id="view-label">Visão 2.5D</span>
@@ -412,11 +417,17 @@
             </div>
 
             <div class="p-4 overflow-y-auto flex-1 space-y-4">
-                <a id="btn-google-maps" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm w-full bg-ceu hover:bg-ouro/45 text-ink py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2">
-                    <span>🧭</span>
-                    <span>Abrir destino no Google Maps</span>
-                    <span class="text-xs text-ink/65">↗</span>
-                </a>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <a id="btn-google-maps" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm bg-ceu hover:bg-ouro/45 text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <span>🧭</span>
+                        <span>Google Maps</span>
+                        <span class="text-[11px] text-ink/65">↗</span>
+                    </a>
+                    <button id="btn-panel-calculate" type="button" class="cartoon-btn-sm bg-serra hover:bg-serraDark text-white py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <span>🧮</span>
+                        <span>Calcular gastos</span>
+                    </button>
+                </div>
 
                 <div class="bg-white/80 border-2 border-ink/20 rounded-xl p-3">
                     <h3 class="text-xs font-extrabold uppercase text-ink/60 mb-1">✨ Destaques</h3>
@@ -631,6 +642,247 @@
         </div>
     </div>
 
+    <!-- MODAL CALCULADORA DE GASTOS DE VIAGEM -->
+    <div id="calculator-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-ink/55 sm:backdrop-blur-[2px] p-2 sm:p-4">
+        <div class="cartoon-card w-full max-w-5xl max-h-[94dvh] flex flex-col overflow-hidden animate-pop">
+            <!-- Cabeçalho -->
+            <div class="bg-gradient-to-r from-serra/25 via-ouro/25 to-terracota/20 p-3.5 sm:p-4 border-b-2 border-ink flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-lg sm:text-xl font-bold text-ink leading-tight">🧮 Calculadora de Gastos</h2>
+                        <span id="calc-map-badge" class="px-2 py-0.5 rounded-full bg-white border border-ink text-[10px] font-extrabold text-ink truncate max-w-[160px]">❤️ Eu &amp; Sofia</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-ink/70 mt-0.5">Planeje combustível, hospedagem, alimentação e extras em tempo real</p>
+                </div>
+                <button id="btn-close-calculator" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            <!-- Abas de Navegação -->
+            <div class="px-3.5 sm:px-4 pt-3 pb-2 bg-creme border-b-2 border-ink/15 flex items-center gap-2 shrink-0">
+                <button id="calc-tab-form" type="button" class="cartoon-btn-sm flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs font-extrabold bg-ouro text-ink">
+                    🧮 Calcular Viagem
+                </button>
+                <button id="calc-tab-saved" type="button" class="cartoon-btn-sm flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs font-extrabold bg-white text-ink/75">
+                    💾 Orçamentos Salvos (<span id="calc-saved-count">0</span>)
+                </button>
+            </div>
+
+            <!-- Conteúdo Rolável -->
+            <div class="p-3.5 sm:p-4 overflow-y-auto flex-1">
+                <!-- ABA 1: CALCULADORA & RESULTADOS -->
+                <div id="calc-view-form" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Coluna Esquerda: Entradas -->
+                    <form id="calc-form" class="lg:col-span-6 space-y-3.5" onsubmit="return false;">
+                        <!-- Banner de edição -->
+                        <div id="calc-editing-banner" class="hidden items-center justify-between gap-2 bg-ouro/30 border-2 border-ink rounded-xl px-3 py-2 text-xs font-extrabold text-ink">
+                            <span class="truncate">✏️ Editando: <span id="calc-editing-name">Orçamento</span></span>
+                            <button id="btn-cancel-edit-budget" type="button" class="bg-white border border-ink px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 shrink-0">Cancelar edição</button>
+                        </div>
+
+                        <!-- Bloco 1: Destino e Trajeto -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">📍 Destino &amp; Trajeto</h3>
+
+                            <div>
+                                <label for="calc-budget-title" class="block text-[11px] font-extrabold text-ink/70 mb-1">Nome do orçamento (opcional)</label>
+                                <input id="calc-budget-title" type="text" maxlength="60" placeholder="Ex: Feriado em Tiradentes, Bate-volta..." class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                            </div>
+
+                            <div>
+                                <label for="calc-destination" class="block text-[11px] font-extrabold text-ink/70 mb-1">Destino no mapa</label>
+                                <select id="calc-destination" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro"></select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-origin" class="block text-[11px] font-extrabold text-ink/70 mb-1">Cidade de origem</label>
+                                    <input id="calc-origin" type="text" maxlength="50" value="Belo Horizonte" placeholder="Ex: Belo Horizonte" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="calc-distance" class="text-[11px] font-extrabold text-ink/70">Distância só ida (km)</label>
+                                        <button id="btn-reset-dist-bh" type="button" title="Preencher distância aproximada de BH" class="text-[10px] font-extrabold text-terracota hover:underline">Usar dist. BH</button>
+                                    </div>
+                                    <input id="calc-distance" type="number" min="0" max="10000" step="1" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+
+                            <div>
+                                <span class="block text-[11px] font-extrabold text-ink/70 mb-1">Tipo de trajeto</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" data-trip-type="roundtrip" class="calc-trip-btn cartoon-btn-sm py-1.5 px-2 rounded-xl text-xs font-extrabold bg-ouro text-ink">🔁 Ida e volta</button>
+                                    <button type="button" data-trip-type="oneway" class="calc-trip-btn cartoon-btn-sm py-1.5 px-2 rounded-xl text-xs font-extrabold bg-white text-ink/75">➡️ Somente ida</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 2: Veículo e Combustível -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">⛽ Veículo &amp; Combustível</h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-consumption" class="block text-[11px] font-extrabold text-ink/70 mb-1">Consumo médio (km/l)</label>
+                                    <input id="calc-consumption" type="number" min="0.1" max="100" step="0.1" value="12" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-fuel-price" class="block text-[11px] font-extrabold text-ink/70 mb-1">Combustível (R$/l)</label>
+                                    <input id="calc-fuel-price" type="number" min="0" max="100" step="0.01" value="6.00" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 3: Pessoas, Hospedagem & Alimentação -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">🏡 Estadia &amp; Alimentação</h3>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label for="calc-travelers" class="block text-[11px] font-extrabold text-ink/70 mb-1">Viajantes</label>
+                                    <input id="calc-travelers" type="number" min="1" max="100" step="1" value="2" class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-days" class="block text-[11px] font-extrabold text-ink/70 mb-1">Dias</label>
+                                    <input id="calc-days" type="number" min="1" max="365" step="1" value="2" class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-nights" class="block text-[11px] font-extrabold text-ink/70 mb-1">Noites</label>
+                                    <input id="calc-nights" type="number" min="0" max="365" step="1" value="1" class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-daily-rate" class="block text-[11px] font-extrabold text-ink/70 mb-1">Diária hospedagem (R$/noite)</label>
+                                    <input id="calc-daily-rate" type="number" min="0" step="0.01" value="250" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-food-day" class="block text-[11px] font-extrabold text-ink/70 mb-1">Alimentação/pessoa/dia (R$)</label>
+                                    <input id="calc-food-day" type="number" min="0" step="0.01" value="100" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 4: Extras e Reserva -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">🎟️ Extras &amp; Reserva</h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-tolls" class="block text-[11px] font-extrabold text-ink/70 mb-1">Pedágios (R$)</label>
+                                    <input id="calc-tolls" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-parking" class="block text-[11px] font-extrabold text-ink/70 mb-1">Estacionamento (R$)</label>
+                                    <input id="calc-parking" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-tickets" class="block text-[11px] font-extrabold text-ink/70 mb-1">Ingressos e passeios (R$)</label>
+                                    <input id="calc-tickets" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-extras" class="block text-[11px] font-extrabold text-ink/70 mb-1">Despesas extras (R$)</label>
+                                    <input id="calc-extras" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="calc-contingency" class="block text-[11px] font-extrabold text-ink/70 mb-1">Reserva opcional para imprevistos (%)</label>
+                                <input id="calc-contingency" type="number" min="0" max="100" step="1" value="10" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Coluna Direita: Resultados, Gráfico e Ações -->
+                    <div class="lg:col-span-6 space-y-3.5">
+                        <!-- Card Destaque: Total -->
+                        <div class="bg-gradient-to-br from-ouro/45 via-creme to-terracota/20 border-2 border-ink rounded-2xl p-4 shadow-[0_4px_0_#2D241E]">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] font-extrabold uppercase text-ink/70">Custo Total Estimado</span>
+                                    <div id="res-total-cost" class="font-cartoon text-2xl sm:text-3xl font-bold text-ink mt-0.5">R$ 0,00</div>
+                                </div>
+                                <span id="res-total-km" class="px-2.5 py-1 rounded-full bg-white border-2 border-ink text-xs font-extrabold text-ink shrink-0">🚗 0 km</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t-2 border-ink/15">
+                                <div class="bg-white/85 border border-ink/30 rounded-xl px-3 py-2">
+                                    <span class="block text-[10px] font-extrabold uppercase text-ink/60">Por Pessoa</span>
+                                    <span id="res-per-person" class="font-cartoon text-base sm:text-lg font-bold text-terracotaDark">R$ 0,00</span>
+                                </div>
+                                <div class="bg-white/85 border border-ink/30 rounded-xl px-3 py-2">
+                                    <span class="block text-[10px] font-extrabold uppercase text-ink/60">Média por Dia</span>
+                                    <span id="res-per-day" class="font-cartoon text-base sm:text-lg font-bold text-serraDark">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cartões de Detalhamento -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">⛽ Combustível</div>
+                                <div id="res-fuel-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div id="res-fuel-liters" class="text-[10px] font-bold text-terracota mt-0.5">0,0 L estimados</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">🛏️ Hospedagem</div>
+                                <div id="res-lodging-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div id="res-lodging-sub" class="text-[10px] font-bold text-ink/55 mt-0.5">1 noite</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">🍽️ Alimentação</div>
+                                <div id="res-food-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div id="res-food-sub" class="text-[10px] font-bold text-ink/55 mt-0.5">2 dias • 2 pess.</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">🎟️ Extras Totais</div>
+                                <div id="res-extras-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div class="text-[10px] font-bold text-ink/55 mt-0.5">Pedágio, passeios...</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)] col-span-2 sm:col-span-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-extrabold uppercase text-ink/60">🛡️ Reserva Imprevistos</span>
+                                    <span id="res-contingency-pct" class="text-[10px] font-extrabold text-terracota">10%</span>
+                                </div>
+                                <div id="res-contingency-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div class="text-[10px] font-bold text-ink/55 mt-0.5">Margem de segurança opcional</div>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico de Distribuição das Despesas -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-ink/70 mb-2.5">📊 Distribuição das Despesas</h3>
+                            <div class="flex flex-col sm:flex-row items-center gap-4">
+                                <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                                    <svg id="calc-chart-svg" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-3">
+                                        <span class="text-[9px] font-extrabold uppercase text-ink/55">Total</span>
+                                        <span id="calc-chart-center" class="font-cartoon text-xs font-bold text-ink leading-tight">R$ 0</span>
+                                    </div>
+                                </div>
+                                <div id="calc-chart-legend" class="flex-1 w-full space-y-1.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ação -->
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <button id="btn-save-budget" type="button" class="cartoon-btn flex-1 bg-serra text-white py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                                <span>💾</span>
+                                <span id="btn-save-budget-label">Salvar Orçamento</span>
+                            </button>
+                            <button id="btn-reset-calc" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold">
+                                🔄 Limpar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 2: ORÇAMENTOS SALVOS -->
+                <div id="calc-view-saved" class="hidden space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-ink/70">Orçamentos salvos exclusivos deste mapa (sincronizados na nuvem).</p>
+                        <button id="btn-new-budget-from-saved" type="button" class="cartoon-btn-sm bg-serra text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">+ Novo Orçamento</button>
+                    </div>
+                    <div id="saved-budgets-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
@@ -643,6 +895,7 @@
     <script src="js/photos.js"></script>
     <script src="js/map-engine.js"></script>
     <script src="js/storage.js"></script>
+    <script src="js/calculator.js"></script>
     <script src="js/app.js"></script>
     <script src="js/firebase-sync.js"></script>
 </body>
