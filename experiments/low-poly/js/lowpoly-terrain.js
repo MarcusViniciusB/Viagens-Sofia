@@ -366,32 +366,27 @@
 
     // Barquinho geométrico Low Poly para represas
     function createBoatGroup(x, y, scale = 1) {
-        const g = createSvgEl("g", {
-            transform: `translate(${x}, ${y}) scale(${scale})`,
-            class: "lp-anim-float"
-        });
-        // Casco facetado
-        g.appendChild(createSvgEl("polygon", { points: "-8,0 8,0 5,4 -5,4", fill: "#C8643B" }));
-        // Vela principal (com detalhe vermelho de MG)
-        g.appendChild(createSvgEl("polygon", { points: "0,-11 7,-1 0,-1", fill: "#FAF6EE" }));
-        g.appendChild(createSvgEl("polygon", { points: "1,-6 4,-2 1,-2", fill: "#D94A38" }));
-        // Vela menor
-        g.appendChild(createSvgEl("polygon", { points: "-1,-9 -6,-1 -1,-1", fill: "#E9B44C" }));
+        const g = createSvgEl("g", { transform: `translate(${x}, ${y}) scale(${scale})` });
+        const inner = createSvgEl("g", { class: "lp-anim-sea-bob" });
+        inner.appendChild(createSvgEl("polygon", { points: "-8,0 8,0 5,4 -5,4", fill: "#C8643B" }));
+        inner.appendChild(createSvgEl("polygon", { points: "0,-11 7,-1 0,-1", fill: "#FAF6EE" }));
+        inner.appendChild(createSvgEl("polygon", { points: "1,-6 4,-2 1,-2", fill: "#D94A38" }));
+        inner.appendChild(createSvgEl("polygon", { points: "-1,-9 -6,-1 -1,-1", fill: "#E9B44C" }));
+        g.appendChild(inner);
         return g;
     }
 
     // Balão geométrico Low Poly
     function createBalloonGroup(x, y, variant = "warm") {
-        const g = createSvgEl("g", {
-            transform: `translate(${x}, ${y})`,
-            class: "lp-anim-float"
-        });
+        const g = createSvgEl("g", { transform: `translate(${x}, ${y})` });
+        const inner = createSvgEl("g", { class: "lp-anim-float" });
         const c1 = variant === "sky" ? "#3B9ED8" : "#D97448";
         const c2 = variant === "sky" ? "#7ED4F7" : "#E9B44C";
-        g.appendChild(createSvgEl("polygon", { points: "-3,4 3,4 2,8 -2,8", fill: "#8C5230" }));
-        g.appendChild(createSvgEl("polygon", { points: "-8,-10 0,-18 0,-2 -4,0", fill: c1 }));
-        g.appendChild(createSvgEl("polygon", { points: "0,-18 8,-10 4,0 0,-2", fill: c2 }));
-        g.appendChild(createSvgEl("polygon", { points: "-4,-10 0,-18 4,-10 0,-2", fill: "#FAF6EE" }));
+        inner.appendChild(createSvgEl("polygon", { points: "-3,4 3,4 2,8 -2,8", fill: "#8C5230" }));
+        inner.appendChild(createSvgEl("polygon", { points: "-8,-10 0,-18 0,-2 -4,0", fill: c1 }));
+        inner.appendChild(createSvgEl("polygon", { points: "0,-18 8,-10 4,0 0,-2", fill: c2 }));
+        inner.appendChild(createSvgEl("polygon", { points: "-4,-10 0,-18 4,-10 0,-2", fill: "#FAF6EE" }));
+        g.appendChild(inner);
         return g;
     }
 
@@ -440,11 +435,13 @@
 
     // Borboleta geométrica Low Poly
     function createButterflyGroup(x, y) {
-        const g = createSvgEl("g", { transform: `translate(${x}, ${y})`, class: "lp-anim-butterfly" });
-        g.appendChild(createSvgEl("polygon", { points: "0,0 -5,-4 -4,1", fill: "#E9B44C" }));
-        g.appendChild(createSvgEl("polygon", { points: "0,0 5,-4 4,1", fill: "#FBE08B" }));
-        g.appendChild(createSvgEl("polygon", { points: "0,0 -3,3 -1,4", fill: "#D97448" }));
-        g.appendChild(createSvgEl("polygon", { points: "0,0 3,3 1,4", fill: "#D97448" }));
+        const g = createSvgEl("g", { transform: `translate(${x}, ${y})` });
+        const inner = createSvgEl("g", { class: "lp-anim-butterfly" });
+        inner.appendChild(createSvgEl("polygon", { points: "0,0 -5,-4 -4,1", fill: "#E9B44C" }));
+        inner.appendChild(createSvgEl("polygon", { points: "0,0 5,-4 4,1", fill: "#FBE08B" }));
+        inner.appendChild(createSvgEl("polygon", { points: "0,0 -3,3 -1,4", fill: "#D97448" }));
+        inner.appendChild(createSvgEl("polygon", { points: "0,0 3,3 1,4", fill: "#D97448" }));
+        g.appendChild(inner);
         return g;
     }
 

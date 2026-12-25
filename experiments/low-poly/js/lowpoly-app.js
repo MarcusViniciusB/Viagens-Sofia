@@ -8,7 +8,7 @@
     const MAP_WIDTH = 1000;
     const MAP_HEIGHT = 800;
     const MIN_ZOOM = 0.55;
-    const MAX_ZOOM = 3.4;
+    const MAX_ZOOM = 6.0;
     const CLUSTER_MAX_ZOOM = 1.48;
     const CLUSTER_RADIUS_PX = 42;
 
@@ -322,7 +322,7 @@
         const cos = Math.cos(angleRad);
         const sin = Math.sin(angleRad);
 
-        const pinScale = zoom >= 1 ? 1 : Math.max(0.82, Math.pow(zoom, 0.42));
+        const pinScale = zoom >= 1 ? Math.min(1.42, 1 + (zoom - 1) * 0.12) : Math.max(0.82, Math.pow(zoom, 0.42));
         const scaleStr = pinScale === 1 ? "" : ` scale(${pinScale.toFixed(3)})`;
 
         for (let i = 0; i < pinEntries.length; i++) {
