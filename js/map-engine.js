@@ -148,6 +148,13 @@ function createClusterElement(cluster) {
     return el;
 }
 
+function isIllustrativeRouteFocusActive() {
+    if (typeof gfxState === "undefined" || !gfxState.enabled) return false;
+    if (!selectedPlaceId) return false;
+    const selected = placesMap.get(selectedPlaceId);
+    return Boolean(selected && selected.distBH !== 0);
+}
+
 // Posiciona todos os pinos diretamente em coordenadas de tela (super leve e 100% nítido)
 function updatePinPositions() {
     if (!cachedPinEntries.length) return;
@@ -174,7 +181,8 @@ function updatePinPositions() {
         entry.sy = pos.sy;
     }
 
-    const shouldCluster = zoom < CLUSTER_MAX_ZOOM && !searchQuery.trim();
+    const routeFocus = isIllustrativeRouteFocusActive();
+    const shouldCluster = !routeFocus && zoom < CLUSTER_MAX_ZOOM && !searchQuery.trim();
     const zoomBucket = shouldCluster ? Math.round(zoom * 14) : -1;
 
     if (zoomBucket !== lastClusterZoomBucket) {
@@ -545,16 +553,19 @@ function renderMarkers() {
     const fragment = document.createDocumentFragment();
     const explorationActive = typeof gfxState !== "undefined" && Boolean(gfxState.explorationMode);
     const markersAnimActive = typeof isFeatureActive === "function" && isFeatureActive("markers");
+    const routeFocus = isIllustrativeRouteFocusActive();
 
     placesMap.forEach((place) => {
         const pin = document.createElement("div");
         const isSelected = place.id === selectedPlaceId;
-        const visible = matchesFilterAndSearch(place);
+        const isBH = place.id === "belo-horizonte" || place.distBH === 0;
+        const hiddenByRoute = routeFocus && !isSelected && !isBH;
+        const visible = !hiddenByRoute && matchesFilterAndSearch(place);
         const hasStatus = place.status === "visited" || place.status === "wishlist";
         const isVisitedHighlight = explorationActive && place.status === "visited";
         const isJustUnlocked = markersAnimActive && lastUpdatedPlaceId === place.id;
 
-        pin.className = `city-pin ${place.priority ? "" : "secondary-city"} ${isSelected ? "selected" : ""} ${visible ? "" : "dimmed"} ${hasStatus ? "has-status" : ""} ${isVisitedHighlight ? "visited-highlight" : ""} ${isJustUnlocked ? "pin-unlock-burst" : ""}`;
+        pin.className = `city-pin ${place.priority ? "" : "secondary-city"} ${isSelected ? "selected" : ""} ${visible ? "" : "dimmed"} ${hiddenByRoute ? "route-hidden" : ""} ${hasStatus ? "has-status" : ""} ${isVisitedHighlight ? "visited-highlight" : ""} ${isJustUnlocked ? "pin-unlock-burst" : ""}`;
 
         const statusBadge = place.status === "visited"
             ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-serra border border-ink text-[9px] flex items-center justify-center shadow">✓</span>`

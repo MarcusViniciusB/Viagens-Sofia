@@ -143,6 +143,20 @@ h1, h2, h3, h4, .font-cartoon {
     opacity: 0.24;
 }
 
+.city-pin.route-hidden {
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none !important;
+}
+
+/* Mantém o selo do trajeto ilustrativo legível e proporcional em qualquer nível de zoom */
+#illustrative-route-path {
+    stroke-width: calc(3.5px * var(--stroke-scale, 1));
+}
+#illustrative-route-badge-inner {
+    transform: scale(var(--stroke-scale, 1));
+}
+
 .city-pin-body {
     display: flex;
     flex-direction: column;
