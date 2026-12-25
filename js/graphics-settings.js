@@ -10,6 +10,9 @@ const GFX_PRESETS = {
         water: false,
         vehicle: false,
         birds: false,
+        balloons: false,
+        animals: false,
+        buildings: false,
         shadows: false,
         fog: false,
         markers: false
@@ -19,6 +22,9 @@ const GFX_PRESETS = {
         water: true,
         vehicle: true,
         birds: false,
+        balloons: true,
+        animals: false,
+        buildings: true,
         shadows: false,
         fog: true,
         markers: true
@@ -28,13 +34,17 @@ const GFX_PRESETS = {
         water: true,
         vehicle: true,
         birds: true,
+        balloons: true,
+        animals: true,
+        buildings: true,
         shadows: true,
         fog: true,
         markers: true
     }
 };
 
-const GFX_FEATURE_KEYS = ["clouds", "water", "vehicle", "birds", "shadows", "fog", "markers"];
+const GFX_FEATURE_KEYS = ["clouds", "water", "vehicle", "birds", "balloons", "animals", "buildings", "shadows", "fog", "markers"];
+let isMapInViewport = true;
 
 function detectLowEndDevice() {
     try {
@@ -107,7 +117,7 @@ function isFeatureActive(key) {
 }
 
 function isMotionAllowed() {
-    return Boolean(gfxState.enabled && !isReducedMotionActive() && !document.hidden);
+    return Boolean(gfxState.enabled && !isReducedMotionActive() && !document.hidden && isMapInViewport);
 }
 
 function detectMatchingPreset() {
@@ -124,7 +134,7 @@ function applyGraphicsSettings() {
     if (!body) return;
 
     const reducedMotion = isReducedMotionActive();
-    const paused = Boolean(document.hidden);
+    const paused = Boolean(document.hidden || !isMapInViewport);
     const enabled = Boolean(gfxState.enabled);
 
     body.classList.toggle("fx-enabled", enabled);
@@ -132,6 +142,9 @@ function applyGraphicsSettings() {
     body.classList.toggle("fx-paused", paused);
     body.classList.toggle("night-mode", Boolean(gfxState.nightMode));
     body.classList.toggle("exploration-mode", Boolean(gfxState.explorationMode));
+    body.classList.toggle("gfx-preset-economic", gfxState.preset === "economic");
+    body.classList.toggle("gfx-preset-balanced", gfxState.preset === "balanced");
+    body.classList.toggle("gfx-preset-full", gfxState.preset === "full");
 
     GFX_FEATURE_KEYS.forEach((key) => {
         body.classList.toggle(`fx-${key}`, Boolean(enabled && gfxState.features[key]));
@@ -347,4 +360,16 @@ function initGraphicsSettings() {
     document.addEventListener("visibilitychange", () => {
         applyGraphicsSettings();
     });
+
+    const mapViewportEl = document.getElementById("map-viewport") || document.getElementById("minas-svg");
+    if (mapViewportEl && typeof IntersectionObserver === "function") {
+        const observer = new IntersectionObserver((entries) => {
+            const visible = entries.some((entry) => entry.isIntersecting);
+            if (visible !== isMapInViewport) {
+                isMapInViewport = visible;
+                applyGraphicsSettings();
+            }
+        }, { threshold: 0.02 });
+        observer.observe(mapViewportEl);
+    }
 }

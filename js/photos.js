@@ -93,15 +93,25 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
     }
 });
 
-function openLightbox(index) {
-    if (!selectedPlaceId) return;
-    const place = placesMap.get(selectedPlaceId);
-    if (!place || !Array.isArray(place.photos) || !place.photos.length) return;
-    lightboxIndex = index;
+let lightboxPhotos = [];
+let lightboxFallbackTitle = "";
+
+function openLightboxWithPhotos(photos, index, fallbackTitle = "") {
+    if (!Array.isArray(photos) || !photos.length) return;
+    lightboxPhotos = photos;
+    lightboxFallbackTitle = fallbackTitle;
+    lightboxIndex = Math.max(0, Math.min(index, photos.length - 1));
     updateLightbox();
     const modal = document.getElementById("lightbox-modal");
     modal.classList.remove("hidden");
     modal.classList.add("flex");
+}
+
+function openLightbox(index) {
+    if (!selectedPlaceId) return;
+    const place = placesMap.get(selectedPlaceId);
+    if (!place || !Array.isArray(place.photos) || !place.photos.length) return;
+    openLightboxWithPhotos(place.photos, index, place.name);
 }
 
 function closeLightbox() {
@@ -111,25 +121,22 @@ function closeLightbox() {
 }
 
 function updateLightbox() {
-    const place = placesMap.get(selectedPlaceId);
-    if (!place || !place.photos.length) return;
-    const p = place.photos[lightboxIndex];
-    document.getElementById("lightbox-img").src = p.url;
-    document.getElementById("lightbox-counter").textContent = `${lightboxIndex + 1} / ${place.photos.length}`;
-    document.getElementById("lightbox-caption").textContent = p.caption || place.name;
+    if (!lightboxPhotos.length) return;
+    const p = lightboxPhotos[lightboxIndex];
+    document.getElementById("lightbox-img").src = p.fullUrl || p.url;
+    document.getElementById("lightbox-counter").textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+    document.getElementById("lightbox-caption").textContent = p.caption || lightboxFallbackTitle;
 }
 
 document.getElementById("btn-lightbox-close").addEventListener("click", closeLightbox);
 document.getElementById("btn-lightbox-prev").addEventListener("click", () => {
-    const place = placesMap.get(selectedPlaceId);
-    if (!place || !place.photos.length) return;
-    lightboxIndex = (lightboxIndex - 1 + place.photos.length) % place.photos.length;
+    if (!lightboxPhotos.length) return;
+    lightboxIndex = (lightboxIndex - 1 + lightboxPhotos.length) % lightboxPhotos.length;
     updateLightbox();
 });
 document.getElementById("btn-lightbox-next").addEventListener("click", () => {
-    const place = placesMap.get(selectedPlaceId);
-    if (!place || !place.photos.length) return;
-    lightboxIndex = (lightboxIndex + 1) % place.photos.length;
+    if (!lightboxPhotos.length) return;
+    lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
     updateLightbox();
 });
 document.getElementById("lightbox-modal").addEventListener("click", (e) => {

@@ -573,6 +573,10 @@ function renderMarkers() {
             ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ouro border border-ink text-[9px] flex items-center justify-center shadow">★</span>`
             : "";
 
+        const visitedFlag = place.status === "visited"
+            ? `<span class="visited-flag" aria-hidden="true"><svg viewBox="0 0 14 16" class="w-3.5 h-4"><line x1="2" y1="15" x2="2" y2="2" stroke="#2D241E" stroke-width="1.8" stroke-linecap="round"/><path class="visited-flag-cloth" d="M 3,2.5 Q 8,1 12.5,3.5 Q 8,6 12,8 Q 7.5,7.5 3,9 Z" fill="#E04F3E" stroke="#2D241E" stroke-width="1.1" stroke-linejoin="round"/></svg></span>`
+            : "";
+
         const distLabel = place.distBH === 0 ? "Ponto de partida" : `${place.distBH} km de BH`;
 
         pin.innerHTML = `
@@ -586,6 +590,7 @@ function renderMarkers() {
                         <ellipse cx="0" cy="5" rx="11.5" ry="2.8" fill="rgba(45,36,30,0.22)"/>
                         ${getIconSvg(place.icon)}
                     </svg>
+                    ${visitedFlag}
                     ${statusBadge}
                 </div>
                 <span class="city-pin-label">${place.name}</span>

@@ -169,6 +169,9 @@ function syncPanelWithPlace(place) {
 
     renderRating(place.rating || 0);
     renderPhotos(place);
+    if (typeof loadPlaceDestinationPhotos === "function") {
+        loadPlaceDestinationPhotos(place);
+    }
 }
 
 function renderRating(currentRating) {

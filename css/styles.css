@@ -430,6 +430,254 @@ body.night-mode.exploration-mode .city-pin.visited-highlight .city-pin-label {
     border-color: #6BBF59;
 }
 
+/* Camadas do Diorama 2.5D integradas ao botão Efeitos Visuais e aos perfis (Econômico / Equilibrado / Completo) */
+body:not(.fx-enabled) #terrain-texture-overlay,
+body:not(.fx-enabled) #terrain-transitions,
+body:not(.fx-enabled) #rural-roads-layer,
+body:not(.fx-enabled) #terrain-mountains-rich,
+body:not(.fx-enabled) #terrain-vegetation-rich,
+body:not(.fx-enabled) #terrain-details-rich,
+body.gfx-preset-economic #terrain-texture-overlay,
+body.gfx-preset-economic #terrain-transitions,
+body.gfx-preset-economic #rural-roads-layer,
+body.gfx-preset-economic #terrain-mountains-rich,
+body.gfx-preset-economic #terrain-vegetation-rich,
+body.gfx-preset-economic #terrain-details-rich {
+    display: none;
+}
+
+body.gfx-preset-balanced #terrain-details-rich {
+    display: none;
+}
+
+body.night-mode #terrain-transitions {
+    opacity: 0.25;
+}
+body.night-mode #terrain-mountains-rich,
+body.night-mode #terrain-vegetation-rich {
+    opacity: 0.72;
+}
+body.night-mode #rural-roads-layer,
+body.night-mode #terrain-details-rich {
+    opacity: 0.45;
+}
+
+/* =====================================================================
+   AMBIENTAÇÃO VIVA DO DIORAMA (CSS TRANSFORM/OPACITY + CONTROLE DE PERFIS)
+   ===================================================================== */
+
+body:not(.fx-enabled) #anim-maria-fumaca,
+body:not(.fx-enabled) #anim-vehicles-layer,
+body:not(.fx-enabled) #anim-animals-layer,
+body:not(.fx-enabled) #anim-buildings-layer,
+body:not(.fx-enabled) #anim-balloons-layer,
+body:not(.fx-enabled) #anim-butterflies-layer,
+body:not(.fx-enabled) #anim-fireflies-layer,
+body:not(.fx-enabled) #anim-boats-layer,
+body:not(.fx-enabled) .visited-flag,
+body.gfx-preset-economic #anim-maria-fumaca,
+body.gfx-preset-economic #anim-vehicles-layer,
+body.gfx-preset-economic #anim-animals-layer,
+body.gfx-preset-economic #anim-buildings-layer,
+body.gfx-preset-economic #anim-balloons-layer,
+body.gfx-preset-economic #anim-butterflies-layer,
+body.gfx-preset-economic #anim-fireflies-layer,
+body.gfx-preset-economic #anim-boats-layer,
+body.gfx-preset-economic .visited-flag {
+    display: none;
+}
+
+body.gfx-preset-balanced .anim-full-only {
+    display: none;
+}
+
+body:not(.fx-vehicle) #anim-maria-fumaca,
+body:not(.fx-vehicle) #anim-vehicles-layer { display: none; }
+body:not(.fx-water) #anim-boats-layer { display: none; }
+body:not(.fx-birds) #anim-butterflies-layer,
+body:not(.fx-birds) #anim-fireflies-layer { display: none; }
+body:not(.fx-balloons) #anim-balloons-layer { display: none; }
+body:not(.fx-animals) #anim-animals-layer { display: none; }
+body:not(.fx-buildings) #anim-buildings-layer { display: none; }
+body:not(.fx-markers) .visited-flag { display: none; }
+
+/* Vagalumes só aparecem no modo noturno; borboletas somem e pássaros reduzem à noite */
+body:not(.night-mode) #anim-fireflies-layer { display: none; }
+body.night-mode .day-only-anim { display: none; }
+body.night-mode #ambient-birds { opacity: 0.28; }
+body.night-mode #minas-svg .night-headlight { opacity: 0.55; }
+body.night-mode #minas-svg .night-window { fill: #FDE68A !important; }
+body.night-mode #minas-svg .map-river-shine { stroke: #BAE6FD; opacity: 0.95; }
+
+/* Bandeirinha nas cidades visitadas */
+.visited-flag {
+    position: absolute;
+    top: -6px;
+    left: -5px;
+    pointer-events: none;
+    z-index: 4;
+}
+.visited-flag-cloth {
+    transform-origin: 3px 5px;
+}
+
+@keyframes flagWave {
+    0%, 100% { transform: skewY(0deg) scaleX(1); }
+    50% { transform: skewY(-6deg) scaleX(0.92); }
+}
+@keyframes mariaFumacaMove {
+    0% { transform: translate(468px, 545px) rotate(10deg); }
+    50% { transform: translate(486px, 552px) rotate(2deg); }
+    100% { transform: translate(502px, 551px) rotate(-6deg); }
+}
+@keyframes trainChug {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-0.6px); }
+}
+@keyframes smokeRise {
+    0% { transform: translateY(0) scale(0.7); opacity: 0.78; }
+    100% { transform: translateY(-9px) scale(1.35); opacity: 0; }
+}
+@keyframes roamCar1 {
+    0% { transform: translate(486px, 437px) rotate(32deg); }
+    50% { transform: translate(512px, 458px) rotate(38deg); }
+    100% { transform: translate(534px, 478px) rotate(42deg); }
+}
+@keyframes roamPickup1 {
+    0% { transform: translate(128px, 443px) rotate(16deg); }
+    50% { transform: translate(178px, 448px) rotate(-14deg); }
+    100% { transform: translate(226px, 418px) rotate(-28deg); }
+}
+@keyframes roamPickup2 {
+    0% { transform: translate(496px, 212px) rotate(-14deg); }
+    50% { transform: translate(526px, 203px) rotate(6deg); }
+    100% { transform: translate(552px, 213px) rotate(18deg); }
+}
+@keyframes lakeBoatGlide {
+    0% { transform: translate(338px, 563px) rotate(-4deg); }
+    50% { transform: translate(348px, 558px) rotate(2deg); }
+    100% { transform: translate(358px, 561px) rotate(5deg); }
+}
+@keyframes lakeBoatGlideAlt {
+    0% { transform: translate(357px, 294px) rotate(3deg); }
+    100% { transform: translate(376px, 298px) rotate(-3deg); }
+}
+@keyframes animalGraze {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(0.8px) rotate(2.5deg); }
+}
+@keyframes chickenPeck {
+    0%, 70%, 100% { transform: translateY(0) rotate(0deg); }
+    82% { transform: translateY(1px) rotate(10deg); }
+}
+@keyframes balloonDrift {
+    0%, 100% { transform: translate(546px, 336px) rotate(-2deg); }
+    50% { transform: translate(554px, 322px) rotate(2.5deg); }
+}
+@keyframes balloonDriftAlt {
+    0%, 100% { transform: translate(438px, 622px) rotate(2deg); }
+    50% { transform: translate(429px, 608px) rotate(-2.5deg); }
+}
+@keyframes windmillSpin {
+    from { transform: translate(0, -11px) rotate(0deg); }
+    to { transform: translate(0, -11px) rotate(360deg); }
+}
+@keyframes butterflyFloat {
+    0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+    33% { transform: translate(5px, -5px) rotate(8deg); }
+    66% { transform: translate(-4px, -7px) rotate(-4deg); }
+}
+@keyframes butterflyFlap {
+    0% { transform: scaleX(1); }
+    100% { transform: scaleX(0.45); }
+}
+@keyframes fireflyGlow {
+    0%, 100% { opacity: 0.15; transform: scale(0.75); }
+    50% { opacity: 0.95; transform: scale(1.3); }
+}
+
+/* Aplicação condicional das animações (pausa automática em segundo plano, fora da tela ou reduced-motion) */
+body.fx-enabled.fx-markers:not(.fx-paused):not(.fx-reduced-motion) .visited-flag-cloth {
+    animation: flagWave 2.4s ease-in-out infinite;
+}
+body.fx-enabled.fx-vehicle:not(.fx-paused):not(.fx-reduced-motion) .maria-fumaca-train {
+    animation: mariaFumacaMove 14s ease-in-out infinite alternate;
+}
+body.fx-enabled.fx-vehicle:not(.fx-paused):not(.fx-reduced-motion) .maria-fumaca-train > use {
+    animation: trainChug 0.45s ease-in-out infinite alternate;
+}
+body.fx-enabled.fx-vehicle:not(.fx-paused):not(.fx-reduced-motion) .roam-car-1 {
+    animation: roamCar1 16s ease-in-out infinite alternate;
+}
+body.fx-enabled.fx-vehicle:not(.fx-paused):not(.fx-reduced-motion) .roam-pickup-1 {
+    animation: roamPickup1 20s ease-in-out infinite alternate;
+}
+body.fx-enabled.fx-vehicle:not(.fx-paused):not(.fx-reduced-motion) .roam-pickup-2 {
+    animation: roamPickup2 22s ease-in-out infinite alternate;
+}
+body.fx-enabled.fx-water:not(.fx-paused):not(.fx-reduced-motion) .lake-boat-1 {
+    animation: lakeBoatGlide 12s ease-in-out infinite alternate;
+}
+body.fx-enabled.fx-water:not(.fx-paused):not(.fx-reduced-motion) .lake-boat-2 {
+    animation: lakeBoatGlideAlt 14s ease-in-out infinite alternate;
+}
+body.fx-enabled.fx-animals:not(.fx-paused):not(.fx-reduced-motion) .animal-bob {
+    animation: animalGraze 4.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+}
+body.fx-enabled.fx-animals:not(.fx-paused):not(.fx-reduced-motion) .animal-bob-alt {
+    animation: animalGraze 5.4s ease-in-out 1.2s infinite;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+}
+body.fx-enabled.fx-animals:not(.fx-paused):not(.fx-reduced-motion) .animal-peck {
+    animation: chickenPeck 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+}
+body.fx-enabled.fx-balloons:not(.fx-paused):not(.fx-reduced-motion) .balloon-float-1 {
+    animation: balloonDrift 15s ease-in-out infinite;
+}
+body.fx-enabled.fx-balloons:not(.fx-paused):not(.fx-reduced-motion) .balloon-float-2 {
+    animation: balloonDriftAlt 18s ease-in-out infinite;
+}
+body.fx-enabled.fx-buildings:not(.fx-paused):not(.fx-reduced-motion) .windmill-blades {
+    animation: windmillSpin 7.5s linear infinite;
+}
+body.fx-enabled.fx-buildings:not(.fx-paused):not(.fx-reduced-motion) .smoke-puff,
+body.fx-enabled.fx-vehicle:not(.fx-paused):not(.fx-reduced-motion) .smoke-puff {
+    animation: smokeRise 3s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+body.fx-enabled.fx-buildings:not(.fx-paused):not(.fx-reduced-motion) .smoke-puff-2,
+body.fx-enabled.fx-vehicle:not(.fx-paused):not(.fx-reduced-motion) .smoke-puff-2 {
+    animation: smokeRise 3s ease-out 1.5s infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+body.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .butterfly-1 > use,
+body.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .butterfly-2 > use,
+body.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .butterfly-3 > use {
+    animation: butterflyFloat 7s ease-in-out infinite;
+}
+body.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .butterfly-wings {
+    animation: butterflyFlap 0.55s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+body.night-mode.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .firefly {
+    animation: fireflyGlow 3.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+.ff-2 { animation-delay: 0.8s; }
+.ff-3 { animation-delay: 1.5s; }
+.ff-4 { animation-delay: 2.1s; }
+.ff-5 { animation-delay: 0.4s; }
+.ff-6 { animation-delay: 2.7s; }
+
 @keyframes popIn {
     0% { transform: scale(0.5); opacity: 0; }
     75% { transform: scale(1.06); opacity: 1; }
