@@ -40,7 +40,7 @@ body {
     overflow: hidden;
     font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
     color: var(--ink);
-    background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    background: radial-gradient(circle at 50% 42%, #6BD3F0 0%, #44B8DF 55%, #2B9AC4 100%);
     user-select: none;
 }
 
@@ -51,9 +51,9 @@ body::before {
     inset: 0;
     pointer-events: none;
     background-image:
-        linear-gradient(to right, rgba(43, 106, 74, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(43, 106, 74, 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 56px 56px;
     z-index: 0;
 }
 
@@ -77,13 +77,22 @@ body::before {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 0;
-    height: 0;
+    width: 1000px;
+    height: 800px;
+    margin-left: -500px;
+    margin-top: -400px;
+    transform-origin: 500px 400px;
 }
 
-#pan-zoom-layer.is-interacting,
-#pan-zoom-layer.is-interacting #map-stage {
+#pan-zoom-layer.is-interacting {
     will-change: transform;
+}
+
+#map-stage {
+    position: relative;
+    width: 1000px;
+    height: 800px;
+    transform-origin: center center;
 }
 
 #map-stage {
@@ -539,28 +548,78 @@ body::before {
  * ===================================================================== */
 @keyframes lpFloatSlow {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-3px); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes lpSeaBob {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-3.5px) rotate(1.6deg); }
+}
+
+@keyframes lpSeaWave {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(8px); }
+}
+
+@keyframes lpSeaFoam {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -84; }
+}
+
+@keyframes lpRiverFlow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -60; }
 }
 
 @keyframes lpCloudDrift {
     0%, 100% { transform: translateX(0px); }
-    50% { transform: translateX(10px); }
+    50% { transform: translateX(14px); }
 }
 
-.lp-anim-float {
-    animation: lpFloatSlow 5.5s ease-in-out infinite;
+@keyframes lpWindmillSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
-.lp-anim-cloud {
-    animation: lpCloudDrift 14s ease-in-out infinite;
+@keyframes lpAnimalBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-1.8px); }
 }
+
+@keyframes lpButterflyFlutter {
+    0%, 100% { transform: scaleX(1) translateY(0px); }
+    50% { transform: scaleX(0.68) translateY(-2.5px); }
+}
+
+@keyframes lpRouteFlow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -36; }
+}
+
+.lp-anim-float { animation: lpFloatSlow 4.8s ease-in-out infinite; }
+.lp-anim-sea-bob { animation: lpSeaBob 4.4s ease-in-out infinite; }
+.lp-anim-sea-wave { animation: lpSeaWave 5.2s ease-in-out infinite; }
+.lp-anim-sea-foam { animation: lpSeaFoam 16s linear infinite; }
+.lp-anim-river { animation: lpRiverFlow 3.6s linear infinite; }
+.lp-anim-cloud { animation: lpCloudDrift 14s ease-in-out infinite; }
+.lp-anim-windmill { animation: lpWindmillSpin 6.5s linear infinite; transform-origin: 0px -10px; }
+.lp-anim-animal { animation: lpAnimalBob 3.2s ease-in-out infinite; }
+.lp-anim-butterfly { animation: lpButterflyFlutter 0.75s ease-in-out infinite; }
+.lp-route-dash { animation: lpRouteFlow 1.6s linear infinite; }
 
 body.no-decor .lp-decor-optional {
     display: none;
 }
 
 body.no-decor .lp-anim-float,
-body.no-decor .lp-anim-cloud {
+body.no-decor .lp-anim-sea-bob,
+body.no-decor .lp-anim-sea-wave,
+body.no-decor .lp-anim-sea-foam,
+body.no-decor .lp-anim-river,
+body.no-decor .lp-anim-cloud,
+body.no-decor .lp-anim-windmill,
+body.no-decor .lp-anim-animal,
+body.no-decor .lp-anim-butterfly {
     animation: none;
 }
 

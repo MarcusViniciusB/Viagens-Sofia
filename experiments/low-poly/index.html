@@ -69,10 +69,10 @@
                         <!-- Halo cristalino e espuma geométrica (Mar de Minas!) -->
                         <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#8CE9FA" stroke-width="68" stroke-linejoin="round" opacity="0.32"/>
                         <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#B6E5F5" stroke-width="40" stroke-linejoin="round" opacity="0.46"/>
-                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-dasharray="24 18" stroke-linejoin="bevel" opacity="0.72"/>
+                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" class="lp-anim-sea-foam" stroke="#FFFFFF" stroke-width="10" stroke-dasharray="24 18" stroke-linejoin="bevel" opacity="0.72"/>
 
                         <!-- Ondas geométricas no mar -->
-                        <g fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.74">
+                        <g class="lp-anim-sea-wave" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.74">
                             <polyline points="35,235 50,226 65,235 80,226 95,235"/>
                             <polyline points="195,95 208,87 221,95 234,87 247,95"/>
                             <polyline points="650,42 664,34 678,42 692,34 706,42"/>
@@ -83,7 +83,7 @@
 
                         <!-- Barquinho a vela Low Poly com a bandeira de Minas Gerais -->
                         <g transform="translate(155, 278)">
-                            <g class="lp-anim-float">
+                            <g class="lp-anim-sea-bob">
                                 <polyline points="-26,16 -13,12 0,16 13,12 26,16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="bevel"/>
                                 <polygon points="-22,2 0,2 0,14 -15,14" fill="#D97448"/>
                                 <polygon points="0,2 22,2 15,14 0,14" fill="#A84B28"/>
@@ -97,7 +97,7 @@
 
                         <!-- Baleia Low Poly soltando esguicho -->
                         <g transform="translate(910, 392)">
-                            <g class="lp-anim-float">
+                            <g class="lp-anim-sea-bob">
                                 <polyline points="2,-16 -4,-27 -11,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
                                 <polyline points="2,-16 8,-27 14,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
                                 <!-- Corpo facetado -->
@@ -113,7 +113,7 @@
 
                         <!-- Boia salva-vidas Low Poly -->
                         <g transform="translate(868, 535)">
-                            <g class="lp-anim-float">
+                            <g class="lp-anim-sea-bob">
                                 <polygon points="-16,4 -8,-4 8,-4 16,4 8,12 -8,12" fill="#FAF6EE" stroke="#242C30" stroke-width="1.4"/>
                                 <polygon points="-7,4 -3,0 3,0 7,4 3,8 -3,8" fill="#3B9ED8"/>
                                 <polygon points="-12,-1 -5,2 -7,4 -14,2" fill="#D94A38"/>
@@ -185,13 +185,14 @@
                                 <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
                                           fill="none" stroke="#3B9ED8" stroke-width="7.5" stroke-linejoin="bevel" stroke-linecap="round"/>
                                 <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
-                                          fill="none" stroke="#AEE8FF" stroke-width="2.5" stroke-dasharray="16 14" stroke-linejoin="bevel"/>
+                                          class="lp-anim-river" fill="none" stroke="#AEE8FF" stroke-width="2.5" stroke-dasharray="16 14" stroke-linejoin="bevel"/>
 
                                 <!-- Rio Grande -->
                                 <polyline points="210,545 262,538 310,558 362,578 418,602 475,640"
                                           fill="none" stroke="#9EE3FA" stroke-width="11" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.46"/>
                                 <polyline points="210,545 262,538 310,558 362,578 418,602 475,640"
                                           fill="none" stroke="#45A8DF" stroke-width="5.5" stroke-linejoin="bevel" stroke-linecap="round"/>
+                                <polyline class="lp-anim-river" points="210,545 262,538 310,558 362,578 418,602 475,640" fill="none" stroke="#AEE8FF" stroke-width="2" stroke-dasharray="12 14" stroke-linejoin="bevel" opacity="0.75"/>
 
                                 <!-- Rio Doce & Rio Jequitinhonha -->
                                 <polyline points="560,465 620,454 694,432 795,405"
@@ -235,6 +236,21 @@
 
                         <!-- Borda superior limpa do recorte de Minas -->
                         <use href="#mg-outline-path" fill="none" stroke="#2D5A36" stroke-width="2.6" stroke-linejoin="round" opacity="0.78"/>
+                        <!-- Trajeto Ilustrativo + Carrinho Low Poly 3D (BH -> Destino Selecionado) -->
+                        <g id="lp-illustrative-route-layer" style="display:none" pointer-events="none">
+                            <path id="lp-route-glow" d="" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.62"/>
+                            <path id="lp-route-path" class="lp-route-dash" d="" fill="none" stroke="#C8643B" stroke-width="3.2" stroke-dasharray="10 8" stroke-linecap="round"/>
+                            <g id="lp-animated-car">
+                                <!-- Sombra -->
+                                <polygon points="-11,5 12,5 15,8 -8,8" fill="#242C30" opacity="0.24"/>
+                                <!-- Carroceria Low Poly Terracota/Ouro -->
+                                <polygon points="-11,2 -11,-4 11,-4 11,2" fill="#E9B44C" stroke="#242C30" stroke-width="1.2" stroke-linejoin="round"/>
+                                <polygon points="-6,-4 -3,-9 5,-9 8,-4" fill="#AEE8FF" stroke="#242C30" stroke-width="1.1" stroke-linejoin="round"/>
+                                <polygon points="10,-3 19,-7 19,2" fill="#FEF3C7" opacity="0.55"/>
+                                <circle cx="-6" cy="2.8" r="2.5" fill="#242C30"/>
+                                <circle cx="6" cy="2.8" r="2.5" fill="#242C30"/>
+                            </g>
+                        </g>
                     </g>
                 </svg>
             </div>

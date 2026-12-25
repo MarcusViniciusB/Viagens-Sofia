@@ -307,7 +307,7 @@
 
         const yFactor = 1 - 0.17 * tiltProgress;
         const angleDeg = -2 * tiltProgress;
-        panZoomLayer.style.transform = `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0) scale(${zoom.toFixed(4)})`;
+        panZoomLayer.style.transform = `translate(${panX.toFixed(2)}px, ${panY.toFixed(2)}px) scale(${zoom.toFixed(4)})`;
         mapStage.style.transform = `scaleY(${yFactor.toFixed(4)}) rotate(${angleDeg.toFixed(3)}deg)`;
 
         viewport.classList.toggle("zoom-far", zoom < 1.05);
@@ -378,6 +378,84 @@
         animateViewTo(targetZoom, -rx * targetZoom, -ry * targetZoom * yFactor, 360);
     }
 
+    let routeAnimFrame = null;
+    let routePoints = null;
+
+    function stopLowPolyRoute() {
+        if (routeAnimFrame !== null) {
+            cancelAnimationFrame(routeAnimFrame);
+            routeAnimFrame = null;
+        }
+    }
+
+    function positionLowPolyCar(t) {
+        const carEl = document.getElementById("lp-animated-car");
+        if (!carEl || !routePoints) return;
+        const { p0, p1, p2 } = routePoints;
+        const u = 1 - t;
+        const x = u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x;
+        const y = u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y;
+        const dx = 2 * u * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+        const dy = 2 * u * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+        let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        let flipX = 1;
+        if (dx < 0) {
+            flipX = -1;
+            angle += 180;
+        }
+        carEl.setAttribute("transform", 	ranslate(, ) rotate() scale(, 1));
+    }
+
+    function updateLowPolyRoute(place) {
+        const layer = document.getElementById("lp-illustrative-route-layer");
+        const glowEl = document.getElementById("lp-route-glow");
+        const pathEl = document.getElementById("lp-route-path");
+        if (!layer || !pathEl) return;
+
+        const bh = typeof BH_COORDS !== "undefined" ? BH_COORDS : { x: 48.6, y: 54.0 };
+        if (!place || place.distBH === 0 || (Math.abs(place.x - bh.x) < 0.2 && Math.abs(place.y - bh.y) < 0.2)) {
+            stopLowPolyRoute();
+            layer.style.display = "none";
+            routePoints = null;
+            return;
+        }
+
+        const p0 = { x: bh.x * 10, y: bh.y * 8 };
+        const p2 = { x: place.x * 10, y: place.y * 8 };
+        const mx = (p0.x + p2.x) * 0.5;
+        const my = (p0.y + p2.y) * 0.5;
+        const vx = p2.x - p0.x;
+        const vy = p2.y - p0.y;
+        const dist = Math.hypot(vx, vy) || 1;
+        const arc = Math.min(65, Math.max(18, dist * 0.22));
+        const nx = -vy / dist;
+        const ny = vx / dist;
+        const dir = ny <= 0 ? 1 : -1;
+        const p1 = {
+            x: Math.max(40, Math.min(960, mx + nx * arc * dir)),
+            y: Math.max(40, Math.min(760, my + ny * arc * dir))
+        };
+
+        routePoints = { p0, p1, p2, dist };
+        const dAttr = M , Q , ,;
+        pathEl.setAttribute("d", dAttr);
+        if (glowEl) glowEl.setAttribute("d", dAttr);
+        layer.style.display = "";
+
+        stopLowPolyRoute();
+        const duration = Math.max(2400, Math.min(5400, dist * 13));
+        const start = performance.now();
+        function animate(now) {
+            if (!routePoints) return;
+            const t = ((now - start) % duration) / duration;
+            const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            positionLowPolyCar(eased);
+            routeAnimFrame = requestAnimationFrame(animate);
+        }
+        positionLowPolyCar(0);
+        routeAnimFrame = requestAnimationFrame(animate);
+    }
+
     function selectPlace(placeId) {
         selectedPlaceId = placeId;
         const place = places.find((p) => p.id === placeId);
@@ -388,6 +466,7 @@
 
         if (!place) {
             detailPanel.classList.add("is-hidden");
+            updateLowPolyRoute(null);
             return;
         }
 
@@ -399,6 +478,7 @@
         const query = encodeURIComponent(place.mapsQuery || `${place.name}, Minas Gerais, Brasil`);
         detailMapsLink.href = `https://www.google.com/maps/search/?api=1&query=${query}`;
         detailPanel.classList.remove("is-hidden");
+        updateLowPolyRoute(place);
 
         lastClusterZoomBucket = null;
         scheduleRender();
@@ -507,7 +587,8 @@
         viewport.addEventListener("pointercancel", handlePointerUp);
 
         // Zoom com roda do mouse centrado no cursor
-        viewport.addEventListener("wheel", (e) => {
+        window.addEventListener("wheel", (e) => {
+            if (e.target && e.target.closest && e.target.closest(".hud-panel")) return;
             e.preventDefault();
             const factor = e.deltaY < 0 ? 1.14 : 0.88;
             const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
