@@ -1,0 +1,612 @@
+/* =====================================================================
+ * NOSSO MAPA DE MINAS — PROTÓTIPO EXPERIMENTAL LOW POLY 3D
+ * Estilos exclusivos e isolados (sem dependências externas)
+ * ===================================================================== */
+
+:root {
+    --bg-top: #EBF3F5;
+    --bg-mid: #DCEAF0;
+    --bg-bot: #C8DCE6;
+    --panel-bg: rgba(248, 244, 237, 0.90);
+    --panel-bg-solid: #F8F4ED;
+    --panel-border: rgba(46, 53, 56, 0.16);
+    --ink: #242C30;
+    --ink-soft: #59656B;
+    --green-deep: #2B6A4A;
+    --green-mid: #539E58;
+    --green-light: #89C972;
+    --terracotta: #C8643B;
+    --terracotta-dark: #9B4726;
+    --blue: #3B9ED8;
+    --blue-light: #7ED4F7;
+    --beige: #EFE6D8;
+    --gold: #E9B44C;
+    --shadow-sm: 0 4px 12px rgba(36, 44, 48, 0.10);
+    --shadow-md: 0 10px 28px rgba(36, 44, 48, 0.14);
+    --radius-geo: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    user-select: none;
+}
+
+/* Grade geométrica sutil no fundo da maquete */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(43, 106, 74, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(43, 106, 74, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    z-index: 0;
+}
+
+/* =====================================================================
+ * VIEWPORT E CAMADAS DO MAPA
+ * ===================================================================== */
+#viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    z-index: 1;
+}
+
+#viewport.is-dragging {
+    cursor: grabbing;
+}
+
+#pan-zoom-layer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    will-change: transform;
+}
+
+#map-stage {
+    position: absolute;
+    left: -500px;
+    top: -400px;
+    width: 1000px;
+    height: 800px;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+#minas-lowpoly-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    display: block;
+}
+
+/* Camada de pinos em coordenadas de tela (sempre nítida) */
+#pins-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* =====================================================================
+ * MARCADORES 3D LOW POLY E CLUSTERS
+ * ===================================================================== */
+.lp-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    transform-origin: 0 0;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+    z-index: 10;
+}
+
+.lp-pin:hover,
+.lp-pin.is-selected {
+    z-index: 40;
+}
+
+.lp-pin-body {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+    filter: drop-shadow(0 5px 5px rgba(36, 44, 48, 0.24));
+}
+
+.lp-pin.is-bh .lp-pin-body {
+    width: 50px;
+    height: 50px;
+}
+
+.lp-pin.is-minor .lp-pin-body {
+    width: 36px;
+    height: 36px;
+}
+
+.lp-pin:hover .lp-pin-body {
+    transform: translateY(-4px) scale(1.08);
+    filter: drop-shadow(0 9px 10px rgba(36, 44, 48, 0.28));
+}
+
+.lp-pin.is-selected .lp-pin-body {
+    transform: translateY(-6px) scale(1.14);
+    filter: drop-shadow(0 11px 14px rgba(200, 100, 59, 0.35));
+}
+
+.lp-pin-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.lp-pin-label {
+    margin-top: 2px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    background: rgba(248, 244, 237, 0.93);
+    border: 1.5px solid rgba(36, 44, 48, 0.22);
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(36, 44, 48, 0.12);
+    white-space: nowrap;
+    max-width: 148px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.lp-pin.is-bh .lp-pin-label {
+    background: var(--terracotta);
+    color: #FFFFFF;
+    border-color: var(--terracotta-dark);
+    font-size: 11.5px;
+}
+
+.lp-pin.is-selected .lp-pin-label {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+}
+
+.lp-pin.is-minor .lp-pin-label {
+    font-size: 10px;
+    padding: 1.5px 6px;
+}
+
+#viewport.zoom-far .lp-pin.is-minor .lp-pin-label {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#viewport.zoom-far .lp-pin.is-minor:hover .lp-pin-label,
+#viewport.zoom-far .lp-pin.is-minor.is-selected .lp-pin-label {
+    opacity: 1;
+}
+
+/* Cluster geométrico */
+.lp-cluster {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    transform-origin: 0 0;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    z-index: 15;
+}
+
+.lp-cluster-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--panel-bg-solid);
+    border: 2px solid var(--green-deep);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 0 var(--green-deep), 0 7px 14px rgba(36, 44, 48, 0.22);
+    transform: translate(-50%, -50%);
+    transition: transform 0.16s ease;
+}
+
+.lp-cluster:hover .lp-cluster-badge {
+    transform: translate(-50%, -54%) scale(1.06);
+}
+
+/* =====================================================================
+ * INTERFACE EXPERIMENTAL FLUTUANTE
+ * ===================================================================== */
+.hud-panel {
+    position: fixed;
+    z-index: 30;
+    background: var(--panel-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid var(--panel-border);
+    border-radius: var(--radius-geo);
+    box-shadow: var(--shadow-md);
+}
+
+/* Cabeçalho compacto (topo esquerdo) */
+.hud-brand {
+    top: 16px;
+    left: 16px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    max-width: calc(100vw - 32px);
+}
+
+.brand-prism {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-dark) 100%);
+    border-radius: 10px;
+    box-shadow: 0 3px 0 #743219;
+}
+
+.brand-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+.brand-subtitle {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.badge-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(43, 106, 74, 0.13);
+    color: var(--green-deep);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--terracotta-dark);
+    background: rgba(200, 100, 59, 0.11);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.back-link:hover {
+    background: var(--terracotta);
+    color: #FFFFFF;
+}
+
+/* Barra de busca e filtro (topo direito) */
+.hud-search {
+    top: 16px;
+    right: 16px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.geo-input,
+.geo-select {
+    height: 34px;
+    border: 1.5px solid rgba(36, 44, 48, 0.16);
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 0 10px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.geo-input {
+    width: 175px;
+}
+
+.geo-select {
+    max-width: 170px;
+    cursor: pointer;
+}
+
+.geo-input:focus,
+.geo-select:focus {
+    border-color: var(--green-deep);
+}
+
+/* Controles de navegação e visualização (inferior direito) */
+.hud-controls {
+    right: 16px;
+    bottom: 16px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.controls-row {
+    display: flex;
+    gap: 6px;
+}
+
+.geo-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 11px;
+    border: 1.5px solid rgba(36, 44, 48, 0.18);
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 0 rgba(36, 44, 48, 0.14);
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.geo-btn:hover {
+    background: var(--beige);
+}
+
+.geo-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(36, 44, 48, 0.14);
+}
+
+.geo-btn.is-active {
+    background: var(--green-deep);
+    color: #FFFFFF;
+    border-color: #1F4E36;
+    box-shadow: 0 2px 0 #1A422E;
+}
+
+.geo-btn-icon {
+    padding: 0;
+    width: 36px;
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Legenda discreta (inferior esquerdo) */
+.hud-legend {
+    left: 16px;
+    bottom: 16px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    border: 1px solid rgba(36, 44, 48, 0.25);
+}
+
+/* Painel flutuante de detalhes do destino */
+.hud-detail {
+    left: 16px;
+    bottom: 66px;
+    width: 310px;
+    max-width: calc(100vw - 32px);
+    padding: 14px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hud-detail.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+}
+
+.detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.detail-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.detail-meta {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--terracotta-dark);
+}
+
+.detail-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(36, 44, 48, 0.14);
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.detail-close:hover {
+    background: var(--beige);
+}
+
+.detail-highlights {
+    margin: 10px 0 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+}
+
+.detail-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.detail-actions .geo-btn {
+    flex: 1;
+    font-size: 11.5px;
+    height: 32px;
+    text-decoration: none;
+}
+
+/* =====================================================================
+ * ANIMAÇÕES SUTIS LOW POLY (DESATIVÁVEIS)
+ * ===================================================================== */
+@keyframes lpFloatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes lpCloudDrift {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(10px); }
+}
+
+.lp-anim-float {
+    animation: lpFloatSlow 5.5s ease-in-out infinite;
+}
+
+.lp-anim-cloud {
+    animation: lpCloudDrift 14s ease-in-out infinite;
+}
+
+body.no-decor .lp-decor-optional {
+    display: none;
+}
+
+body.no-decor .lp-anim-float,
+body.no-decor .lp-anim-cloud {
+    animation: none;
+}
+
+/* =====================================================================
+ * RESPONSIVIDADE MOBILE
+ * ===================================================================== */
+@media (max-width: 768px) {
+    .hud-brand {
+        top: 10px;
+        left: 10px;
+        padding: 8px 11px;
+    }
+
+    .brand-title {
+        font-size: 13.5px;
+    }
+
+    .hud-search {
+        top: auto;
+        bottom: 12px;
+        left: 10px;
+        right: auto;
+        flex-direction: column;
+        align-items: stretch;
+        width: calc(100vw - 146px);
+        max-width: 240px;
+    }
+
+    .geo-input,
+    .geo-select {
+        width: 100%;
+        max-width: none;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .hud-controls {
+        right: 10px;
+        bottom: 12px;
+        padding: 6px;
+    }
+
+    .hud-legend {
+        display: none;
+    }
+
+    .hud-detail {
+        left: 10px;
+        bottom: 102px;
+        width: calc(100vw - 20px);
+    }
+}

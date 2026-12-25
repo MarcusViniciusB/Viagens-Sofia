@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nosso Mapa de Minas · Protótipo Low Poly 3D</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- HUD Superior Esquerdo: Identidade do Protótipo -->
+    <header class="hud-panel hud-brand">
+        <div class="brand-prism" aria-hidden="true">
+            <svg width="24" height="24" viewBox="-12 -12 24 24">
+                <polygon points="0,-10 10,8 0,8" fill="#FAF6EE"/>
+                <polygon points="0,-10 0,8 -10,8" fill="#DFD5C3"/>
+                <polygon points="0,-2 4,5 -4,5" fill="#C8643B"/>
+            </svg>
+        </div>
+        <div>
+            <h1 class="brand-title">Nosso Mapa de Minas</h1>
+            <p class="brand-subtitle">
+                <span class="badge-pill">Protótipo Low Poly 3D</span>
+                <span id="places-count-badge">82 destinos</span>
+                <a href="../../index.html" class="back-link" title="Voltar para o mapa cartoon original">← Mapa Original</a>
+            </p>
+        </div>
+    </header>
+
+    <!-- HUD Superior Direito: Busca e Filtro Regional -->
+    <aside class="hud-panel hud-search" aria-label="Busca e filtro de destinos">
+        <input id="search-input" class="geo-input" type="search" placeholder="Buscar cidade..." autocomplete="off">
+        <select id="region-select" class="geo-select" aria-label="Filtrar por região">
+            <option value="all">Todas as regiões</option>
+        </select>
+    </aside>
+
+    <!-- Viewport Interativo de Pan & Zoom -->
+    <main id="viewport" class="zoom-far" aria-label="Mapa Low Poly 3D de Minas Gerais">
+        <div id="pan-zoom-layer">
+            <div id="map-stage">
+                <svg id="minas-lowpoly-svg" viewBox="0 0 1000 800" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+                    <defs>
+                        <!-- Contorno oficial preservado de Minas Gerais -->
+                        <path id="mg-outline-path" d="M 380,90 C 430,70 510,65 570,84 C 625,100 685,108 735,144 C 785,180 835,230 845,290 C 852,335 825,375 802,420 C 785,452 795,500 768,542 C 740,586 712,614 675,642 C 635,672 585,682 538,702 C 490,722 448,745 395,735 C 350,726 328,684 298,654 C 265,622 242,580 215,542 C 185,502 110,492 82,456 C 58,424 92,382 135,362 C 182,340 218,320 258,282 C 295,248 310,186 335,142 C 350,115 362,98 380,90 Z"/>
+                        <clipPath id="mg-clip">
+                            <use href="#mg-outline-path"/>
+                        </clipPath>
+
+                        <!-- Gradientes da Base 3D (Terra + Rocha) -->
+                        <linearGradient id="lpSoilLayer" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#D4744A"/>
+                            <stop offset="55%" stop-color="#B85732"/>
+                            <stop offset="100%" stop-color="#8F3F20"/>
+                        </linearGradient>
+                        <linearGradient id="lpRockLayer" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#6B615A"/>
+                            <stop offset="50%" stop-color="#534B45"/>
+                            <stop offset="100%" stop-color="#3C3632"/>
+                        </linearGradient>
+                        <linearGradient id="lpBaseFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#79C468"/>
+                            <stop offset="100%" stop-color="#55A04C"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Elementos Ambientais Externos (Nuvens Low Poly e halo de água) -->
+                    <g id="lp-ambient-outer" class="lp-decor-optional" aria-hidden="true">
+                        <!-- Halo sutil de água cristalina ao redor da maquete -->
+                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#B6E5F5" stroke-width="48" stroke-linejoin="round" opacity="0.34"/>
+                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#E2F6FC" stroke-width="20" stroke-linejoin="round" opacity="0.52"/>
+
+                        <!-- Nuvem Low Poly 1 (Noroeste) -->
+                        <g class="lp-anim-cloud" transform="translate(135, 145)">
+                            <polygon points="-46,12 -32,-12 -8,-12 -18,12" fill="#FFFFFF"/>
+                            <polygon points="-32,-12 -8,-28 18,-12 -8,-12" fill="#F4F8FA"/>
+                            <polygon points="-18,12 -8,-12 18,-12 12,12" fill="#E3EEF3"/>
+                            <polygon points="18,-12 42,-4 46,12 12,12" fill="#D2E4EC"/>
+                        </g>
+
+                        <!-- Nuvem Low Poly 2 (Nordeste) -->
+                        <g class="lp-anim-cloud" transform="translate(865, 125)">
+                            <polygon points="-40,10 -26,-10 0,-10 -10,10" fill="#FFFFFF"/>
+                            <polygon points="-26,-10 2,-24 24,-8 0,-10" fill="#F4F8FA"/>
+                            <polygon points="-10,10 0,-10 24,-8 18,10" fill="#E3EEF3"/>
+                            <polygon points="24,-8 44,0 40,10 18,10" fill="#D2E4EC"/>
+                        </g>
+
+                        <!-- Nuvem Low Poly 3 (Sudeste) -->
+                        <g class="lp-anim-float" transform="translate(840, 645)">
+                            <polygon points="-36,10 -22,-8 2,-8 -8,10" fill="#FFFFFF"/>
+                            <polygon points="-22,-8 4,-20 22,-6 2,-8" fill="#F4F8FA"/>
+                            <polygon points="-8,10 2,-8 22,-6 16,10" fill="#E3EEF3"/>
+                            <polygon points="22,-6 38,2 34,10 16,10" fill="#D2E4EC"/>
+                        </g>
+
+                        <!-- Rosa dos Ventos Geométrica (Maquete) -->
+                        <g transform="translate(115, 655)" opacity="0.88">
+                            <polygon points="0,-24 6,-6 0,0" fill="#C8643B"/>
+                            <polygon points="0,-24 -6,-6 0,0" fill="#E9B44C"/>
+                            <polygon points="24,0 6,6 0,0" fill="#2B6A4A"/>
+                            <polygon points="24,0 6,-6 0,0" fill="#539E58"/>
+                            <polygon points="0,24 -6,6 0,0" fill="#6B615A"/>
+                            <polygon points="0,24 6,6 0,0" fill="#9B8E82"/>
+                            <polygon points="-24,0 -6,-6 0,0" fill="#539E58"/>
+                            <polygon points="-24,0 -6,6 0,0" fill="#2B6A4A"/>
+                            <text x="0" y="-29" text-anchor="middle" font-size="11" font-weight="800" fill="#242C30">N</text>
+                        </g>
+                    </g>
+
+                    <!-- Base Tridimensional em Camadas (Sombra + Rocha + Terra Terracota) -->
+                    <g id="lp-3d-base">
+                        <use href="#mg-outline-path" transform="translate(16, 52)" fill="rgba(36, 44, 48, 0.08)"/>
+                        <use href="#mg-outline-path" transform="translate(9, 42)" fill="rgba(36, 44, 48, 0.16)"/>
+                        <!-- Camada de Rocha Escura -->
+                        <use href="#mg-outline-path" transform="translate(0, 28)" fill="url(#lpRockLayer)" stroke="#2E3538" stroke-width="2.2" stroke-linejoin="round"/>
+                        <!-- Camada de Terra Terracota -->
+                        <use href="#mg-outline-path" transform="translate(0, 14)" fill="url(#lpSoilLayer)" stroke="#5E2914" stroke-width="2.2" stroke-linejoin="round"/>
+                    </g>
+
+                    <!-- Superfície Principal de Minas Gerais -->
+                    <g id="lp-surface-group">
+                        <use href="#mg-outline-path" fill="url(#lpBaseFill)"/>
+
+                        <g clip-path="url(#mg-clip)">
+                            <!-- Malha de Triângulos Low Poly gerada via JS -->
+                            <g id="lp-terrain-mesh"></g>
+
+                            <!-- Rios e Represas Cristalinas Facetadas -->
+                            <g id="lp-water-layer">
+                                <!-- Rio São Francisco (trajeto geométrico facetado) -->
+                                <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
+                                          fill="none" stroke="#9EE3FA" stroke-width="14" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.52"/>
+                                <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
+                                          fill="none" stroke="#3B9ED8" stroke-width="7.5" stroke-linejoin="bevel" stroke-linecap="round"/>
+                                <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
+                                          fill="none" stroke="#AEE8FF" stroke-width="2.5" stroke-dasharray="16 14" stroke-linejoin="bevel"/>
+
+                                <!-- Rio Grande -->
+                                <polyline points="210,545 262,538 310,558 362,578 418,602 475,640"
+                                          fill="none" stroke="#9EE3FA" stroke-width="11" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.46"/>
+                                <polyline points="210,545 262,538 310,558 362,578 418,602 475,640"
+                                          fill="none" stroke="#45A8DF" stroke-width="5.5" stroke-linejoin="bevel" stroke-linecap="round"/>
+
+                                <!-- Rio Doce & Rio Jequitinhonha -->
+                                <polyline points="560,465 620,454 694,432 795,405"
+                                          fill="none" stroke="#45A8DF" stroke-width="5" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.88"/>
+                                <polyline points="575,290 638,252 708,214 795,190"
+                                          fill="none" stroke="#45A8DF" stroke-width="4.5" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.82"/>
+
+                                <!-- Lago de Furnas (cristalino facetado) -->
+                                <g transform="translate(348, 563) rotate(-14)">
+                                    <polygon points="-28,0 -14,-13 8,-14 28,-2 16,12 -12,13" fill="#3B9ED8"/>
+                                    <polygon points="-28,0 -14,-13 0,0 -12,13" fill="#5CC0EC"/>
+                                    <polygon points="-14,-13 8,-14 0,0" fill="#9EE6FF"/>
+                                    <polygon points="8,-14 28,-2 16,12 0,0" fill="#2E86BA"/>
+                                </g>
+
+                                <!-- Represa de Três Marias (cristalina facetada) -->
+                                <g transform="translate(368, 296) rotate(14)">
+                                    <polygon points="-24,0 -10,-11 10,-10 24,0 12,10 -12,9" fill="#3B9ED8"/>
+                                    <polygon points="-24,0 -10,-11 0,0 -12,9" fill="#5CC0EC"/>
+                                    <polygon points="-10,-11 10,-10 0,0" fill="#9EE6FF"/>
+                                    <polygon points="10,-10 24,0 12,10 0,0" fill="#2E86BA"/>
+                                </g>
+                            </g>
+
+                            <!-- Estradas Discretas Acompanhando o Relevo -->
+                            <g id="lp-roads-layer" fill="none" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.72">
+                                <!-- Eixo Estrada Real -->
+                                <polyline points="546,266 526,370 486,432 536,475 504,552" stroke="#B69464" stroke-width="4.2"/>
+                                <polyline points="546,266 526,370 486,432 536,475 504,552" stroke="#EFE2C8" stroke-width="2" stroke-dasharray="7 6"/>
+                                <!-- Eixo Canastra / Oeste -->
+                                <polyline points="486,432 390,464 348,544 308,510" stroke="#B69464" stroke-width="3.6"/>
+                                <polyline points="486,432 390,464 348,544 308,510" stroke="#EFE2C8" stroke-width="1.8" stroke-dasharray="7 6"/>
+                                <!-- Eixo Sul / Mantiqueira -->
+                                <polyline points="466,542 424,634 382,700" stroke="#B69464" stroke-width="3.6"/>
+                                <polyline points="466,542 424,634 382,700" stroke="#EFE2C8" stroke-width="1.8" stroke-dasharray="7 6"/>
+                            </g>
+
+                            <!-- Elementos Decorativos 3D (Montanhas, Árvores, Pedras, Miniaturas) -->
+                            <g id="lp-decor-layer" class="lp-decor-optional"></g>
+                        </g>
+
+                        <!-- Borda superior limpa do recorte de Minas -->
+                        <use href="#mg-outline-path" fill="none" stroke="#2D5A36" stroke-width="2.6" stroke-linejoin="round" opacity="0.78"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </main>
+
+    <!-- Camada de Pinos 3D em Coordenadas de Tela -->
+    <div id="pins-layer" aria-label="Destinos turísticos de Minas Gerais"></div>
+
+    <!-- Painel Flutuante de Detalhes do Destino -->
+    <section id="detail-panel" class="hud-panel hud-detail is-hidden" aria-live="polite">
+        <div class="detail-header">
+            <div>
+                <h2 id="detail-title" class="detail-title">Cidade</h2>
+                <p id="detail-meta" class="detail-meta">Região · Distância</p>
+            </div>
+            <button id="detail-close" class="detail-close" type="button" aria-label="Fechar detalhes">✕</button>
+        </div>
+        <p id="detail-highlights" class="detail-highlights"></p>
+        <div class="detail-actions">
+            <button id="detail-focus-btn" class="geo-btn" type="button">Centralizar</button>
+            <a id="detail-maps-link" class="geo-btn is-active" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
+        </div>
+    </section>
+
+    <!-- Legenda Discreta -->
+    <div class="hud-panel hud-legend" aria-hidden="true">
+        <span class="legend-item"><span class="legend-swatch" style="background:#C8643B"></span>Capital (BH)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#539E58"></span>Serras &amp; Mata</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#A7C96B"></span>Cerrado</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#3B9ED8"></span>Rios &amp; Represas</span>
+    </div>
+
+    <!-- Controles de Zoom, Perspectiva 2D/2.5D e Efeitos Decorativos -->
+    <nav class="hud-panel hud-controls" aria-label="Controles do mapa">
+        <div class="controls-row">
+            <button id="btn-zoom-in" class="geo-btn geo-btn-icon" type="button" title="Aproximar">+</button>
+            <button id="btn-zoom-out" class="geo-btn geo-btn-icon" type="button" title="Afastar">−</button>
+            <button id="btn-reset-view" class="geo-btn" type="button" title="Centralizar Minas Gerais">Reset</button>
+        </div>
+        <div class="controls-row">
+            <button id="btn-toggle-25d" class="geo-btn is-active" type="button" title="Alternar entre 2D e perspectiva 2.5D">2.5D</button>
+            <button id="btn-toggle-decor" class="geo-btn is-active" type="button" title="Ativar ou desativar elementos decorativos">Decor: On</button>
+        </div>
+    </nav>
+
+    <!-- Reutilização SOMENTE LEITURA dos dados existentes -->
+    <script src="../../js/data-places.js"></script>
+    <script src="js/lowpoly-icons.js"></script>
+    <script src="js/lowpoly-terrain.js"></script>
+    <script src="js/lowpoly-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+// =====================================================================
+// APLICAÇÃO EXPERIMENTAL LOW POLY 3D — NOSSO MAPA DE MINAS
+// Totalmente isolada e somente leitura sobre INITIAL_PLACES / BH_COORDS.
+// Não lê nem grava localStorage ou Firebase do projeto principal.
+// =====================================================================
+
+(function () {
+    const MAP_WIDTH = 1000;
+    const MAP_HEIGHT = 800;
+    const MIN_ZOOM = 0.55;
+    const MAX_ZOOM = 3.4;
+    const CLUSTER_MAX_ZOOM = 1.48;
+    const CLUSTER_RADIUS_PX = 42;
+
+    const places = (typeof INITIAL_PLACES !== "undefined" && Array.isArray(INITIAL_PLACES))
+        ? INITIAL_PLACES.slice()
+        : [];
+
+    // Referências de DOM
+    const viewport = document.getElementById("viewport");
+    const panZoomLayer = document.getElementById("pan-zoom-layer");
+    const mapStage = document.getElementById("map-stage");
+    const pinsLayer = document.getElementById("pins-layer");
+
+    const searchInput = document.getElementById("search-input");
+    const regionSelect = document.getElementById("region-select");
+    const countBadge = document.getElementById("places-count-badge");
+
+    const btnZoomIn = document.getElementById("btn-zoom-in");
+    const btnZoomOut = document.getElementById("btn-zoom-out");
+    const btnReset = document.getElementById("btn-reset-view");
+    const btnToggle25D = document.getElementById("btn-toggle-25d");
+    const btnToggleDecor = document.getElementById("btn-toggle-decor");
+
+    const detailPanel = document.getElementById("detail-panel");
+    const detailTitle = document.getElementById("detail-title");
+    const detailMeta = document.getElementById("detail-meta");
+    const detailHighlights = document.getElementById("detail-highlights");
+    const detailClose = document.getElementById("detail-close");
+    const detailFocusBtn = document.getElementById("detail-focus-btn");
+    const detailMapsLink = document.getElementById("detail-maps-link");
+
+    // Estado da câmera e filtros (apenas em memória)
+    let is25D = true;
+    let tiltProgress = 1;
+    let decorEnabled = true;
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let selectedPlaceId = null;
+    let searchTerm = "";
+    let selectedRegion = "all";
+
+    let viewAnimFrame = null;
+    let tiltAnimFrame = null;
+    let rafRenderPending = false;
+    let lastClusterZoomBucket = null;
+
+    let pinEntries = [];
+    let clusterEntries = [];
+
+    // Estado de interação (mouse/touch)
+    const activePointers = new Map();
+    let isDragging = false;
+    let hasDragged = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+
+    function computeInitialZoom() {
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        const effectiveH = MAP_HEIGHT * (is25D ? 0.85 : 1);
+        const fitX = (vw * 0.90) / MAP_WIDTH;
+        const fitY = (vh * 0.88) / effectiveH;
+        return Math.max(MIN_ZOOM, Math.min(1.18, Number(Math.min(fitX, fitY).toFixed(2))));
+    }
+
+    function clampPan() {
+        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        const yFactor = 1 - 0.17 * tiltProgress;
+        const scaledW = MAP_WIDTH * zoom;
+        const scaledH = MAP_HEIGHT * zoom * yFactor;
+        const marginX = Math.max(100, vw * 0.25);
+        const marginY = Math.max(90, vh * 0.24);
+        const maxX = Math.max(0, (scaledW - vw) / 2) + marginX;
+        const maxY = Math.max(0, (scaledH - vh) / 2) + marginY;
+        panX = Math.max(-maxX, Math.min(maxX, panX));
+        panY = Math.max(-maxY, Math.min(maxY, panY));
+    }
+
+    function projectMapToScreen(xPct, yPct, halfW, halfH, scaleX, scaleY, cos, sin) {
+        const dx = (xPct * 0.01 - 0.5) * MAP_WIDTH;
+        const dy = (yPct * 0.01 - 0.5) * MAP_HEIGHT;
+        const rx = dx * cos - dy * sin;
+        const ry = dx * sin + dy * cos;
+        return {
+            sx: Math.round((halfW + rx * scaleX) * 2) * 0.5,
+            sy: Math.round((halfH + ry * scaleY) * 2) * 0.5
+        };
+    }
+
+    function getFilteredPlaces() {
+        const term = searchTerm.trim().toLowerCase();
+        return places.filter((p) => {
+            if (selectedRegion !== "all" && p.region !== selectedRegion) return false;
+            if (term && !p.name.toLowerCase().includes(term) && !p.region.toLowerCase().includes(term)) {
+                return false;
+            }
+            return true;
+        });
+    }
+
+    function clearClusters() {
+        for (let i = 0; i < clusterEntries.length; i++) {
+            clusterEntries[i].el.remove();
+        }
+        clusterEntries = [];
+    }
+
+    function buildPinElements() {
+        pinsLayer.innerHTML = "";
+        pinEntries = [];
+        clearClusters();
+
+        const filtered = getFilteredPlaces();
+        if (countBadge) {
+            countBadge.textContent = `${filtered.length} de ${places.length} destinos`;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((place) => {
+            const isBH = place.id === "belo-horizonte" || place.distBH === 0;
+            const isMajor = isBH || Boolean(place.priority);
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `lp-pin ${isBH ? "is-bh" : isMajor ? "is-major" : "is-minor"}`;
+            if (place.id === selectedPlaceId) btn.classList.add("is-selected");
+            btn.setAttribute("aria-label", `${place.name} (${place.region})`);
+
+            const iconMarkup = getLowPolyIconSvg(place.icon, isBH);
+            btn.innerHTML = `
+                <span class="lp-pin-body">
+                    <svg class="lp-pin-svg" viewBox="-18 -24 36 42" aria-hidden="true">
+                        ${iconMarkup}
+                    </svg>
+                </span>
+                <span class="lp-pin-label">${place.name}</span>
+            `;
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (hasDragged) return;
+                selectPlace(place.id);
+            });
+
+            frag.appendChild(btn);
+            pinEntries.push({
+                place,
+                el: btn,
+                isBH,
+                isMajor,
+                sx: 0,
+                sy: 0
+            });
+        });
+
+        pinsLayer.appendChild(frag);
+        lastClusterZoomBucket = null;
+        scheduleRender();
+    }
+
+    function createClusterElement(cluster) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lp-cluster";
+        btn.innerHTML = `
+            <span class="lp-cluster-badge">
+                <svg width="13" height="13" viewBox="-10 -10 20 20" aria-hidden="true">
+                    <polygon points="0,-9 8,-3 5,8 -5,8 -8,-3" fill="#2B6A4A"/>
+                    <polygon points="0,-9 8,-3 0,0" fill="#539E58"/>
+                </svg>
+                <span>${cluster.members.length}</span>
+            </span>
+        `;
+        btn.title = `${cluster.members.length} destinos próximos — clique para aproximar`;
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (hasDragged) return;
+            const targetZoom = Math.min(MAX_ZOOM, Math.max(1.75, zoom * 1.65));
+            focusCoordinates(cluster.avgX, cluster.avgY, targetZoom);
+        });
+        return btn;
+    }
+
+    function updateClustersAndVisibility() {
+        const useClustering = zoom < CLUSTER_MAX_ZOOM && !searchTerm.trim() && selectedRegion === "all";
+        const bucket = useClustering ? Math.round(zoom * 10) : "none";
+
+        if (bucket === lastClusterZoomBucket) {
+            for (let i = 0; i < clusterEntries.length; i++) {
+                const c = clusterEntries[i];
+                const pos = projectMapToScreen(
+                    c.avgX, c.avgY,
+                    (viewport.clientWidth || window.innerWidth) * 0.5 + panX,
+                    (viewport.clientHeight || window.innerHeight) * 0.5 + panY,
+                    zoom,
+                    zoom * (1 - 0.17 * tiltProgress),
+                    Math.cos((-2 * tiltProgress * Math.PI) / 180),
+                    Math.sin((-2 * tiltProgress * Math.PI) / 180)
+                );
+                c.el.style.transform = `translate3d(${pos.sx}px, ${pos.sy}px, 0)`;
+            }
+            return;
+        }
+
+        lastClusterZoomBucket = bucket;
+        clearClusters();
+
+        if (!useClustering) {
+            for (let i = 0; i < pinEntries.length; i++) {
+                pinEntries[i].el.style.display = "flex";
+            }
+            return;
+        }
+
+        // Mantém BH, destaques prioritários e o pino selecionado sempre visíveis
+        const clusterCandidates = [];
+        for (let i = 0; i < pinEntries.length; i++) {
+            const entry = pinEntries[i];
+            if (entry.isMajor || entry.place.id === selectedPlaceId) {
+                entry.el.style.display = "flex";
+            } else {
+                clusterCandidates.push(entry);
+            }
+        }
+
+        const visitedIdx = new Set();
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < clusterCandidates.length; i++) {
+            if (visitedIdx.has(i)) continue;
+            const base = clusterCandidates[i];
+            const group = [base];
+            visitedIdx.add(i);
+
+            for (let j = i + 1; j < clusterCandidates.length; j++) {
+                if (visitedIdx.has(j)) continue;
+                const other = clusterCandidates[j];
+                if (Math.hypot(base.sx - other.sx, base.sy - other.sy) <= CLUSTER_RADIUS_PX) {
+                    group.push(other);
+                    visitedIdx.add(j);
+                }
+            }
+
+            if (group.length >= 2) {
+                let sumX = 0;
+                let sumY = 0;
+                for (let k = 0; k < group.length; k++) {
+                    group[k].el.style.display = "none";
+                    sumX += group[k].place.x;
+                    sumY += group[k].place.y;
+                }
+                const avgX = sumX / group.length;
+                const avgY = sumY / group.length;
+                const cluster = { members: group, avgX, avgY, el: null };
+                cluster.el = createClusterElement(cluster);
+                const pos = projectMapToScreen(
+                    avgX, avgY,
+                    (viewport.clientWidth || window.innerWidth) * 0.5 + panX,
+                    (viewport.clientHeight || window.innerHeight) * 0.5 + panY,
+                    zoom,
+                    zoom * (1 - 0.17 * tiltProgress),
+                    Math.cos((-2 * tiltProgress * Math.PI) / 180),
+                    Math.sin((-2 * tiltProgress * Math.PI) / 180)
+                );
+                cluster.el.style.transform = `translate3d(${pos.sx}px, ${pos.sy}px, 0)`;
+                frag.appendChild(cluster.el);
+                clusterEntries.push(cluster);
+            } else {
+                base.el.style.display = "flex";
+            }
+        }
+
+        pinsLayer.appendChild(frag);
+    }
+
+    function renderFrame() {
+        rafRenderPending = false;
+        clampPan();
+
+        const yFactor = 1 - 0.17 * tiltProgress;
+        const angleDeg = -2 * tiltProgress;
+        panZoomLayer.style.transform = `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0) scale(${zoom.toFixed(4)})`;
+        mapStage.style.transform = `scaleY(${yFactor.toFixed(4)}) rotate(${angleDeg.toFixed(3)}deg)`;
+
+        viewport.classList.toggle("zoom-far", zoom < 1.05);
+
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        const halfW = vw * 0.5 + panX;
+        const halfH = vh * 0.5 + panY;
+        const scaleX = zoom;
+        const scaleY = zoom * yFactor;
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const cos = Math.cos(angleRad);
+        const sin = Math.sin(angleRad);
+
+        const pinScale = zoom >= 1 ? 1 : Math.max(0.82, Math.pow(zoom, 0.42));
+        const scaleStr = pinScale === 1 ? "" : ` scale(${pinScale.toFixed(3)})`;
+
+        for (let i = 0; i < pinEntries.length; i++) {
+            const entry = pinEntries[i];
+            const pos = projectMapToScreen(entry.place.x, entry.place.y, halfW, halfH, scaleX, scaleY, cos, sin);
+            entry.sx = pos.sx;
+            entry.sy = pos.sy;
+            entry.el.style.transform = `translate3d(${pos.sx}px, ${pos.sy}px, 0) translate(-50%, -82%)${scaleStr}`;
+        }
+
+        updateClustersAndVisibility();
+    }
+
+    function scheduleRender() {
+        if (rafRenderPending) return;
+        rafRenderPending = true;
+        requestAnimationFrame(renderFrame);
+    }
+
+    function animateViewTo(targetZoom, targetPanX, targetPanY, duration = 340) {
+        if (viewAnimFrame !== null) {
+            cancelAnimationFrame(viewAnimFrame);
+            viewAnimFrame = null;
+        }
+        const startZoom = zoom;
+        const startX = panX;
+        const startY = panY;
+        const startTime = performance.now();
+
+        function step(now) {
+            const t = Math.min(1, (now - startTime) / duration);
+            const ease = 1 - Math.pow(1 - t, 3);
+            zoom = startZoom + (targetZoom - startZoom) * ease;
+            panX = startX + (targetPanX - startX) * ease;
+            panY = startY + (targetPanY - startY) * ease;
+            renderFrame();
+            if (t < 1) {
+                viewAnimFrame = requestAnimationFrame(step);
+            } else {
+                viewAnimFrame = null;
+            }
+        }
+        viewAnimFrame = requestAnimationFrame(step);
+    }
+
+    function focusCoordinates(xPct, yPct, targetZoom = Math.max(zoom, 1.65)) {
+        const dx = (xPct * 0.01 - 0.5) * MAP_WIDTH;
+        const dy = (yPct * 0.01 - 0.5) * MAP_HEIGHT;
+        const yFactor = 1 - 0.17 * tiltProgress;
+        const angleRad = (-2 * tiltProgress * Math.PI) / 180;
+        const rx = dx * Math.cos(angleRad) - dy * Math.sin(angleRad);
+        const ry = dx * Math.sin(angleRad) + dy * Math.cos(angleRad);
+        animateViewTo(targetZoom, -rx * targetZoom, -ry * targetZoom * yFactor, 360);
+    }
+
+    function selectPlace(placeId) {
+        selectedPlaceId = placeId;
+        const place = places.find((p) => p.id === placeId);
+
+        for (let i = 0; i < pinEntries.length; i++) {
+            pinEntries[i].el.classList.toggle("is-selected", pinEntries[i].place.id === placeId);
+        }
+
+        if (!place) {
+            detailPanel.classList.add("is-hidden");
+            return;
+        }
+
+        detailTitle.textContent = place.name;
+        const distLabel = place.distBH === 0 ? "Marco Zero (Capital)" : `${place.distBH} km de BH`;
+        detailMeta.textContent = `${place.region} · ${distLabel}`;
+        detailHighlights.textContent = place.highlights || "Destino turístico de Minas Gerais.";
+
+        const query = encodeURIComponent(place.mapsQuery || `${place.name}, Minas Gerais, Brasil`);
+        detailMapsLink.href = `https://www.google.com/maps/search/?api=1&query=${query}`;
+        detailPanel.classList.remove("is-hidden");
+
+        lastClusterZoomBucket = null;
+        scheduleRender();
+    }
+
+    function toggle25D() {
+        is25D = !is25D;
+        btnToggle25D.classList.toggle("is-active", is25D);
+        btnToggle25D.textContent = is25D ? "2.5D" : "2D";
+
+        if (tiltAnimFrame !== null) cancelAnimationFrame(tiltAnimFrame);
+        const startTilt = tiltProgress;
+        const targetTilt = is25D ? 1 : 0;
+        const startTime = performance.now();
+
+        function step(now) {
+            const t = Math.min(1, (now - startTime) / 300);
+            const ease = 1 - Math.pow(1 - t, 3);
+            tiltProgress = startTilt + (targetTilt - startTilt) * ease;
+            lastClusterZoomBucket = null;
+            renderFrame();
+            if (t < 1) {
+                tiltAnimFrame = requestAnimationFrame(step);
+            } else {
+                tiltAnimFrame = null;
+            }
+        }
+        tiltAnimFrame = requestAnimationFrame(step);
+    }
+
+    function toggleDecor() {
+        decorEnabled = !decorEnabled;
+        document.body.classList.toggle("no-decor", !decorEnabled);
+        btnToggleDecor.classList.toggle("is-active", decorEnabled);
+        btnToggleDecor.textContent = decorEnabled ? "Decor: On" : "Decor: Off";
+    }
+
+    function populateRegionFilter() {
+        const regions = Array.from(new Set(places.map((p) => p.region))).sort();
+        regions.forEach((r) => {
+            const opt = document.createElement("option");
+            opt.value = r;
+            opt.textContent = r;
+            regionSelect.appendChild(opt);
+        });
+    }
+
+    function bindEvents() {
+        // Pointer pan & pinch-zoom
+        viewport.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 && e.pointerType === "mouse") return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            viewport.setPointerCapture(e.pointerId);
+
+            if (activePointers.size === 1) {
+                isDragging = true;
+                hasDragged = false;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                panStartX = panX;
+                panStartY = panY;
+                viewport.classList.add("is-dragging");
+            } else if (activePointers.size === 2) {
+                isDragging = false;
+                const pts = Array.from(activePointers.values());
+                pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                pinchStartZoom = zoom;
+            }
+        });
+
+        viewport.addEventListener("pointermove", (e) => {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (activePointers.size === 2) {
+                const pts = Array.from(activePointers.values());
+                const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                if (pinchStartDist > 0) {
+                    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchStartZoom * (dist / pinchStartDist)));
+                    scheduleRender();
+                }
+                return;
+            }
+
+            if (isDragging) {
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                if (Math.hypot(dx, dy) > 4) hasDragged = true;
+                panX = panStartX + dx;
+                panY = panStartY + dy;
+                scheduleRender();
+            }
+        });
+
+        function handlePointerUp(e) {
+            activePointers.delete(e.pointerId);
+            if (activePointers.size < 2) pinchStartDist = 0;
+            if (activePointers.size === 0) {
+                isDragging = false;
+                viewport.classList.remove("is-dragging");
+                setTimeout(() => { hasDragged = false; }, 30);
+            }
+        }
+
+        viewport.addEventListener("pointerup", handlePointerUp);
+        viewport.addEventListener("pointercancel", handlePointerUp);
+
+        // Zoom com roda do mouse centrado no cursor
+        viewport.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.14 : 0.88;
+            const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
+            if (nextZoom === zoom) return;
+
+            const rect = viewport.getBoundingClientRect();
+            const cx = e.clientX - rect.left - rect.width * 0.5;
+            const cy = e.clientY - rect.top - rect.height * 0.5;
+            const ratio = nextZoom / zoom;
+            panX = cx - (cx - panX) * ratio;
+            panY = cy - (cy - panY) * ratio;
+            zoom = nextZoom;
+            scheduleRender();
+        }, { passive: false });
+
+        // Controles de interface
+        btnZoomIn.addEventListener("click", () => {
+            animateViewTo(Math.min(MAX_ZOOM, zoom * 1.32), panX * 1.32, panY * 1.32, 220);
+        });
+
+        btnZoomOut.addEventListener("click", () => {
+            animateViewTo(Math.max(MIN_ZOOM, zoom / 1.32), panX / 1.32, panY / 1.32, 220);
+        });
+
+        btnReset.addEventListener("click", () => {
+            animateViewTo(computeInitialZoom(), 0, 0, 360);
+        });
+
+        btnToggle25D.addEventListener("click", toggle25D);
+        btnToggleDecor.addEventListener("click", toggleDecor);
+
+        searchInput.addEventListener("input", (e) => {
+            searchTerm = e.target.value;
+            buildPinElements();
+        });
+
+        searchInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                const matches = getFilteredPlaces();
+                if (matches.length > 0) {
+                    selectPlace(matches[0].id);
+                    focusCoordinates(matches[0].x, matches[0].y, Math.max(zoom, 1.85));
+                }
+            }
+        });
+
+        regionSelect.addEventListener("change", (e) => {
+            selectedRegion = e.target.value;
+            buildPinElements();
+        });
+
+        detailClose.addEventListener("click", () => selectPlace(null));
+        detailFocusBtn.addEventListener("click", () => {
+            const p = places.find((item) => item.id === selectedPlaceId);
+            if (p) focusCoordinates(p.x, p.y, Math.max(zoom, 1.9));
+        });
+
+        viewport.addEventListener("click", () => {
+            if (!hasDragged && selectedPlaceId) {
+                selectPlace(null);
+            }
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && selectedPlaceId) {
+                selectPlace(null);
+            }
+        });
+
+        window.addEventListener("resize", scheduleRender);
+    }
+
+    function init() {
+        if (typeof window.initLowPolyTerrain === "function") {
+            window.initLowPolyTerrain(places);
+        }
+        populateRegionFilter();
+        zoom = computeInitialZoom();
+        buildPinElements();
+        bindEvents();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+})();
