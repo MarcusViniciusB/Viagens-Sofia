@@ -11,35 +11,96 @@ function estimateDistBH(x, y) {
 function computeInitialZoom() {
     const vw = viewport.clientWidth || window.innerWidth;
     const vh = viewport.clientHeight || window.innerHeight;
+    const effectiveH = MAP_HEIGHT * (is25D ? 0.85 : 1);
     const fitX = (vw * 0.92) / MAP_WIDTH;
-    const fitY = (vh * 0.90) / MAP_HEIGHT;
-    return Math.max(MIN_ZOOM, Math.min(1.1, Number(Math.min(fitX, fitY).toFixed(2))));
+    const fitY = (vh * 0.92) / effectiveH;
+    return Math.max(MIN_ZOOM, Math.min(1.15, Number(Math.min(fitX, fitY).toFixed(2))));
 }
 
-function clampPan() {
+let viewAnimFrame = null;
+
+function cancelViewAnim() {
+    if (viewAnimFrame !== null) {
+        cancelAnimationFrame(viewAnimFrame);
+        viewAnimFrame = null;
+    }
+}
+
+function clampPanValues(targetZoom, tx, ty) {
     const vw = viewport.clientWidth || window.innerWidth;
     const vh = viewport.clientHeight || window.innerHeight;
-    const scaledW = MAP_WIDTH * zoom;
-    const scaledH = MAP_HEIGHT * zoom;
+    const scaledW = MAP_WIDTH * targetZoom;
+    const scaledH = MAP_HEIGHT * targetZoom * (is25D ? 0.83 : 1);
     const marginX = Math.max(120, vw * 0.28);
     const marginY = Math.max(100, vh * 0.25);
     const maxX = Math.max(0, (scaledW - vw) / 2) + marginX;
     const maxY = Math.max(0, (scaledH - vh) / 2) + marginY;
-    panX = Math.max(-maxX, Math.min(maxX, panX));
-    panY = Math.max(-maxY, Math.min(maxY, panY));
+    return {
+        x: Math.max(-maxX, Math.min(maxX, tx)),
+        y: Math.max(-maxY, Math.min(maxY, ty))
+    };
 }
 
-function applyTransform(smooth = false) {
-    clampPan();
-    panZoomLayer.style.transition = smooth ? "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-    panZoomLayer.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
+function clampPan() {
+    const clamped = clampPanValues(zoom, panX, panY);
+    panX = clamped.x;
+    panY = clamped.y;
+}
 
-    // Escala proporcional inversa dos ícones
-    const invScale = zoom >= 1
-        ? Math.max(0.32, Math.min(1, 1 / Math.pow(zoom, 0.72)))
-        : Math.min(1.18, 1 / Math.pow(zoom, 0.35));
-    pinsLayer.style.setProperty("--pin-scale", invScale.toFixed(3));
+// Renderiza o mapa redimensionando o SVG vetorial em pixels reais (sem esticar bitmap da GPU)
+function applyTransform(smooth = false) {
+    if (smooth) {
+        animateViewTo(zoom, panX, panY);
+        return;
+    }
+    clampPan();
+
+    const stageW = MAP_WIDTH * zoom;
+    const stageH = MAP_HEIGHT * zoom;
+    mapStage.style.width = `${stageW.toFixed(1)}px`;
+    mapStage.style.height = `${stageH.toFixed(1)}px`;
+
+    // Arredondamento em meio-pixel evita subpixel blur em textos e bordas
+    const snappedX = Math.round(panX * 2) / 2;
+    const snappedY = Math.round(panY * 2) / 2;
+    panZoomLayer.style.transform = `translate(calc(-50% + ${snappedX}px), calc(-50% + ${snappedY}px))`;
+
+    // Mantém rios e rotas elegantes sem ficarem grossos demais em zoom alto
+    const strokeScale = zoom > 1 ? Math.pow(zoom, -0.38) : 1;
+    mapStage.style.setProperty("--stroke-scale", strokeScale.toFixed(3));
+
+    // Em zoom >= 1 os pinos ficam em escala nativa 1:1 (máxima nitidez de texto e vetor)
+    const pinScale = zoom >= 1 ? 1 : Math.max(0.8, Math.pow(zoom, 0.45));
+    pinsLayer.style.setProperty("--pin-scale", pinScale.toFixed(3));
     viewport.classList.toggle("zoom-far", zoom < 1.35);
+}
+
+function animateViewTo(targetZoom, targetPanX, targetPanY, duration = 300) {
+    cancelViewAnim();
+    const clampedZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom));
+    const clampedPan = clampPanValues(clampedZoom, targetPanX, targetPanY);
+
+    const startZoom = zoom;
+    const startX = panX;
+    const startY = panY;
+    const startTime = performance.now();
+
+    function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        zoom = startZoom + (clampedZoom - startZoom) * ease;
+        panX = startX + (clampedPan.x - startX) * ease;
+        panY = startY + (clampedPan.y - startY) * ease;
+        applyTransform(false);
+
+        if (t < 1) {
+            viewAnimFrame = requestAnimationFrame(step);
+        } else {
+            viewAnimFrame = null;
+        }
+    }
+
+    viewAnimFrame = requestAnimationFrame(step);
 }
 
 function zoomAtPoint(newZoom, clientX, clientY, smooth = false) {
@@ -48,20 +109,36 @@ function zoomAtPoint(newZoom, clientX, clientY, smooth = false) {
     const cx = clientX - rect.left - rect.width / 2;
     const cy = clientY - rect.top - rect.height / 2;
     const factor = clamped / zoom;
-    panX = cx - (cx - panX) * factor;
-    panY = cy - (cy - panY) * factor;
-    zoom = clamped;
-    applyTransform(smooth);
+    const nextPanX = cx - (cx - panX) * factor;
+    const nextPanY = cy - (cy - panY) * factor;
+
+    if (smooth) {
+        animateViewTo(clamped, nextPanX, nextPanY);
+    } else {
+        cancelViewAnim();
+        zoom = clamped;
+        panX = nextPanX;
+        panY = nextPanY;
+        applyTransform(false);
+    }
 }
 
 function focusOnPlace(place) {
-    const targetZoom = Math.max(zoom, 2.2);
-    zoom = Math.min(MAX_ZOOM, targetZoom);
-    const offsetX = ((place.x / 100) - 0.5) * MAP_WIDTH;
-    const offsetY = ((place.y / 100) - 0.5) * MAP_HEIGHT;
-    panX = -offsetX * zoom;
-    panY = -offsetY * zoom;
-    applyTransform(true);
+    const targetZoom = Math.min(MAX_ZOOM, Math.max(zoom, 2.2));
+    const dx = ((place.x / 100) - 0.5) * MAP_WIDTH * targetZoom;
+    const dy = ((place.y / 100) - 0.5) * MAP_HEIGHT * targetZoom;
+
+    let targetX = -dx;
+    let targetY = -dy;
+    if (is25D) {
+        const rad = (-2 * Math.PI) / 180;
+        const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        const ry = (dx * Math.sin(rad) + dy * Math.cos(rad)) * 0.83;
+        targetX = -rx;
+        targetY = -ry;
+    }
+
+    animateViewTo(targetZoom, targetX, targetY, 340);
     openPanel(place.id);
 }
 
@@ -72,6 +149,7 @@ document.getElementById("btn-toggle-view").addEventListener("click", () => {
     viewport.classList.toggle("view-2d", !is25D);
     document.getElementById("view-icon").textContent = is25D ? "🧊" : "🗺️";
     document.getElementById("view-label").textContent = is25D ? "Visão 2.5D" : "Visão 2D";
+    applyTransform(false);
 });
 
 // Botões flutuantes de Zoom
@@ -84,15 +162,13 @@ document.getElementById("btn-zoom-out").addEventListener("click", () => {
     zoomAtPoint(zoom / 1.3, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
 });
 document.getElementById("btn-zoom-reset").addEventListener("click", () => {
-    zoom = computeInitialZoom();
-    panX = 0;
-    panY = 0;
-    applyTransform(true);
+    animateViewTo(computeInitialZoom(), 0, 0, 320);
 });
 
 // Zoom por Scroll do Mouse focado no cursor
 viewport.addEventListener("wheel", (e) => {
     e.preventDefault();
+    cancelViewAnim();
     const delta = e.deltaY < 0 ? 1.14 : 0.88;
     zoomAtPoint(zoom * delta, e.clientX, e.clientY, false);
 }, { passive: false });
@@ -100,6 +176,7 @@ viewport.addEventListener("wheel", (e) => {
 // Arrastar com Mouse
 viewport.addEventListener("mousedown", (e) => {
     if (e.button !== 0 || isAddMode) return;
+    cancelViewAnim();
     isDragging = true;
     hasDragged = false;
     dragStartX = e.clientX - panX;
@@ -126,6 +203,7 @@ function getTouchMid(t1, t2) {
 
 viewport.addEventListener("touchstart", (e) => {
     if (isAddMode) return;
+    cancelViewAnim();
     if (e.touches.length === 2) {
         isPinching = true;
         isDragging = false;

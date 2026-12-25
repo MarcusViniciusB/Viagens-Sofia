@@ -10,7 +10,7 @@ const AUTH_STORAGE_KEY = 'mapa_minas_auth';
 const MAP_WIDTH = 1000;
 const MAP_HEIGHT = 800;
 const MIN_ZOOM = 0.6;
-const MAX_ZOOM = 5.0;
+const MAX_ZOOM = 6.0;
 
 // Chaves de Cache Local e Múltiplos Mapas
 const MAPS_LIST_STORAGE_KEY = "nosso_mapa_de_minas_lista_v1";

@@ -57,7 +57,7 @@ h1, h2, h3, h4, .font-cartoon {
     box-shadow: 0 1px 0 var(--ink);
 }
 
-/* Arquitetura Limpa de Camadas para Pan & Zoom + 2.5D */
+/* Arquitetura Vetorial Nítida de Camadas para Pan & Zoom + 2.5D (sem rasterização borrada de textura 3D) */
 #viewport {
     position: relative;
     width: 100%;
@@ -65,10 +65,6 @@ h1, h2, h3, h4, .font-cartoon {
     overflow: hidden;
     touch-action: none;
     cursor: grab;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 1400px;
 }
 
 #viewport:active {
@@ -80,11 +76,10 @@ h1, h2, h3, h4, .font-cartoon {
 }
 
 #pan-zoom-layer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
     transform-origin: center center;
-    will-change: transform;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 #map-stage {
@@ -92,17 +87,31 @@ h1, h2, h3, h4, .font-cartoon {
     width: 1000px;
     height: 800px;
     flex-shrink: 0;
-    transform-style: preserve-3d;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    --stroke-scale: 1;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Visão 2.5D inclinada vs 2D plana */
+/* Visão 2.5D (projeção ortográfica 2D equivalente a rotateX(34deg) rotateZ(-2deg), mantendo nitidez vetorial infinita) */
 .view-25d #map-stage {
-    transform: rotateX(34deg) rotateZ(-2deg);
+    transform: scaleY(0.83) rotate(-2deg);
 }
 
 .view-2d #map-stage {
-    transform: rotateX(0deg) rotateZ(0deg);
+    transform: scaleY(1) rotate(0deg);
+}
+
+/* Refinamento proporcional de traços do SVG em zoom alto */
+#minas-svg .map-river-main {
+    stroke-width: calc(10px * var(--stroke-scale, 1));
+}
+#minas-svg .map-river-shine {
+    stroke-width: calc(3.6px * var(--stroke-scale, 1));
+}
+#minas-svg .map-river-sec {
+    stroke-width: calc(7.5px * var(--stroke-scale, 1));
+}
+#minas-svg .map-route-dash {
+    stroke-width: calc(2.4px * var(--stroke-scale, 1));
 }
 
 /* Camada de Pinos acima do SVG */
@@ -114,7 +123,7 @@ h1, h2, h3, h4, .font-cartoon {
     --pin-scale: 1;
 }
 
-/* Marcador individual ancorado na ponta inferior (bottom center) */
+/* Marcador individual ancorado na ponta inferior (bottom center), sempre em pé e nítido */
 .city-pin {
     position: absolute;
     transform: translate(-50%, -100%) scale(var(--pin-scale, 1));
@@ -123,7 +132,11 @@ h1, h2, h3, h4, .font-cartoon {
     cursor: pointer;
     z-index: 10;
     transition: opacity 0.2s ease, filter 0.2s ease;
-    will-change: transform;
+}
+
+/* Na visão 2.5D, compensa exatamente a inclinação do tabuleiro para manter textos e ícones 100% retos e nítidos */
+.view-25d .city-pin {
+    transform: translate(-50%, -100%) rotate(2deg) scaleY(1.204819) scale(var(--pin-scale, 1));
 }
 
 .city-pin:hover,

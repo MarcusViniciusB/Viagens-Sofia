@@ -134,11 +134,11 @@
             <div id="pan-zoom-layer">
                 <div id="map-stage">
 
-                    <!-- SVG DIORAMA 2.5D DE MINAS GERAIS -->
-                    <svg id="minas-svg" viewBox="0 0 1000 800" class="w-full h-full overflow-visible drop-shadow-[0_24px_20px_rgba(45,36,30,0.22)]">
+                    <!-- SVG DIORAMA 2.5D DE MINAS GERAIS (100% VETORIAL DE ALTA DEFINIÇÃO) -->
+                    <svg id="minas-svg" viewBox="0 0 1000 800" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" class="w-full h-full overflow-visible">
                         <defs>
                             <linearGradient id="mgSurface" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#9BE07E"/>
+                                <stop offset="0%" stop-color="#9EE282"/>
                                 <stop offset="45%" stop-color="#7EC965"/>
                                 <stop offset="100%" stop-color="#61B04D"/>
                             </linearGradient>
@@ -150,6 +150,15 @@
                                 <stop offset="0%" stop-color="#8A3E22"/>
                                 <stop offset="100%" stop-color="#692D17"/>
                             </linearGradient>
+                            <!-- Textura cartográfica vetorial sutil (ganha detalhe fino ao dar zoom) -->
+                            <pattern id="mgTerrainPattern" width="64" height="64" patternUnits="userSpaceOnUse">
+                                <circle cx="14" cy="18" r="1.1" fill="#3E8232" opacity="0.22"/>
+                                <circle cx="46" cy="12" r="0.9" fill="#FDF6EC" opacity="0.2"/>
+                                <circle cx="32" cy="44" r="1.1" fill="#3E8232" opacity="0.2"/>
+                                <circle cx="54" cy="52" r="0.9" fill="#3E8232" opacity="0.18"/>
+                                <path d="M 18,50 Q 21,46 24,50" fill="none" stroke="#3E8232" stroke-width="1.1" stroke-linecap="round" opacity="0.22"/>
+                                <path d="M 48,30 Q 51,26 54,30" fill="none" stroke="#3E8232" stroke-width="1.1" stroke-linecap="round" opacity="0.2"/>
+                            </pattern>
                             <clipPath id="mg-clip">
                                 <path id="mg-outline-path" d="M 380,90 C 430,70 510,65 570,84 C 625,100 685,108 735,144 C 785,180 835,230 845,290 C 852,335 825,375 802,420 C 785,452 795,500 768,542 C 740,586 712,614 675,642 C 635,672 585,682 538,702 C 490,722 448,745 395,735 C 350,726 328,684 298,654 C 265,622 242,580 215,542 C 185,502 110,492 82,456 C 58,424 92,382 135,362 C 182,340 218,320 258,282 C 295,248 310,186 335,142 C 350,115 362,98 380,90 Z"/>
                             </clipPath>
@@ -166,57 +175,82 @@
                             <path d="M 790,650 Q 790,633 810,633 Q 820,617 842,623 Q 860,623 868,639 Q 882,643 880,657 Q 878,671 860,671 L 806,671 Q 790,671 790,650 Z" fill="#FFFFFF" stroke="#2D241E" stroke-width="2.5"/>
                         </g>
 
-                        <!-- Extrusão 3D Terracota do Diorama -->
+                        <!-- Extrusão 3D Terracota do Diorama + Sombra Vetorial Suave (sem filter bitmap) -->
                         <g id="mg-3d-base">
-                            <use href="#mg-outline-path" transform="translate(8, 42)" fill="rgba(45, 36, 30, 0.16)"/>
-                            <use href="#mg-outline-path" transform="translate(0, 28)" fill="url(#mgDeepBase)" stroke="#2D241E" stroke-width="4" stroke-linejoin="round"/>
-                            <use href="#mg-outline-path" transform="translate(0, 15)" fill="url(#mgExtrusion)" stroke="#2D241E" stroke-width="4" stroke-linejoin="round"/>
+                            <use href="#mg-outline-path" transform="translate(12, 48)" fill="rgba(45, 36, 30, 0.08)"/>
+                            <use href="#mg-outline-path" transform="translate(8, 40)" fill="rgba(45, 36, 30, 0.15)"/>
+                            <use href="#mg-outline-path" transform="translate(0, 28)" fill="url(#mgDeepBase)" stroke="#2D241E" stroke-width="3.8" stroke-linejoin="round"/>
+                            <use href="#mg-outline-path" transform="translate(0, 15)" fill="url(#mgExtrusion)" stroke="#2D241E" stroke-width="3.8" stroke-linejoin="round"/>
                         </g>
 
                         <!-- Superfície de Minas Gerais -->
                         <g id="mg-surface-group">
-                            <use href="#mg-outline-path" fill="url(#mgSurface)" stroke="#2D241E" stroke-width="4.5" stroke-linejoin="round"/>
+                            <use href="#mg-outline-path" fill="url(#mgSurface)" stroke="#2D241E" stroke-width="4" stroke-linejoin="round"/>
                             <g clip-path="url(#mg-clip)">
-                                <!-- Manchas de relevo -->
+                                <!-- Manchas suaves de biomas e relevo -->
                                 <ellipse cx="480" cy="205" rx="180" ry="85" fill="#A8E68E" opacity="0.45"/>
-                                <ellipse cx="670" cy="475" rx="160" ry="120" fill="#58A644" opacity="0.35"/>
+                                <ellipse cx="670" cy="475" rx="160" ry="120" fill="#58A644" opacity="0.32"/>
                                 <ellipse cx="220" cy="435" rx="140" ry="70" fill="#B2EA96" opacity="0.4"/>
-                                <ellipse cx="460" cy="635" rx="190" ry="95" fill="#54A241" opacity="0.38"/>
+                                <ellipse cx="460" cy="635" rx="190" ry="95" fill="#54A241" opacity="0.34"/>
 
-                                <!-- Rios Sinuosos -->
-                                <path d="M 320,505 C 350,445 385,395 410,325 C 435,255 445,175 480,90" fill="none" stroke="#6CC4E8" stroke-width="11" stroke-linecap="round" opacity="0.85"/>
-                                <path d="M 320,505 C 350,445 385,395 410,325 C 435,255 445,175 480,90" fill="none" stroke="#A6E3FA" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+                                <!-- Textura vetorial fina de terreno -->
+                                <rect x="50" y="50" width="850" height="720" fill="url(#mgTerrainPattern)"/>
 
-                                <!-- Lago de Furnas -->
-                                <path d="M 210,545 C 265,535 310,560 365,580 C 405,595 440,615 475,640" fill="none" stroke="#6CC4E8" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
-                                <ellipse cx="348" cy="563" rx="26" ry="14" transform="rotate(-15 348 563)" fill="#5BBCE3" stroke="#2D241E" stroke-width="1.8" opacity="0.9"/>
+                                <!-- Curvas topográficas sutis -->
+                                <g fill="none" stroke="#3E8232" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.22">
+                                    <ellipse cx="560" cy="390" rx="85" ry="135" transform="rotate(-12 560 390)"/>
+                                    <ellipse cx="445" cy="700" rx="130" ry="52" transform="rotate(-8 445 700)"/>
+                                    <ellipse cx="315" cy="590" rx="75" ry="42" transform="rotate(10 315 590)"/>
+                                </g>
 
-                                <!-- Rio Doce -->
-                                <path d="M 560,465 C 620,455 690,435 795,405" fill="none" stroke="#6CC4E8" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+                                <!-- Rio São Francisco -->
+                                <path class="map-river-main" d="M 312,515 C 345,450 385,395 410,325 C 435,255 445,175 480,90" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.9"/>
+                                <path class="map-river-shine" d="M 312,515 C 345,450 385,395 410,325 C 435,255 445,175 480,90" fill="none" stroke="#BCEBFF" stroke-linecap="round" opacity="0.92"/>
 
-                                <!-- Rotas Pontilhadas -->
-                                <path d="M 485,435 Q 520,465 542,485 T 505,570 T 435,675" fill="none" stroke="#FDF6EC" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.65"/>
-                                <path d="M 485,435 Q 410,495 345,555" fill="none" stroke="#FDF6EC" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.65"/>
-                                <path d="M 485,435 Q 515,345 545,265" fill="none" stroke="#FDF6EC" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.65"/>
+                                <!-- Rio Grande & Lago de Furnas -->
+                                <path class="map-river-sec" d="M 210,545 C 265,535 310,560 365,580 C 405,595 440,615 475,640" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.88"/>
+                                <ellipse cx="348" cy="563" rx="26" ry="14" transform="rotate(-15 348 563)" fill="#5BBCE3" stroke="#2D241E" stroke-width="1.6" opacity="0.92"/>
+                                <ellipse cx="346" cy="561" rx="15" ry="6" transform="rotate(-15 346 561)" fill="#A6E3FA" opacity="0.7"/>
 
-                                <!-- Montanhas Cartoon -->
-                                <g opacity="0.5" fill="#4D9A3E" stroke="#2D241E" stroke-width="2" stroke-linejoin="round">
-                                    <path d="M 555,210 L 575,175 L 595,210 Z"/>
-                                    <path d="M 580,217 L 596,190 L 612,217 Z"/>
-                                    <path d="M 575,330 L 595,297 L 615,330 Z"/>
-                                    <path d="M 380,685 L 402,648 L 424,685 Z"/>
-                                    <path d="M 468,680 L 492,640 L 516,680 Z"/>
-                                    <path d="M 702,515 L 728,470 L 754,515 Z"/>
-                                    <path d="M 275,520 L 298,487 L 321,520 Z"/>
+                                <!-- Rio Doce & Rio Jequitinhonha -->
+                                <path class="map-river-sec" d="M 560,465 C 620,455 690,435 795,405" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.82"/>
+                                <path class="map-river-sec" d="M 575,290 C 635,255 705,215 795,190" fill="none" stroke="#5BBCE3" stroke-linecap="round" opacity="0.72"/>
+
+                                <!-- Rotas Turísticas Pontilhadas (Estrada Real, Canastra e Sul) -->
+                                <path class="map-route-dash" d="M 485,435 Q 520,465 542,485 T 505,570 T 435,675" fill="none" stroke="#FDF6EC" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.78"/>
+                                <path class="map-route-dash" d="M 485,435 Q 410,495 345,555" fill="none" stroke="#FDF6EC" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.78"/>
+                                <path class="map-route-dash" d="M 485,435 Q 515,345 545,265" fill="none" stroke="#FDF6EC" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.78"/>
+
+                                <!-- Serras e Montanhas de Relevo Suave (sem competir com os pinos) -->
+                                <g opacity="0.42" stroke="#357A29" stroke-width="1.5" stroke-linejoin="round">
+                                    <path d="M 555,210 L 575,175 L 595,210 Z" fill="#4D9A3E"/>
+                                    <path d="M 580,217 L 596,190 L 612,217 Z" fill="#5DB04C"/>
+                                    <path d="M 575,330 L 595,297 L 615,330 Z" fill="#4D9A3E"/>
+                                    <path d="M 548,378 L 564,352 L 580,378 Z" fill="#5DB04C"/>
+                                    <path d="M 380,685 L 402,648 L 424,685 Z" fill="#4D9A3E"/>
+                                    <path d="M 468,680 L 492,640 L 516,680 Z" fill="#5DB04C"/>
+                                    <path d="M 702,515 L 728,470 L 754,515 Z" fill="#4D9A3E"/>
+                                    <path d="M 275,520 L 298,487 L 321,520 Z" fill="#5DB04C"/>
+                                </g>
+
+                                <!-- Pequenos Bosques de Relevo Suave -->
+                                <g opacity="0.38" stroke="#357A29" stroke-width="1.2">
+                                    <circle cx="385" cy="395" r="6.5" fill="#4D9A3E"/><circle cx="393" cy="398" r="5" fill="#6BBF59"/>
+                                    <circle cx="635" cy="365" r="6.5" fill="#4D9A3E"/><circle cx="643" cy="368" r="5" fill="#6BBF59"/>
+                                    <circle cx="230" cy="468" r="6" fill="#4D9A3E"/><circle cx="238" cy="470" r="4.5" fill="#6BBF59"/>
+                                    <circle cx="618" cy="560" r="6.5" fill="#4D9A3E"/><circle cx="626" cy="563" r="5" fill="#6BBF59"/>
+                                    <circle cx="425" cy="245" r="6" fill="#4D9A3E"/><circle cx="433" cy="248" r="4.5" fill="#6BBF59"/>
                                 </g>
 
                                 <!-- Rótulos discretos das regiões -->
-                                <text x="155" y="425" font-family="Fredoka" font-size="13" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">TRIÂNGULO</text>
-                                <text x="455" y="160" font-family="Fredoka" font-size="13" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">NORTE DE MINAS</text>
-                                <text x="645" y="250" font-family="Fredoka" font-size="12" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">JEQUITINHONHA</text>
-                                <text x="345" y="645" font-family="Fredoka" font-size="13" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">SUL DE MINAS</text>
+                                <text x="155" y="425" font-family="Fredoka" font-size="12" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">TRIÂNGULO</text>
+                                <text x="455" y="160" font-family="Fredoka" font-size="12" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">NORTE DE MINAS</text>
+                                <text x="645" y="250" font-family="Fredoka" font-size="11.5" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">JEQUITINHONHA</text>
+                                <text x="270" y="598" font-family="Fredoka" font-size="10.5" font-weight="700" fill="#2D241E" opacity="0.22" letter-spacing="0.8">CANASTRA</text>
+                                <text x="345" y="645" font-family="Fredoka" font-size="12" font-weight="700" fill="#2D241E" opacity="0.24" letter-spacing="1">SUL DE MINAS</text>
+                                <text x="605" y="618" font-family="Fredoka" font-size="11" font-weight="700" fill="#2D241E" opacity="0.22" letter-spacing="0.8">ZONA DA MATA</text>
                             </g>
-                            <use href="#mg-outline-path" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.35" transform="translate(0, 2)"/>
+                            <use href="#mg-outline-path" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.35" transform="translate(0, 2)"/>
                         </g>
 
                         <!-- Rosa dos Ventos Cartoon -->

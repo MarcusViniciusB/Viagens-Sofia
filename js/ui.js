@@ -305,8 +305,23 @@ document.getElementById("btn-cancel-add").addEventListener("click", () => setAdd
 mapStage.addEventListener("click", (e) => {
     if (!isAddMode) return;
     const rect = mapStage.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    let dx = e.clientX - centerX;
+    let dy = e.clientY - centerY;
+
+    // Desfaz a inclinação 2.5D (scaleY(0.83) rotate(-2deg)) para obter a coordenada exata no mapa
+    if (is25D) {
+        const unscaledY = dy / 0.83;
+        const rad = (2 * Math.PI) / 180;
+        const ux = dx * Math.cos(rad) - unscaledY * Math.sin(rad);
+        const uy = dx * Math.sin(rad) + unscaledY * Math.cos(rad);
+        dx = ux;
+        dy = uy;
+    }
+
+    const x = 50 + (dx / (MAP_WIDTH * zoom)) * 100;
+    const y = 50 + (dy / (MAP_HEIGHT * zoom)) * 100;
 
     pendingCoords = {
         x: Number(Math.max(8, Math.min(86, x)).toFixed(2)),
