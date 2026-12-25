@@ -1,11 +1,11 @@
 // =====================================================================
-// DADOS DOS 79 DESTINOS TURÍSTICOS DE MINAS GERAIS (distBH em km)
+// DADOS DOS 81 DESTINOS TURÍSTICOS DE MINAS GERAIS (distBH em km)
 // Para editar ou adicionar cidades fixas no mapa, basta alterar esta lista.
 // =====================================================================
 
 const BH_COORDS = { x: 48.6, y: 54.0 };
 
-// 79 destinos turísticos de Minas Gerais.
+// 81 destinos turísticos de Minas Gerais.
 // distBH: distância rodoviária aproximada em quilômetros.
 // x e y: posições percentuais no mapa ilustrado.
 
@@ -32,6 +32,8 @@ const INITIAL_PLACES = [
     { id: "santa-barbara-caraca", name: "Santa Bárbara / Caraça", mapsQuery: "Santuário do Caraça, Catas Altas, MG, Brasil", region: "Cidades Históricas", distBH: 105, icon: "church", x: 57.2, y: 52.8, highlights: "Santuário do Caraça, lobo-guará e mel artesanal." },
     { id: "bichinho", name: "Bichinho / Prados", mapsQuery: "Bichinho, Prados, MG, Brasil", region: "Cidades Históricas", distBH: 200, icon: "city", x: 54.0, y: 70.0, highlights: "Casa Torta, ateliês de artesanato, móveis e gastronomia." },
     { id: "barbacena", name: "Barbacena", region: "Cidades Históricas", distBH: 170, icon: "church", x: 58.0, y: 67.2, highlights: "Tradição das flores, igrejas e patrimônio histórico." },
+    { id: "itabirito", name: "Itabirito", region: "Cidades Históricas", distBH: 57, icon: "mountain", x: 51.2, y: 57.2, highlights: "Pico do Itabirito, pastel de angu, casario histórico e cachoeiras." },
+    { id: "glaura", name: "Glaura", mapsQuery: "Glaura, Ouro Preto, MG, Brasil", region: "Cidades Históricas", distBH: 75, icon: "church", x: 52.0, y: 58.6, highlights: "Distrito histórico de Ouro Preto, Matriz de Santo Antônio, cachoeiras e tranquilidade." },
 
     // Estrada Real / Jequitinhonha
     { id: "diamantina", name: "Diamantina", region: "Estrada Real / Jequitinhonha", distBH: 295, icon: "church", priority: true, x: 54.6, y: 33.2, highlights: "Vesperata, Casa de Chica da Silva e Passadiço da Glória." },
