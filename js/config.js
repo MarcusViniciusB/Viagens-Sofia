@@ -3,7 +3,7 @@
 // Você pode alterar facilmente as duas senhas abaixo quando quiser!
 // =====================================================================
 
-const AUTH_PASSWORDS = ['minas2026', 'amor2026'];
+const AUTH_PASSWORDS = ['maffbia', 'sofia'];
 const AUTH_STORAGE_KEY = 'mapa_minas_auth';
 
 // Dimensões e limites de Zoom do mapa
