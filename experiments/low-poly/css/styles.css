@@ -1,15 +1,12 @@
 /* =====================================================================
  * NOSSO MAPA DE MINAS — PROTÓTIPO EXPERIMENTAL LOW POLY 3D
- * Estilos exclusivos e isolados (sem dependências externas)
+ * Interface completa estilizada em Low Poly 3D (sem dependências externas)
  * ===================================================================== */
 
 :root {
-    --bg-top: #EBF3F5;
-    --bg-mid: #DCEAF0;
-    --bg-bot: #C8DCE6;
-    --panel-bg: rgba(248, 244, 237, 0.90);
+    --panel-bg: rgba(248, 244, 237, 0.92);
     --panel-bg-solid: #F8F4ED;
-    --panel-border: rgba(46, 53, 56, 0.16);
+    --panel-border: rgba(36, 44, 48, 0.16);
     --ink: #242C30;
     --ink-soft: #59656B;
     --green-deep: #2B6A4A;
@@ -22,7 +19,7 @@
     --beige: #EFE6D8;
     --gold: #E9B44C;
     --shadow-sm: 0 4px 12px rgba(36, 44, 48, 0.10);
-    --shadow-md: 0 10px 28px rgba(36, 44, 48, 0.14);
+    --shadow-md: 0 12px 30px rgba(36, 44, 48, 0.16);
     --radius-geo: 12px;
 }
 
@@ -42,9 +39,14 @@ body {
     color: var(--ink);
     background: radial-gradient(circle at 50% 42%, #6BD3F0 0%, #44B8DF 55%, #2B9AC4 100%);
     user-select: none;
+    transition: background 0.45s ease;
 }
 
-/* Grade geométrica sutil no fundo da maquete */
+body.lp-night {
+    background: radial-gradient(circle at 50% 42%, #1C3557 0%, #102138 55%, #091322 100%);
+}
+
+/* Grade geométrica sutil no oceano da maquete */
 body::before {
     content: "";
     position: fixed;
@@ -95,15 +97,18 @@ body::before {
     transform-origin: center center;
 }
 
-
 #minas-lowpoly-svg {
     width: 100%;
     height: 100%;
     overflow: visible;
     display: block;
+    transition: filter 0.4s ease;
 }
 
-/* Camada de pinos em coordenadas de tela (sempre nítida) */
+body.lp-night #lp-surface-group {
+    filter: brightness(0.84) saturate(0.92);
+}
+
 #pins-layer {
     position: fixed;
     inset: 0;
@@ -164,7 +169,7 @@ body::before {
 
 .lp-pin.is-selected .lp-pin-body {
     transform: translateY(-6px) scale(1.14);
-    filter: drop-shadow(0 11px 14px rgba(200, 100, 59, 0.35));
+    filter: drop-shadow(0 11px 14px rgba(200, 100, 59, 0.38));
 }
 
 .lp-pin-svg {
@@ -181,15 +186,20 @@ body::before {
     line-height: 1.2;
     letter-spacing: 0.01em;
     color: var(--ink);
-    background: rgba(248, 244, 237, 0.93);
+    background: rgba(248, 244, 237, 0.94);
     border: 1.5px solid rgba(36, 44, 48, 0.22);
     border-radius: 7px;
-    box-shadow: 0 2px 6px rgba(36, 44, 48, 0.12);
+    box-shadow: 0 2px 6px rgba(36, 44, 48, 0.14);
     white-space: nowrap;
     max-width: 148px;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.lp-night .lp-pin-label {
+    background: rgba(22, 36, 56, 0.92);
+    color: #F5EFE6;
+    border-color: rgba(233, 180, 76, 0.35);
 }
 
 .lp-pin.is-bh .lp-pin-label {
@@ -220,7 +230,6 @@ body::before {
     opacity: 1;
 }
 
-/* Cluster geométrico */
 .lp-cluster {
     position: absolute;
     left: 0;
@@ -255,28 +264,54 @@ body::before {
 }
 
 /* =====================================================================
- * INTERFACE EXPERIMENTAL FLUTUANTE
+ * INTERFACE LOW POLY 3D (CABEÇALHO, SELETOR DE ESTILO E CONTROLES)
  * ===================================================================== */
 .hud-panel {
     position: fixed;
     z-index: 30;
     background: var(--panel-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1.5px solid var(--panel-border);
     border-radius: var(--radius-geo);
     box-shadow: var(--shadow-md);
 }
 
-/* Cabeçalho compacto (topo esquerdo) */
-.hud-brand {
-    top: 16px;
-    left: 16px;
-    padding: 10px 14px;
+.lp-topbar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.lp-header-card {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 9px 14px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.lp-brand-group {
     display: flex;
     align-items: center;
-    gap: 11px;
-    max-width: calc(100vw - 32px);
+    gap: 10px;
 }
 
 .brand-prism {
@@ -301,7 +336,7 @@ body::before {
 
 .brand-subtitle {
     margin: 2px 0 0;
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--ink-soft);
     display: flex;
     align-items: center;
@@ -309,42 +344,65 @@ body::before {
     flex-wrap: wrap;
 }
 
-.badge-pill {
+/* Seletor de Estilo (Cartoon <-> Low Poly 3D) */
+.style-switcher {
     display: inline-flex;
     align-items: center;
-    padding: 1px 7px;
-    border-radius: 6px;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    background: rgba(43, 106, 74, 0.13);
-    color: var(--green-deep);
+    padding: 3px;
+    background: var(--beige);
+    border: 1.5px solid rgba(36, 44, 48, 0.16);
+    border-radius: 10px;
+    gap: 3px;
 }
 
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 7px;
-    border-radius: 6px;
-    font-size: 10.5px;
+.style-opt {
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
     font-weight: 700;
-    color: var(--terracotta-dark);
-    background: rgba(200, 100, 59, 0.11);
+    color: var(--ink-soft);
     text-decoration: none;
     transition: background 0.15s ease, color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
 
-.back-link:hover {
-    background: var(--terracotta);
+.style-opt:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.style-opt.is-current {
+    background: var(--green-deep);
     color: #FFFFFF;
+    box-shadow: 0 2px 0 #1B4730;
 }
 
-/* Barra de busca e filtro (topo direito) */
-.hud-search {
-    top: 16px;
-    right: 16px;
-    padding: 8px;
+.lp-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+/* Barra secundária de busca rápida */
+.lp-subbar {
+    pointer-events: auto;
+    max-width: 1220px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.lp-search-pill {
+    padding: 6px 8px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -352,24 +410,23 @@ body::before {
 
 .geo-input,
 .geo-select {
-    height: 34px;
+    height: 32px;
     border: 1.5px solid rgba(36, 44, 48, 0.16);
-    border-radius: 9px;
+    border-radius: 8px;
     background: #FFFFFF;
     color: var(--ink);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     padding: 0 10px;
     outline: none;
-    transition: border-color 0.15s ease;
 }
 
 .geo-input {
-    width: 175px;
+    width: 170px;
 }
 
 .geo-select {
-    max-width: 170px;
+    max-width: 165px;
     cursor: pointer;
 }
 
@@ -378,24 +435,10 @@ body::before {
     border-color: var(--green-deep);
 }
 
-/* Controles de navegação e visualização (inferior direito) */
-.hud-controls {
-    right: 16px;
-    bottom: 16px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.controls-row {
-    display: flex;
-    gap: 6px;
-}
-
+/* Botões geométricos Low Poly */
 .geo-btn {
-    height: 36px;
-    min-width: 36px;
+    height: 34px;
+    min-width: 34px;
     padding: 0 11px;
     border: 1.5px solid rgba(36, 44, 48, 0.18);
     border-radius: 9px;
@@ -407,9 +450,10 @@ body::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     box-shadow: 0 2px 0 rgba(36, 44, 48, 0.14);
-    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    text-decoration: none;
 }
 
 .geo-btn:hover {
@@ -428,18 +472,43 @@ body::before {
     box-shadow: 0 2px 0 #1A422E;
 }
 
+.geo-btn.is-terracotta {
+    background: var(--terracotta);
+    color: #FFFFFF;
+    border-color: var(--terracotta-dark);
+    box-shadow: 0 2px 0 #743219;
+}
+
+.geo-btn.is-terracotta:hover {
+    background: #B85831;
+}
+
 .geo-btn-icon {
     padding: 0;
-    width: 36px;
+    width: 34px;
     font-size: 16px;
-    line-height: 1;
+}
+
+/* Controles de navegação (inferior direito) */
+.hud-controls {
+    right: 14px;
+    bottom: 14px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.controls-row {
+    display: flex;
+    gap: 6px;
 }
 
 /* Legenda discreta (inferior esquerdo) */
 .hud-legend {
-    left: 16px;
-    bottom: 16px;
-    padding: 9px 12px;
+    left: 14px;
+    bottom: 14px;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -464,10 +533,10 @@ body::before {
 
 /* Painel flutuante de detalhes do destino */
 .hud-detail {
-    left: 16px;
-    bottom: 66px;
-    width: 310px;
-    max-width: calc(100vw - 32px);
+    left: 14px;
+    bottom: 62px;
+    width: 315px;
+    max-width: calc(100vw - 28px);
     padding: 14px;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -512,10 +581,6 @@ body::before {
     flex-shrink: 0;
 }
 
-.detail-close:hover {
-    background: var(--beige);
-}
-
 .detail-highlights {
     margin: 10px 0 12px;
     font-size: 12.5px;
@@ -532,11 +597,241 @@ body::before {
     flex: 1;
     font-size: 11.5px;
     height: 32px;
-    text-decoration: none;
 }
 
 /* =====================================================================
- * ANIMAÇÕES SUTIS LOW POLY (DESATIVÁVEIS)
+ * DRAWER: LISTA & DISTÂNCIAS (LOW POLY)
+ * ===================================================================== */
+.lp-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 34, 44, 0.36);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.lp-drawer-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.lp-drawer {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: 380px;
+    max-width: calc(100vw - 24px);
+    background: var(--panel-bg-solid);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-drawer.is-open {
+    transform: translateX(0);
+}
+
+.lp-drawer-header {
+    padding: 14px 16px;
+    border-bottom: 1.5px solid rgba(36, 44, 48, 0.10);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.lp-drawer-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.lp-drawer-filters {
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid rgba(36, 44, 48, 0.08);
+}
+
+.lp-drawer-filters .geo-input,
+.lp-drawer-filters .geo-select {
+    flex: 1;
+    width: auto;
+    max-width: none;
+}
+
+.lp-drawer-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.lp-city-row {
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(36, 44, 48, 0.12);
+    background: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.lp-city-row:hover {
+    background: var(--beige);
+    border-color: var(--green-deep);
+}
+
+.lp-city-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.lp-city-region {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+}
+
+.lp-city-dist {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--terracotta-dark);
+    background: rgba(200, 100, 59, 0.12);
+    padding: 3px 8px;
+    border-radius: 7px;
+    white-space: nowrap;
+}
+
+/* =====================================================================
+ * MODAL: CALCULADORA DE VIAGEM (LOW POLY)
+ * ===================================================================== */
+.lp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 34, 44, 0.44);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.lp-modal-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.lp-modal {
+    width: 420px;
+    max-width: 100%;
+    background: var(--panel-bg-solid);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    padding: 18px;
+}
+
+.lp-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.lp-modal-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 800;
+}
+
+.lp-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.lp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lp-field.full {
+    grid-column: 1 / -1;
+}
+
+.lp-field label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+
+.lp-field .geo-input,
+.lp-field .geo-select {
+    width: 100%;
+    max-width: none;
+    height: 36px;
+}
+
+.lp-check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lp-calc-results {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.lp-stat-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(36, 44, 48, 0.12);
+}
+
+.lp-stat-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+}
+
+.lp-stat-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--green-deep);
+    margin-top: 2px;
+}
+
+/* =====================================================================
+ * ANIMAÇÕES LOW POLY (DESATIVÁVEIS)
  * ===================================================================== */
 @keyframes lpFloatSlow {
     0%, 100% { transform: translateY(0px); }
@@ -588,6 +883,11 @@ body::before {
     to { stroke-dashoffset: -36; }
 }
 
+@keyframes lpStarTwinkle {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+}
+
 .lp-anim-float { animation: lpFloatSlow 4.8s ease-in-out infinite; }
 .lp-anim-sea-bob { animation: lpSeaBob 4.4s ease-in-out infinite; }
 .lp-anim-sea-wave { animation: lpSeaWave 5.2s ease-in-out infinite; }
@@ -598,6 +898,7 @@ body::before {
 .lp-anim-animal { animation: lpAnimalBob 3.2s ease-in-out infinite; }
 .lp-anim-butterfly { animation: lpButterflyFlutter 0.75s ease-in-out infinite; }
 .lp-route-dash { animation: lpRouteFlow 1.6s linear infinite; }
+.lp-star { animation: lpStarTwinkle 3s ease-in-out infinite; }
 
 body.no-decor .lp-decor-optional {
     display: none;
@@ -619,38 +920,39 @@ body.no-decor .lp-anim-butterfly {
  * RESPONSIVIDADE MOBILE
  * ===================================================================== */
 @media (max-width: 768px) {
-    .hud-brand {
-        top: 10px;
-        left: 10px;
-        padding: 8px 11px;
+    .lp-topbar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+    }
+
+    .lp-header-card {
+        padding: 8px 10px;
     }
 
     .brand-title {
         font-size: 13.5px;
     }
 
-    .hud-search {
-        top: auto;
-        bottom: 12px;
-        left: 10px;
-        right: auto;
-        flex-direction: column;
-        align-items: stretch;
-        width: calc(100vw - 146px);
-        max-width: 240px;
+    .lp-btn-text {
+        display: none;
     }
 
-    .geo-input,
+    .lp-subbar {
+        justify-content: flex-start;
+    }
+
+    .geo-input {
+        width: 135px;
+    }
+
     .geo-select {
-        width: 100%;
-        max-width: none;
-        height: 32px;
-        font-size: 12px;
+        max-width: 135px;
     }
 
     .hud-controls {
-        right: 10px;
-        bottom: 12px;
+        right: 8px;
+        bottom: 10px;
         padding: 6px;
     }
 
@@ -659,8 +961,8 @@ body.no-decor .lp-anim-butterfly {
     }
 
     .hud-detail {
-        left: 10px;
-        bottom: 102px;
-        width: calc(100vw - 20px);
+        left: 8px;
+        bottom: 100px;
+        width: calc(100vw - 16px);
     }
 }

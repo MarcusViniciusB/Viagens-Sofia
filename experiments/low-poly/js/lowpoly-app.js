@@ -39,6 +39,32 @@
     const detailClose = document.getElementById("detail-close");
     const detailFocusBtn = document.getElementById("detail-focus-btn");
     const detailMapsLink = document.getElementById("detail-maps-link");
+    const btnToggleNight = document.getElementById("btn-toggle-night");
+    const nightIcon = document.getElementById("night-icon");
+    const nightSkyGroup = document.getElementById("lp-night-sky");
+
+    const btnOpenList = document.getElementById("btn-open-list");
+    const btnCloseList = document.getElementById("btn-close-list");
+    const drawerBackdrop = document.getElementById("lp-drawer-backdrop");
+    const listDrawer = document.getElementById("lp-list-drawer");
+    const drawerSearch = document.getElementById("drawer-search");
+    const drawerSort = document.getElementById("drawer-sort");
+    const drawerCityList = document.getElementById("drawer-city-list");
+
+    const btnOpenCalc = document.getElementById("btn-open-calc");
+    const btnCloseCalc = document.getElementById("btn-close-calc");
+    const calcBackdrop = document.getElementById("lp-calc-backdrop");
+    const calcDest = document.getElementById("calc-dest");
+    const calcKm = document.getElementById("calc-km");
+    const calcKml = document.getElementById("calc-kml");
+    const calcPrice = document.getElementById("calc-price");
+    const calcRoundtrip = document.getElementById("calc-roundtrip");
+    const calcResKm = document.getElementById("calc-res-km");
+    const calcResTime = document.getElementById("calc-res-time");
+    const calcResLiters = document.getElementById("calc-res-liters");
+    const calcResCost = document.getElementById("calc-res-cost");
+
+    let isNight = false;
 
     // Estado da câmera e filtros (apenas em memória)
     let is25D = true;
@@ -526,6 +552,104 @@
         });
     }
 
+    function toggleNightMode() {
+        isNight = !isNight;
+        document.body.classList.toggle("lp-night", isNight);
+        if (btnToggleNight) btnToggleNight.classList.toggle("is-active", isNight);
+        if (nightIcon) nightIcon.textContent = isNight ? "🌙" : "☀️";
+        if (nightSkyGroup) nightSkyGroup.style.display = isNight ? "" : "none";
+    }
+
+    function openListDrawer() {
+        renderDrawerList();
+        drawerBackdrop.classList.add("is-open");
+        listDrawer.classList.add("is-open");
+    }
+
+    function closeListDrawer() {
+        drawerBackdrop.classList.remove("is-open");
+        listDrawer.classList.remove("is-open");
+    }
+
+    function renderDrawerList() {
+        const term = (drawerSearch.value || "").trim().toLowerCase();
+        const sortBy = drawerSort.value || "dist";
+        const items = places
+            .filter((p) => !term || p.name.toLowerCase().includes(term) || p.region.toLowerCase().includes(term))
+            .sort((a, b) => sortBy === "name" ? a.name.localeCompare(b.name, "pt-BR") : a.distBH - b.distBH);
+
+        const frag = document.createDocumentFragment();
+        items.forEach((p) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lp-city-row";
+            const distText = p.distBH === 0 ? "Capital" : `${p.distBH} km`;
+            btn.innerHTML = `
+                <div>
+                    <div class="lp-city-name">${p.name}</div>
+                    <div class="lp-city-region">${p.region}</div>
+                </div>
+                <span class="lp-city-dist">${distText}</span>
+            `;
+            btn.addEventListener("click", () => {
+                closeListDrawer();
+                selectPlace(p.id);
+                focusCoordinates(p.x, p.y, Math.max(zoom, 1.9));
+            });
+            frag.appendChild(btn);
+        });
+        drawerCityList.innerHTML = "";
+        drawerCityList.appendChild(frag);
+    }
+
+    function populateCalculator() {
+        const sorted = places.filter((p) => p.distBH > 0).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+        sorted.forEach((p) => {
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.distBH} km)`;
+            if (p.id === "ouro-preto") opt.selected = true;
+            calcDest.appendChild(opt);
+        });
+        const initial = places.find((p) => p.id === calcDest.value);
+        if (initial) calcKm.value = initial.distBH;
+        updateCalculator();
+    }
+
+    function updateCalculator() {
+        const baseKm = Math.max(0, parseFloat(calcKm.value) || 0);
+        const kml = Math.max(1, parseFloat(calcKml.value) || 12);
+        const price = Math.max(0, parseFloat(calcPrice.value) || 0);
+        const mult = calcRoundtrip.checked ? 2 : 1;
+
+        const totalKm = Math.round(baseKm * mult);
+        const totalHours = totalKm / 78;
+        const hrs = Math.floor(totalHours);
+        const mins = Math.round((totalHours - hrs) * 60);
+        const liters = totalKm / kml;
+        const cost = liters * price;
+
+        calcResKm.textContent = `${totalKm} km`;
+        calcResTime.textContent = hrs > 0 ? `~${hrs}h ${mins}min` : `~${mins}min`;
+        calcResLiters.textContent = `${liters.toFixed(1).replace(".", ",")} L`;
+        calcResCost.textContent = `R$ ${cost.toFixed(2).replace(".", ",")}`;
+    }
+
+    function openCalcModal() {
+        if (selectedPlaceId) {
+            const sel = places.find((p) => p.id === selectedPlaceId && p.distBH > 0);
+            if (sel) {
+                calcDest.value = sel.id;
+                calcKm.value = sel.distBH;
+            }
+        }
+        updateCalculator();
+        calcBackdrop.classList.add("is-open");
+    }
+
+    function closeCalcModal() {
+        calcBackdrop.classList.remove("is-open");
+    }
     function bindEvents() {
         // Pointer pan & pinch-zoom
         viewport.addEventListener("pointerdown", (e) => {
@@ -619,6 +743,27 @@
 
         btnToggle25D.addEventListener("click", toggle25D);
         btnToggleDecor.addEventListener("click", toggleDecor);
+        btnToggleNight.addEventListener("click", toggleNightMode);
+        btnOpenList.addEventListener("click", openListDrawer);
+        btnCloseList.addEventListener("click", closeListDrawer);
+        drawerBackdrop.addEventListener("click", closeListDrawer);
+        drawerSearch.addEventListener("input", renderDrawerList);
+        drawerSort.addEventListener("change", renderDrawerList);
+
+        btnOpenCalc.addEventListener("click", openCalcModal);
+        btnCloseCalc.addEventListener("click", closeCalcModal);
+        calcBackdrop.addEventListener("click", (e) => {
+            if (e.target === calcBackdrop) closeCalcModal();
+        });
+        calcDest.addEventListener("change", () => {
+            const p = places.find((item) => item.id === calcDest.value);
+            if (p) calcKm.value = p.distBH;
+            updateCalculator();
+        });
+        [calcKm, calcKml, calcPrice, calcRoundtrip].forEach((el) => {
+            el.addEventListener("input", updateCalculator);
+            el.addEventListener("change", updateCalculator);
+        });
 
         searchInput.addEventListener("input", (e) => {
             searchTerm = e.target.value;
@@ -653,8 +798,10 @@
         });
 
         window.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && selectedPlaceId) {
-                selectPlace(null);
+            if (e.key === "Escape") {
+                closeListDrawer();
+                closeCalcModal();
+                if (selectedPlaceId) selectPlace(null);
             }
         });
 
@@ -666,6 +813,7 @@
             window.initLowPolyTerrain(places);
         }
         populateRegionFilter();
+        populateCalculator();
         zoom = computeInitialZoom();
         buildPinElements();
         bindEvents();
