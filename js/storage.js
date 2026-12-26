@@ -23,6 +23,7 @@ function updateCurrentMapHeader() {
 }
 
 function loadMapsListFromLocal() {
+    if (isTempSession) return;
     try {
         const raw = localStorage.getItem(MAPS_LIST_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : null;
@@ -45,6 +46,7 @@ function loadMapsListFromLocal() {
 }
 
 function saveMapsListToLocal() {
+    if (isTempSession) return;
     try {
         localStorage.setItem(MAPS_LIST_STORAGE_KEY, JSON.stringify(mapsList));
         localStorage.setItem(ACTIVE_MAP_STORAGE_KEY, currentMapId);
@@ -74,6 +76,7 @@ function initDefaultPlaces() {
 }
 
 function loadFromLocalCache() {
+    if (isTempSession) return;
     try {
         const raw = localStorage.getItem(getCurrentMapCacheKey(currentMapId));
         if (!raw) return;
@@ -106,6 +109,7 @@ function loadFromLocalCache() {
 }
 
 function saveToLocalCache() {
+    if (isTempSession) return;
     try {
         const serialized = Array.from(placesMap.values()).filter(p =>
             p.isCustom ||
@@ -142,7 +146,7 @@ function switchMap(mapId) {
         window.refreshRetrospectiveIfOpen();
     }
 
-    if (typeof window.NossoMapaAssinarMapa === "function") {
+    if (!isTempSession && typeof window.NossoMapaAssinarMapa === "function") {
         window.NossoMapaAssinarMapa(currentMapId);
     }
 }
@@ -202,10 +206,10 @@ function renderMapsModalList() {
                 const removedName = meta.name;
                 mapsList = mapsList.filter(m => m.id !== meta.id);
                 try {
-                    localStorage.removeItem(getCurrentMapCacheKey(meta.id));
-                    localStorage.removeItem(getCurrentBudgetsCacheKey(meta.id));
+                    if (!isTempSession) localStorage.removeItem(getCurrentMapCacheKey(meta.id));
+                    if (!isTempSession) localStorage.removeItem(getCurrentBudgetsCacheKey(meta.id));
                 } catch (_) {}
-                if (typeof window.NossoMapaExcluirMapaNuvem === "function") {
+                if (!isTempSession && typeof window.NossoMapaExcluirMapaNuvem === "function") {
                     window.NossoMapaExcluirMapaNuvem(meta.id);
                 }
                 if (currentMapId === meta.id) {
@@ -258,7 +262,7 @@ document.getElementById("create-map-form").addEventListener("submit", (e) => {
     const newMeta = { id, name, emoji, description, createdAt: Date.now() };
     mapsList.push(newMeta);
     saveMapsListToLocal();
-    if (typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
+    if (!isTempSession && typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
         window.NossoMapaSalvarMapaMetaNuvem(newMeta);
     }
     document.getElementById("create-map-form").reset();
@@ -282,7 +286,7 @@ document.getElementById("rename-map-form").addEventListener("submit", (e) => {
     saveMapsListToLocal();
     updateCurrentMapHeader();
     renderMapsModalList();
-    if (typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
+    if (!isTempSession && typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
         window.NossoMapaSalvarMapaMetaNuvem(meta);
     }
     closeRenameMapModal();
@@ -293,6 +297,7 @@ document.getElementById("rename-map-form").addEventListener("submit", (e) => {
 // PONTE DESACOPLADA COM A NUVEM (FIREBASE OPCIONAL)
 // =====================================================================
 function savePlaceToCloud(place) {
+    if (isTempSession) return;
     saveToLocalCache();
     showSaveIndicator();
     const payload = {
@@ -318,6 +323,7 @@ function savePlaceToCloud(place) {
 }
 
 function deletePlaceFromCloud(placeId) {
+    if (isTempSession) return;
     saveToLocalCache();
     if (typeof window.NossoMapaExcluirNuvem === "function") {
         window.NossoMapaExcluirNuvem(currentMapId, placeId);
@@ -326,6 +332,7 @@ function deletePlaceFromCloud(placeId) {
 
 // Persistência local e na nuvem dos orçamentos de viagem (isolados por mapa)
 function loadBudgetsFromLocalCache() {
+    if (isTempSession) { budgetsMap.clear(); return; }
     budgetsMap.clear();
     try {
         const raw = localStorage.getItem(getCurrentBudgetsCacheKey(currentMapId));
@@ -343,6 +350,7 @@ function loadBudgetsFromLocalCache() {
 }
 
 function saveBudgetsToLocalCache() {
+    if (isTempSession) return;
     try {
         const serialized = Array.from(budgetsMap.values());
         localStorage.setItem(getCurrentBudgetsCacheKey(currentMapId), JSON.stringify(serialized));
@@ -352,6 +360,7 @@ function saveBudgetsToLocalCache() {
 }
 
 function saveBudgetToCloud(budget) {
+    if (isTempSession) return;
     saveBudgetsToLocalCache();
     if (typeof window.NossoMapaSalvarOrcamentoNuvem === "function") {
         window.NossoMapaSalvarOrcamentoNuvem(currentMapId, budget.id, budget);
@@ -359,6 +368,7 @@ function saveBudgetToCloud(budget) {
 }
 
 function deleteBudgetFromCloud(budgetId) {
+    if (isTempSession) return;
     saveBudgetsToLocalCache();
     if (typeof window.NossoMapaExcluirOrcamentoNuvem === "function") {
         window.NossoMapaExcluirOrcamentoNuvem(currentMapId, budgetId);
@@ -370,6 +380,7 @@ window.NossoMapa = {
     getCurrentMapId: () => currentMapId,
     getMapsList: () => mapsList,
     aplicarListaMapasNuvem(listaNuvem) {
+        if (isTempSession) return;
         if (!Array.isArray(listaNuvem) || listaNuvem.length === 0) return;
         mapsList = listaNuvem;
         if (!mapsList.some(m => m.id === currentMapId)) {
@@ -382,6 +393,7 @@ window.NossoMapa = {
         }
     },
     aplicarDadosNuvem(mapId, mudancas) {
+        if (isTempSession) return;
         if (mapId !== currentMapId || !Array.isArray(mudancas)) return;
         mudancas.forEach(({ type, id, data }) => {
             if (type === "removed") {
@@ -424,6 +436,7 @@ window.NossoMapa = {
         }
     },
     aplicarOrcamentosNuvem(mapId, mudancas) {
+        if (isTempSession) return;
         if (mapId !== currentMapId || !Array.isArray(mudancas)) return;
         mudancas.forEach(({ type, id, data }) => {
             if (type === "removed") {
@@ -441,3 +454,52 @@ window.NossoMapa = {
         }
     }
 };
+
+
+function enterTempMode() {
+    isTempSession = true;
+    closePanel();
+    mapsList = [{
+        id: "temp-demo",
+        name: "Modo Temporário",
+        emoji: "👀",
+        description: "Sessão de demonstração (nada é salvo)"
+    }];
+    currentMapId = "temp-demo";
+    updateCurrentMapHeader();
+    resetPlacesToDefault();
+    budgetsMap.clear();
+    renderMarkers();
+    renderCityList();
+    updateStats();
+    renderMapsModalList();
+    if (typeof onMapSwitchedCalculator === "function") {
+        onMapSwitchedCalculator();
+    }
+    if (typeof window.refreshRetrospectiveIfOpen === "function") {
+        window.refreshRetrospectiveIfOpen();
+    }
+    setSyncBadge("temp");
+}
+
+function exitTempMode() {
+    isTempSession = false;
+    closePanel();
+    loadMapsListFromLocal();
+    initDefaultPlaces();
+    loadBudgetsFromLocalCache();
+    renderMarkers();
+    renderCityList();
+    updateStats();
+    renderMapsModalList();
+    if (typeof onMapSwitchedCalculator === "function") {
+        onMapSwitchedCalculator();
+    }
+    if (typeof window.refreshRetrospectiveIfOpen === "function") {
+        window.refreshRetrospectiveIfOpen();
+    }
+    setSyncBadge("local");
+    if (typeof window.NossoMapaSincronizarTudo === "function") {
+        window.NossoMapaSincronizarTudo();
+    }
+}

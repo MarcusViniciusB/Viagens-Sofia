@@ -127,6 +127,7 @@
                 });
             };
 
+            let latestCloudMapsList = null;
             // Ouve a lista de mapas em tempo real
             onSnapshot(collection(db, MAPS_COLLECTION), (snapshot) => {
                 if (snapshot.empty) {
@@ -136,6 +137,7 @@
                 } else {
                     const lista = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     lista.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    latestCloudMapsList = lista;
                     window.NossoMapa?.aplicarListaMapasNuvem(lista);
                 }
                 window.NossoMapa?.setSyncBadge("synced");
@@ -143,6 +145,14 @@
                 console.warn("Firestore offline/bloqueado ao ler mapas_lista:", err);
                 window.NossoMapa?.setSyncBadge("local");
             });
+
+            window.NossoMapaSincronizarTudo = () => {
+                if (latestCloudMapsList) {
+                    window.NossoMapa?.aplicarListaMapasNuvem(latestCloudMapsList);
+                }
+                const id = window.NossoMapa?.getCurrentMapId();
+                if (id) window.NossoMapaAssinarMapa(id);
+            };
 
             // Assina imediatamente o mapa ativo
             const activeId = window.NossoMapa?.getCurrentMapId();

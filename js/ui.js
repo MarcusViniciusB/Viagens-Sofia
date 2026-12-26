@@ -21,7 +21,19 @@ function initAuthGate() {
     form.addEventListener("submit", (e) => {
         e.preventDefault();
         const typed = input.value.trim();
-        if (AUTH_PASSWORDS.includes(typed)) {
+        if (typed === TEMP_AUTH_PASSWORD) {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            if (typeof enterTempMode === "function") enterTempMode();
+            errEl.classList.add("hidden");
+            overlay.classList.add("hidden");
+            input.value = "";
+            showToast("👀 Modo temporário ativado — nada será salvo!");
+        } else if (AUTH_PASSWORDS.includes(typed)) {
+            if (isTempSession && typeof exitTempMode === "function") {
+                exitTempMode();
+            } else {
+                isTempSession = false;
+            }
             localStorage.setItem(AUTH_STORAGE_KEY, "true");
             errEl.classList.add("hidden");
             overlay.classList.add("hidden");
@@ -42,6 +54,15 @@ function initAuthGate() {
         closeListDrawer();
         closeMapsModal();
         if (typeof closeCalculatorModal === "function") closeCalculatorModal();
+        if (isTempSession) {
+            isTempSession = false;
+            if (typeof exitTempMode === "function") exitTempMode();
+        }
+        const retroModal = document.getElementById("retrospective-modal");
+        if (retroModal) {
+            retroModal.classList.add("hidden");
+            retroModal.classList.remove("flex");
+        }
         overlay.classList.remove("hidden");
         input.value = "";
         errEl.classList.add("hidden");
@@ -199,6 +220,13 @@ function setSyncBadge(state) {
     const headerBadge = document.getElementById("header-sync-badge");
     const syncDot = document.getElementById("sync-dot");
     const syncText = document.getElementById("sync-text");
+
+    if (isTempSession || state === "temp") {
+        if (headerBadge) headerBadge.innerHTML = `<span>👀</span><span>Modo Temporário</span>`;
+        if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-ouro";
+        if (syncText) syncText.textContent = "Modo Temporário (não salva)";
+        return;
+    }
 
     if (state === "synced") {
         if (headerBadge) headerBadge.innerHTML = `<span>🟢</span><span>Sincronizado</span>`;

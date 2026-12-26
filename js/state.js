@@ -8,6 +8,7 @@ let activeFilter = "all";
 let searchQuery = "";
 let currentSort = "distance-asc";
 let is25D = true;
+let isTempSession = false;
 let isAddMode = false;
 let pendingCoords = null;
 let selectedNewIcon = "mountain";
