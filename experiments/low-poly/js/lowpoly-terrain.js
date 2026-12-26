@@ -117,13 +117,19 @@
         }
 
         const lightDir = { x: -0.58, y: -0.64, z: 0.50 };
-        const frag = document.createDocumentFragment();
+        const scale = 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = 1000 * scale;
+        canvas.height = 800 * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+        ctx.lineWidth = 0.8;
+        ctx.lineJoin = "round";
 
         function addTriangle(p1, p2, p3) {
             const cx = (p1.x + p2.x + p3.x) / 3;
             const cy = (p1.y + p2.y + p3.y) / 3;
 
-            // Normal do triângulo no espaço 3D
             const ux = p2.x - p1.x;
             const uy = p2.y - p1.y;
             const uz = p2.z - p1.z;
@@ -149,14 +155,15 @@
             const baseHex = pickBiomeColor(cx, cy, rng);
             const fill = shadeHex(baseHex, shade);
 
-            const poly = createSvgEl("polygon", {
-                points: `${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)} ${p3.x.toFixed(1)},${p3.y.toFixed(1)}`,
-                fill,
-                stroke: fill,
-                "stroke-width": "0.7",
-                "stroke-linejoin": "round"
-            });
-            frag.appendChild(poly);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = fill;
+            ctx.fill();
+            ctx.stroke();
         }
 
         for (let r = 0; r < rows; r++) {
@@ -176,7 +183,16 @@
             }
         }
 
-        container.appendChild(frag);
+        const dataUrl = canvas.toDataURL("image/png");
+        const img = createSvgEl("image", {
+            x: "0",
+            y: "0",
+            width: "1000",
+            height: "800",
+            preserveAspectRatio: "none",
+            href: dataUrl
+        });
+        container.appendChild(img);
     }
 
     // Verifica se uma coordenada SVG está muito próxima de um destino para não encobrir nomes
