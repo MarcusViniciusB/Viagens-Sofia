@@ -265,6 +265,53 @@ document.getElementById("btn-open-list").addEventListener("click", () => {
 document.getElementById("btn-close-list").addEventListener("click", closeListDrawer);
 document.getElementById("btn-close-panel").addEventListener("click", closePanel);
 
+// Minimizar / abrir barra superior (header)
+const HEADER_MINIMIZED_STORAGE_KEY = "nosso_mapa_header_minimized_v1";
+
+function setHeaderMinimized(minimized, persist = true) {
+    const headerBar = document.getElementById("header-main-bar");
+    const toggleBtn = document.getElementById("btn-toggle-header");
+    if (!headerBar || !toggleBtn) return;
+
+    const iconEl = document.getElementById("header-toggle-icon");
+    const labelEl = document.getElementById("header-toggle-label");
+    const isMin = Boolean(minimized);
+
+    headerBar.classList.toggle("hidden", isMin);
+    toggleBtn.setAttribute("aria-expanded", String(!isMin));
+    toggleBtn.title = isMin ? "Abrir barra superior" : "Minimizar barra superior";
+    toggleBtn.classList.toggle("bg-ouro", isMin);
+    toggleBtn.classList.toggle("bg-creme", !isMin);
+
+    if (iconEl) iconEl.textContent = isMin ? "▼" : "▲";
+    if (labelEl) {
+        labelEl.textContent = isMin ? "Abrir barra" : "Minimizar";
+        labelEl.classList.toggle("hidden", !isMin);
+        labelEl.classList.toggle("sm:inline", !isMin);
+    }
+
+    if (persist) {
+        try {
+            localStorage.setItem(HEADER_MINIMIZED_STORAGE_KEY, isMin ? "1" : "0");
+        } catch {}
+    }
+}
+
+const btnToggleHeader = document.getElementById("btn-toggle-header");
+if (btnToggleHeader) {
+    btnToggleHeader.addEventListener("click", () => {
+        const headerBar = document.getElementById("header-main-bar");
+        const currentlyMinimized = headerBar ? headerBar.classList.contains("hidden") : false;
+        setHeaderMinimized(!currentlyMinimized, true);
+    });
+}
+
+try {
+    if (localStorage.getItem(HEADER_MINIMIZED_STORAGE_KEY) === "1") {
+        setHeaderMinimized(true, false);
+    }
+} catch {}
+
 // Busca, ordenação e filtros
 let searchListDebounce = null;
 document.getElementById("search-input").addEventListener("input", (e) => {
