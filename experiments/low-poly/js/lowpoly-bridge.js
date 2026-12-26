@@ -1,0 +1,45 @@
+// =====================================================================
+// PONTE LOW POLY 3D <-> MOTOR COMPARTILHADO DO PROJETO
+// Inicializa a maquete Low Poly 3D sobre o estado/Firebase compartilhado
+// =====================================================================
+
+(function () {
+    function bootLowPolyBridge() {
+        const places = typeof INITIAL_PLACES !== "undefined" ? INITIAL_PLACES : [];
+        if (typeof window.initLowPolyTerrain === "function") {
+            window.initLowPolyTerrain(places);
+        }
+
+        // Garante que o zoom com a roda do mouse funcione mesmo com o cursor sobre um pino/cluster
+        const viewportEl = document.getElementById("viewport");
+        const pinsLayerEl = document.getElementById("pins-layer");
+        if (viewportEl && pinsLayerEl) {
+            window.addEventListener("wheel", (e) => {
+                if (e.target && pinsLayerEl.contains(e.target)) {
+                    const cloned = new WheelEvent("wheel", {
+                        deltaX: e.deltaX,
+                        deltaY: e.deltaY,
+                        deltaZ: e.deltaZ,
+                        deltaMode: e.deltaMode,
+                        clientX: e.clientX,
+                        clientY: e.clientY,
+                        ctrlKey: e.ctrlKey,
+                        shiftKey: e.shiftKey,
+                        altKey: e.altKey,
+                        metaKey: e.metaKey,
+                        bubbles: false,
+                        cancelable: true
+                    });
+                    e.preventDefault();
+                    viewportEl.dispatchEvent(cloned);
+                }
+            }, { passive: false });
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootLowPolyBridge);
+    } else {
+        bootLowPolyBridge();
+    }
+})();

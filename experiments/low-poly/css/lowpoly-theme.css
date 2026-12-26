@@ -1,0 +1,173 @@
+/* =====================================================================
+ * TEMA VISUAL LOW POLY 3D PARA A INTERFACE COMPARTILHADA
+ * Sobrepõe o estilo cartoon com estética geométrica, moderna e facetada.
+ * ===================================================================== */
+
+:root {
+    --lp-ink: #242C30;
+    --lp-green: #2B6A4A;
+    --lp-green-mid: #539E58;
+    --lp-terracotta: #C8643B;
+    --lp-terracotta-dark: #9B4726;
+    --lp-beige: #F8F4ED;
+    --lp-beige-deep: #EFE6D8;
+    --lp-gold: #E9B44C;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif !important;
+    background: radial-gradient(circle at 50% 42%, #6BD3F0 0%, #44B8DF 55%, #2B9AC4 100%) !important;
+}
+
+body.night-mode {
+    background: radial-gradient(circle at 50% 42%, #1C3557 0%, #102138 55%, #091322 100%) !important;
+}
+
+/* Grade geométrica sutil no oceano */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+    z-index: 0;
+}
+
+/* Cards e botões com estética Low Poly (bordas suaves, menos contorno preto grosso) */
+.cartoon-card {
+    background: rgba(248, 244, 237, 0.93) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(36, 44, 48, 0.16) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 28px rgba(36, 44, 48, 0.15) !important;
+}
+
+.cartoon-btn-sm {
+    border: 1.5px solid rgba(36, 44, 48, 0.18) !important;
+    border-radius: 9px !important;
+    box-shadow: 0 2px 0 rgba(36, 44, 48, 0.16) !important;
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease !important;
+}
+
+.cartoon-btn-sm:hover {
+    filter: brightness(0.97);
+}
+
+.cartoon-btn-sm:active {
+    transform: translateY(1px) !important;
+    box-shadow: 0 1px 0 rgba(36, 44, 48, 0.16) !important;
+}
+
+/* Pinos 3D Low Poly */
+.city-pin-visual svg {
+    filter: drop-shadow(0 5px 5px rgba(36, 44, 48, 0.22));
+    transition: transform 0.16s ease;
+}
+
+.city-pin:hover .city-pin-visual svg,
+.city-pin.selected .city-pin-visual svg {
+    transform: translateY(-3px) scale(1.08);
+}
+
+.city-pin-label {
+    background: rgba(248, 244, 237, 0.94) !important;
+    border: 1.5px solid rgba(36, 44, 48, 0.22) !important;
+    border-radius: 7px !important;
+    box-shadow: 0 2px 6px rgba(36, 44, 48, 0.14) !important;
+    color: var(--lp-ink) !important;
+}
+
+body.night-mode .city-pin-label {
+    background: rgba(20, 34, 54, 0.92) !important;
+    color: #F5EFE6 !important;
+    border-color: rgba(233, 180, 76, 0.35) !important;
+}
+
+.city-pin.selected .city-pin-label {
+    background: var(--lp-ink) !important;
+    color: #FFFFFF !important;
+    border-color: var(--lp-ink) !important;
+}
+
+.pin-cluster-badge {
+    border: 2px solid var(--lp-green) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 0 var(--lp-green), 0 6px 14px rgba(36, 44, 48, 0.2) !important;
+}
+
+/* Modo Noturno na maquete Low Poly */
+body.night-mode #lp-surface-group {
+    filter: brightness(0.84) saturate(0.92);
+}
+
+/* Animações Low Poly */
+@keyframes lpFloatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes lpSeaBob {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-3.5px) rotate(1.6deg); }
+}
+
+@keyframes lpSeaWave {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(8px); }
+}
+
+@keyframes lpSeaFoam {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -84; }
+}
+
+@keyframes lpRiverFlow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -60; }
+}
+
+@keyframes lpCloudDrift {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(14px); }
+}
+
+@keyframes lpWindmillSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes lpAnimalBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-1.8px); }
+}
+
+@keyframes lpButterflyFlutter {
+    0%, 100% { transform: scaleX(1) translateY(0px); }
+    50% { transform: scaleX(0.68) translateY(-2.5px); }
+}
+
+@keyframes lpRouteFlow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -36; }
+}
+
+@keyframes lpStarTwinkle {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+}
+
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-float { animation: lpFloatSlow 4.8s ease-in-out infinite; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-sea-bob { animation: lpSeaBob 4.4s ease-in-out infinite; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-sea-wave { animation: lpSeaWave 5.2s ease-in-out infinite; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-sea-foam { animation: lpSeaFoam 16s linear infinite; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-river { animation: lpRiverFlow 3.6s linear infinite; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-cloud { animation: lpCloudDrift 14s ease-in-out infinite; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-windmill { animation: lpWindmillSpin 6.5s linear infinite; transform-origin: 0px -10px; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-animal { animation: lpAnimalBob 3.2s ease-in-out infinite; }
+body.fx-enabled:not(.fx-paused):not(.fx-reduced-motion) .lp-anim-butterfly { animation: lpButterflyFlutter 0.75s ease-in-out infinite; }
+.lp-route-dash { animation: lpRouteFlow 1.6s linear infinite; }
+.lp-star { animation: lpStarTwinkle 3s ease-in-out infinite; }

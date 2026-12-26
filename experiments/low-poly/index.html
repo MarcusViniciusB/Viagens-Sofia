@@ -3,407 +3,1192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Nosso Mapa de Minas · Low Poly 3D</title>
-    <link rel="stylesheet" href="css/styles.css">
-</head>
-<body>
+    <title>Nosso Mapa de Minas — Diário de Viagens</title>
 
-    <!-- INTERFACE SUPERIOR LOW POLY 3D -->
-    <header class="lp-topbar">
-        <div class="lp-header-card">
-            <div class="lp-brand-group">
-                <div class="brand-prism" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="-12 -12 24 24">
-                        <polygon points="0,-10 10,8 0,8" fill="#FAF6EE"/>
-                        <polygon points="0,-10 0,8 -10,8" fill="#DFD5C3"/>
-                        <polygon points="0,-2 4,5 -4,5" fill="#C8643B"/>
+    <!-- Tailwind CSS & Configuração -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../../js/tailwind-config.js"></script>
+
+    <!-- Google Fonts: Fredoka (Cartoon) & Nunito (Leitura) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Estilos Customizados -->
+    <link rel="stylesheet" href="../../css/styles.css?v=20261225">
+    <link rel="stylesheet" href="css/lowpoly-theme.css?v=20261226">
+</head>
+<body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
+
+    <!-- TELA DE LOGIN COM DUAS SENHAS (OVERLAY EM TELA CHEIA) -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: radial-gradient(circle at 50% 25%, #EFF9FC 0%, #D9EFF5 55%, #C4E2EB 100%);">
+        <div id="login-card" class="cartoon-card w-full max-w-sm p-6 sm:p-7 space-y-5 animate-pop text-center">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-terracota border-3 border-ink flex items-center justify-center shadow-[0_4px_0_#2D241E]">
+                <svg viewBox="0 0 36 36" class="w-10 h-10">
+                    <rect x="2" y="6" width="32" height="24" rx="4" fill="#FDF6EC" stroke="#2D241E" stroke-width="2.5"/>
+                    <polygon points="18,11 26,24 10,24" fill="#E04F3E" stroke="#2D241E" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-ink leading-tight">Nosso Mapa de Minas</h1>
+                <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Digite a senha secreta para acessar nossas viagens e memórias</p>
+            </div>
+            <form id="login-form" class="space-y-3 text-left">
+                <div>
+                    <label for="login-password" class="block text-xs font-extrabold text-ink/75 mb-1">🔑 Senha de acesso</label>
+                    <input id="login-password" type="password" autocomplete="current-password" required placeholder="Digite a senha..." class="w-full px-3.5 py-2.5 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                </div>
+                <p id="login-error" class="hidden text-xs font-extrabold text-rose-700 bg-rose-50 border-2 border-rose-300 rounded-xl px-3 py-2 text-center">
+                    Senha incorreta! Tente novamente.
+                </p>
+                <button type="submit" class="cartoon-btn w-full bg-terracota text-white py-2.5 rounded-xl text-sm font-extrabold">
+                    Entrar no Mapa 🗺️
+                </button>
+            </form>
+            <p class="text-[11px] font-bold text-ink/50">Acesso protegido • Sessão salva neste dispositivo</p>
+        </div>
+    </div>
+
+    <!-- Canvas de Confetes -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="fixed top-0 left-0 right-0 z-30 px-3 pt-3 pointer-events-none flex flex-col gap-2">
+        <div class="max-w-7xl w-full mx-auto cartoon-card px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2.5 pointer-events-auto">
+            <!-- Logo, Seletor de Mapas & Progresso -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-terracota border-2 border-ink flex items-center justify-center shadow-[0_2px_0_#2D241E] shrink-0">
+                    <svg viewBox="0 0 36 36" class="w-7 h-7">
+                        <rect x="2" y="6" width="32" height="24" rx="4" fill="#FDF6EC" stroke="#2D241E" stroke-width="2.5"/>
+                        <polygon points="18,11 26,24 10,24" fill="#E04F3E" stroke="#2D241E" stroke-width="2" stroke-linejoin="round"/>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="brand-title">Nosso Mapa de Minas</h1>
-                    <p class="brand-subtitle">
-                        <span id="places-count-badge">82 destinos</span>
-                        <span>•</span>
-                        <span>Maquete Low Poly 3D</span>
-                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold leading-tight text-ink">Mapa de Minas</h1>
+                        <button id="btn-open-maps-modal" title="Trocar ou criar novo mapa" class="cartoon-btn-sm bg-white hover:bg-ouro/25 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-ink flex items-center gap-1">
+                            <span id="current-map-emoji">❤️</span>
+                            <span id="current-map-name">Eu &amp; Sofia</span>
+                            <span class="text-[10px] text-ink/60">▾</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-ink/75 mt-0.5">
+                        <span id="progress-text">0 / 36 visitadas</span>
+                        <span class="text-terracota">•</span>
+                        <span id="wishlist-count" class="text-amber-600">⭐ 0 quero ir</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Seletor de Estilo (Cartoon <-> Low Poly 3D) -->
-            <nav class="style-switcher" aria-label="Escolher estilo do mapa">
-                <a href="../../index.html" class="style-opt" title="Usar o estilo Cartoon ilustrado">
-                    <span>🎨</span>
-                    <span>Cartoon</span>
-                </a>
-                <span class="style-opt is-current" aria-current="page">
-                    <span>⛰️</span>
-                    <span>Low Poly 3D</span>
-                </span>
-            </nav>
+            <!-- Barra de Progresso -->
+            <div class="hidden lg:flex flex-col w-40">
+                <div class="flex justify-between text-[11px] font-extrabold text-ink/70 mb-1">
+                    <span>EXPLORAÇÃO</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-3 bg-white border-2 border-ink rounded-full overflow-hidden p-0.5">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-serra to-ouro rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
 
             <!-- Ações Principais -->
-            <div class="lp-header-actions">
-                <button id="btn-open-list" class="geo-btn" type="button" title="Abrir lista de cidades e distâncias">
+            <div class="flex flex-wrap items-center gap-2 justify-end">
+                <span id="header-sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border-2 border-ink text-[11px] font-extrabold text-ink shadow-[0_2px_0_#2D241E]">
+                    <span>🟡</span>
+                    <span>Conectando...</span>
+                </span>
+
+                <button id="btn-open-list" class="cartoon-btn-sm bg-creme text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
                     <span>📋</span>
-                    <span class="lp-btn-text">Lista &amp; Distâncias</span>
+                    <span>Lista &amp; Distâncias</span>
                 </button>
-                <button id="btn-open-calc" class="geo-btn is-terracotta" type="button" title="Abrir calculadora de viagem">
+
+                <button id="btn-open-calculator" class="cartoon-btn-sm bg-serra text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
                     <span>🧮</span>
-                    <span class="lp-btn-text">Calculadora</span>
+                    <span>Calculadora</span>
                 </button>
-                <button id="btn-toggle-night" class="geo-btn" type="button" title="Alternar modo noturno">
-                    <span id="night-icon">☀️</span>
-                    <span class="lp-btn-text">Noturno</span>
+
+                <button id="btn-open-retrospective" class="cartoon-btn-sm bg-white text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span>✨</span>
+                    <span>Retrospectiva</span>
+                </button>
+
+                <button id="btn-toggle-view" class="cartoon-btn-sm bg-ouro text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span id="view-icon">🧊</span>
+                    <span id="view-label">Visão 2.5D</span>
+                </button>
+
+                <button id="btn-add-mode" class="cartoon-btn-sm bg-terracota text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span class="text-base leading-none">+</span>
+                    <span>Adicionar Lugar</span>
+                </button>
+
+                <button id="btn-logout" title="Encerrar sessão e voltar ao login" class="cartoon-btn-sm bg-white text-ink/80 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
+                    <span>🚪</span>
+                    <span class="hidden md:inline">Sair</span>
                 </button>
             </div>
         </div>
 
-        <!-- Barra rápida de busca e filtro regional -->
-        <div class="lp-subbar">
-            <div class="lp-search-pill">
-                <input id="search-input" class="geo-input" type="search" placeholder="Buscar cidade..." autocomplete="off">
-                <select id="region-select" class="geo-select" aria-label="Filtrar por região">
-                    <option value="all">Todas as regiões</option>
-                </select>
+        <!-- CONTROLES FLUTUANTES DE EFEITOS, NOTURNO & EXPLORAÇÃO (ABAIXO DO HEADER) -->
+        <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto self-start sm:ml-1">
+            <button id="btn-visual-effects" type="button" title="Ativar ou desativar melhorias visuais opcionais" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                <span id="fx-status-dot" class="w-2 h-2 rounded-full bg-serra"></span>
+                <span>✨ Efeitos visuais</span>
+            </button>
+            <button id="btn-gfx-settings" type="button" title="Configurações gráficas e desempenho" class="cartoon-btn-sm bg-creme text-ink w-8 h-8 rounded-xl text-sm font-bold flex items-center justify-center">
+                ⚙️
+            </button>
+            <button id="btn-night-mode" type="button" title="Alternar modo noturno" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                <span data-night-icon>☀️</span>
+                <span class="hidden sm:inline">Noturno</span>
+            </button>
+            <button id="btn-exploration-mode" type="button" title="Destacar cidades visitadas e neblina de exploração" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                <span>🧭</span>
+                <span class="hidden sm:inline">Exploração</span>
+            </button>
+            <div class="inline-flex items-center bg-creme border-2 border-ink rounded-xl p-0.5 shadow-[0_2px_0_#2D241E] text-xs font-extrabold gap-0.5" title="Escolher estilo visual do mapa">
+                <a id="btn-cartoon-mode" href="../../index.html" class="px-2 py-1 rounded-lg text-ink/80 hover:bg-white flex items-center gap-1 transition-colors">
+                    <span>🎨</span>
+                    <span class="hidden sm:inline">Cartoon</span>
+                </a>
+                <span class="px-2 py-1 rounded-lg bg-[#2B6A4A] text-white flex items-center gap-1">
+                    <span>⛰️</span>
+                    <span class="hidden sm:inline">Low Poly 3D</span>
+                </span>
             </div>
+        </div>
+
+        <!-- BANNER MODO ADICIONAR -->
+        <div id="add-mode-banner" class="hidden mx-auto px-4 py-2 bg-ouro border-2 border-ink rounded-full shadow-[0_3px_0_#2D241E] text-xs sm:text-sm font-extrabold flex items-center gap-3 animate-pop pointer-events-auto">
+            <span>📍 Clique em qualquer ponto do mapa de Minas para cadastrar um novo destino!</span>
+            <button id="btn-cancel-add" class="bg-white border-2 border-ink px-2.5 py-0.5 rounded-full text-xs hover:bg-rose-100">Cancelar</button>
         </div>
     </header>
 
-    <!-- Viewport Interativo de Pan & Zoom -->
-    <main id="viewport" class="zoom-far" aria-label="Mapa Low Poly 3D de Minas Gerais">
-        <div id="pan-zoom-layer">
-            <div id="map-stage">
-                <svg id="minas-lowpoly-svg" viewBox="0 0 1000 800" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
-                    <defs>
-                        <!-- Contorno oficial preservado de Minas Gerais -->
-                        <path id="mg-outline-path" d="M 380,90 C 430,70 510,65 570,84 C 625,100 685,108 735,144 C 785,180 835,230 845,290 C 852,335 825,375 802,420 C 785,452 795,500 768,542 C 740,586 712,614 675,642 C 635,672 585,682 538,702 C 490,722 448,745 395,735 C 350,726 328,684 298,654 C 265,622 242,580 215,542 C 185,502 110,492 82,456 C 58,424 92,382 135,362 C 182,340 218,320 258,282 C 295,248 310,186 335,142 C 350,115 362,98 380,90 Z"/>
-                        <clipPath id="mg-clip">
-                            <use href="#mg-outline-path"/>
-                        </clipPath>
+    <!-- ÁREA PRINCIPAL DO MAPA -->
+    <main class="relative flex-1 w-full h-full overflow-hidden">
 
-                        <!-- Gradientes da Base 3D (Terra + Rocha) -->
-                        <linearGradient id="lpSoilLayer" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#D4744A"/>
-                            <stop offset="55%" stop-color="#B85732"/>
-                            <stop offset="100%" stop-color="#8F3F20"/>
-                        </linearGradient>
-                        <linearGradient id="lpRockLayer" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#6B615A"/>
-                            <stop offset="50%" stop-color="#534B45"/>
-                            <stop offset="100%" stop-color="#3C3632"/>
-                        </linearGradient>
-                        <linearGradient id="lpBaseFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#79C468"/>
-                            <stop offset="100%" stop-color="#55A04C"/>
-                        </linearGradient>
-                    </defs>
+        <!-- Viewport de Pan & Zoom -->
+        <div id="viewport" class="view-25d zoom-far">
+            <div id="pan-zoom-layer">
+                <div id="map-stage">
 
-                    <!-- Céu Estrelado & Lua Geométrica (Modo Noturno) -->
-                    <g id="lp-night-sky" style="display:none" aria-hidden="true">
-                        <g transform="translate(885, 78)">
-                            <polygon points="-6,-18 8,-14 14,0 6,14 -8,16 -2,6 -2,-8" fill="#FDE68A"/>
-                        </g>
-                        <g fill="#FEF3C7">
-                            <polygon class="lp-star" points="70,62 72,67 77,69 72,71 70,76 68,71 63,69 68,67"/>
-                            <polygon class="lp-star" points="245,70 247,75 252,77 247,79 245,84 243,79 238,77 243,75"/>
-                            <polygon class="lp-star" points="620,44 622,49 627,51 622,53 620,58 618,53 613,51 618,49"/>
-                            <polygon class="lp-star" points="940,152 942,157 947,159 942,161 940,166 938,161 933,159 938,157"/>
-                            <polygon class="lp-star" points="72,592 74,597 79,599 74,601 72,606 70,601 65,599 70,597"/>
-                            <polygon class="lp-star" points="695,752 697,757 702,759 697,761 695,766 693,761 688,759 693,757"/>
-                        </g>
-                    </g>
+                    <!-- SVG DIORAMA 2.5D DE MINAS GERAIS (100% VETORIAL E OTIMIZADO PARA MOBILE) -->
+                                        <svg id="minas-svg" viewBox="0 0 1000 800" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" class="w-full h-full overflow-visible">
+                        <defs>
+                            <path id="mg-outline-path" d="M 380,90 C 430,70 510,65 570,84 C 625,100 685,108 735,144 C 785,180 835,230 845,290 C 852,335 825,375 802,420 C 785,452 795,500 768,542 C 740,586 712,614 675,642 C 635,672 585,682 538,702 C 490,722 448,745 395,735 C 350,726 328,684 298,654 C 265,622 242,580 215,542 C 185,502 110,492 82,456 C 58,424 92,382 135,362 C 182,340 218,320 258,282 C 295,248 310,186 335,142 C 350,115 362,98 380,90 Z"/>
+                            <clipPath id="mg-clip">
+                                <use href="#mg-outline-path"/>
+                            </clipPath>
+                            <radialGradient id="fog-clear-grad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="black" stop-opacity="1"/>
+                                <stop offset="62%" stop-color="black" stop-opacity="0.88"/>
+                                <stop offset="100%" stop-color="black" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="mgFogGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FDF6EC" stop-opacity="0.62"/>
+                                <stop offset="50%" stop-color="#E2F1F8" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="#CFE7F5" stop-opacity="0.62"/>
+                            </linearGradient>
+                            <mask id="exploration-fog-mask">
+                                <rect x="0" y="0" width="1000" height="800" fill="white"/>
+                                <g id="exploration-clear-spots"></g>
+                            </mask>
+                            <linearGradient id="lpSoilLayer" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#D4744A"/>
+                                <stop offset="55%" stop-color="#B85732"/>
+                                <stop offset="100%" stop-color="#8F3F20"/>
+                            </linearGradient>
+                            <linearGradient id="lpRockLayer" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6B615A"/>
+                                <stop offset="50%" stop-color="#534B45"/>
+                                <stop offset="100%" stop-color="#3C3632"/>
+                            </linearGradient>
+                            <linearGradient id="lpBaseFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#79C468"/>
+                                <stop offset="100%" stop-color="#55A04C"/>
+                            </linearGradient>
+                        </defs>
 
-                    <!-- Elementos Ambientais Externos (Mar de Minas Low Poly, Nuvens e Bússola) -->
-                    <g id="lp-ambient-outer" class="lp-decor-optional" aria-hidden="true">
-                        <!-- Halo cristalino e espuma geométrica (Mar de Minas!) -->
-                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#8CE9FA" stroke-width="68" stroke-linejoin="round" opacity="0.32"/>
-                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#B6E5F5" stroke-width="40" stroke-linejoin="round" opacity="0.46"/>
-                        <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" class="lp-anim-sea-foam" stroke="#FFFFFF" stroke-width="10" stroke-dasharray="24 18" stroke-linejoin="bevel" opacity="0.72"/>
-
-                        <!-- Ondas geométricas no mar -->
-                        <g class="lp-anim-sea-wave" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.74">
-                            <polyline points="35,235 50,226 65,235 80,226 95,235"/>
-                            <polyline points="195,95 208,87 221,95 234,87 247,95"/>
-                            <polyline points="650,42 664,34 678,42 692,34 706,42"/>
-                            <polyline points="885,220 899,212 913,220 927,212 941,220"/>
-                            <polyline points="855,485 869,477 883,485 897,477 911,485"/>
-                            <polyline points="225,742 239,734 253,742 267,734 281,742"/>
-                        </g>
-
-                        <!-- Barquinho a vela Low Poly com a bandeira de Minas Gerais -->
-                        <g transform="translate(155, 278)">
-                            <g class="lp-anim-sea-bob">
-                                <polyline points="-26,16 -13,12 0,16 13,12 26,16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="bevel"/>
-                                <polygon points="-22,2 0,2 0,14 -15,14" fill="#D97448"/>
-                                <polygon points="0,2 22,2 15,14 0,14" fill="#A84B28"/>
-                                <polygon points="-1,2 -1,-32 1,-32 1,2" fill="#242C30"/>
-                                <polygon points="1,-30 19,-14 18,-2 1,-2" fill="#FAF6EE"/>
-                                <polygon points="8,-17 13,-8 4,-8" fill="#D94A38"/>
-                                <polygon points="-1,-26 -14,-13 -14,-2 -1,-2" fill="#E9B44C"/>
-                                <polygon points="1,-32 11,-29 1,-26" fill="#D94A38"/>
+                        <!-- Céu Estrelado & Lua Geométrica (Modo Noturno) -->
+                        <g id="night-sky-stars" class="hidden" aria-hidden="true">
+                            <g transform="translate(885, 78)">
+                                <polygon points="-6,-18 8,-14 14,0 6,14 -8,16 -2,6 -2,-8" fill="#FDE68A"/>
+                            </g>
+                            <g fill="#FEF3C7">
+                                <polygon class="lp-star" points="70,62 72,67 77,69 72,71 70,76 68,71 63,69 68,67"/>
+                                <polygon class="lp-star" points="245,70 247,75 252,77 247,79 245,84 243,79 238,77 243,75"/>
+                                <polygon class="lp-star" points="620,44 622,49 627,51 622,53 620,58 618,53 613,51 618,49"/>
+                                <polygon class="lp-star" points="940,152 942,157 947,159 942,161 940,166 938,161 933,159 938,157"/>
+                                <polygon class="lp-star" points="72,592 74,597 79,599 74,601 72,606 70,601 65,599 70,597"/>
+                                <polygon class="lp-star" points="695,752 697,757 702,759 697,761 695,766 693,761 688,759 693,757"/>
                             </g>
                         </g>
 
-                        <!-- Baleia Low Poly soltando esguicho -->
-                        <g transform="translate(910, 392)">
-                            <g class="lp-anim-sea-bob">
-                                <polyline points="2,-16 -4,-27 -11,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
-                                <polyline points="2,-16 8,-27 14,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
-                                <polygon points="-20,10 -22,-2 -4,-16 0,10" fill="#4FA6DF"/>
-                                <polygon points="-4,-16 16,-10 24,2 0,10" fill="#327FB5"/>
-                                <polygon points="-12,10 0,3 18,10" fill="#DDF5FF"/>
-                                <polygon points="-20,4 -32,-10 -24,-2 -34,2 -20,9" fill="#327FB5"/>
-                                <circle cx="11" cy="-2" r="2" fill="#242C30"/>
-                                <polyline points="-26,12 -12,9 0,12 14,9 26,12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="bevel"/>
+                        <!-- Mar de Minas Low Poly, Nuvens e Rosa dos Ventos -->
+                        <g id="mar-de-minas" aria-hidden="true">
+                            <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#8CE9FA" stroke-width="68" stroke-linejoin="round" opacity="0.32"/>
+                            <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" stroke="#B6E5F5" stroke-width="40" stroke-linejoin="round" opacity="0.46"/>
+                            <use href="#mg-outline-path" transform="translate(0, 26)" fill="none" class="lp-anim-sea-foam" stroke="#FFFFFF" stroke-width="10" stroke-dasharray="24 18" stroke-linejoin="bevel" opacity="0.72"/>
+
+                            <g class="lp-anim-sea-wave" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.74">
+                                <polyline points="35,235 50,226 65,235 80,226 95,235"/>
+                                <polyline points="195,95 208,87 221,95 234,87 247,95"/>
+                                <polyline points="650,42 664,34 678,42 692,34 706,42"/>
+                                <polyline points="885,220 899,212 913,220 927,212 941,220"/>
+                                <polyline points="855,485 869,477 883,485 897,477 911,485"/>
+                                <polyline points="225,742 239,734 253,742 267,734 281,742"/>
                             </g>
-                        </g>
 
-                        <!-- Boia salva-vidas Low Poly -->
-                        <g transform="translate(868, 535)">
-                            <g class="lp-anim-sea-bob">
-                                <polygon points="-16,4 -8,-4 8,-4 16,4 8,12 -8,12" fill="#FAF6EE" stroke="#242C30" stroke-width="1.4"/>
-                                <polygon points="-7,4 -3,0 3,0 7,4 3,8 -3,8" fill="#3B9ED8"/>
-                                <polygon points="-12,-1 -5,2 -7,4 -14,2" fill="#D94A38"/>
-                                <polygon points="12,-1 5,2 7,4 14,2" fill="#D94A38"/>
-                            </g>
-                        </g>
-
-                        <!-- Nuvens Low Poly (com g interno para não conflitar com translate) -->
-                        <g transform="translate(135, 145)">
-                            <g class="lp-anim-cloud">
-                                <polygon points="-46,12 -32,-12 -8,-12 -18,12" fill="#FFFFFF"/>
-                                <polygon points="-32,-12 -8,-28 18,-12 -8,-12" fill="#F4F8FA"/>
-                                <polygon points="-18,12 -8,-12 18,-12 12,12" fill="#E3EEF3"/>
-                                <polygon points="18,-12 42,-4 46,12 12,12" fill="#D2E4EC"/>
-                            </g>
-                        </g>
-                        <g transform="translate(865, 125)">
-                            <g class="lp-anim-cloud">
-                                <polygon points="-40,10 -26,-10 0,-10 -10,10" fill="#FFFFFF"/>
-                                <polygon points="-26,-10 2,-24 24,-8 0,-10" fill="#F4F8FA"/>
-                                <polygon points="-10,10 0,-10 24,-8 18,10" fill="#E3EEF3"/>
-                                <polygon points="24,-8 44,0 40,10 18,10" fill="#D2E4EC"/>
-                            </g>
-                        </g>
-                        <g transform="translate(840, 645)">
-                            <g class="lp-anim-float">
-                                <polygon points="-36,10 -22,-8 2,-8 -8,10" fill="#FFFFFF"/>
-                                <polygon points="-22,-8 4,-20 22,-6 2,-8" fill="#F4F8FA"/>
-                                <polygon points="-8,10 2,-8 22,-6 16,10" fill="#E3EEF3"/>
-                                <polygon points="22,-6 38,2 34,10 16,10" fill="#D2E4EC"/>
-                            </g>
-                        </g>
-
-                        <!-- Rosa dos Ventos Geométrica -->
-                        <g transform="translate(115, 655)" opacity="0.88">
-                            <polygon points="0,-24 6,-6 0,0" fill="#C8643B"/>
-                            <polygon points="0,-24 -6,-6 0,0" fill="#E9B44C"/>
-                            <polygon points="24,0 6,6 0,0" fill="#2B6A4A"/>
-                            <polygon points="24,0 6,-6 0,0" fill="#539E58"/>
-                            <polygon points="0,24 -6,6 0,0" fill="#6B615A"/>
-                            <polygon points="0,24 6,6 0,0" fill="#9B8E82"/>
-                            <polygon points="-24,0 -6,-6 0,0" fill="#539E58"/>
-                            <polygon points="-24,0 -6,6 0,0" fill="#2B6A4A"/>
-                            <text x="0" y="-29" text-anchor="middle" font-size="11" font-weight="800" fill="#242C30">N</text>
-                        </g>
-                    </g>
-
-                    <!-- Base Tridimensional em Camadas (Sombra + Rocha + Terra Terracota) -->
-                    <g id="lp-3d-base">
-                        <use href="#mg-outline-path" transform="translate(16, 52)" fill="rgba(36, 44, 48, 0.08)"/>
-                        <use href="#mg-outline-path" transform="translate(9, 42)" fill="rgba(36, 44, 48, 0.16)"/>
-                        <use href="#mg-outline-path" transform="translate(0, 28)" fill="url(#lpRockLayer)" stroke="#2E3538" stroke-width="2.2" stroke-linejoin="round"/>
-                        <use href="#mg-outline-path" transform="translate(0, 14)" fill="url(#lpSoilLayer)" stroke="#5E2914" stroke-width="2.2" stroke-linejoin="round"/>
-                    </g>
-
-                    <!-- Superfície Principal de Minas Gerais -->
-                    <g id="lp-surface-group">
-                        <use href="#mg-outline-path" fill="url(#lpBaseFill)"/>
-
-                        <g clip-path="url(#mg-clip)">
-                            <g id="lp-terrain-mesh"></g>
-
-                            <!-- Rios e Represas Cristalinas Facetadas -->
-                            <g id="lp-water-layer">
-                                <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
-                                          fill="none" stroke="#9EE3FA" stroke-width="14" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.52"/>
-                                <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
-                                          fill="none" stroke="#3B9ED8" stroke-width="7.5" stroke-linejoin="bevel" stroke-linecap="round"/>
-                                <polyline class="lp-anim-river" points="312,515 342,456 378,402 406,330 434,252 454,172 480,90"
-                                          fill="none" stroke="#AEE8FF" stroke-width="2.5" stroke-dasharray="16 14" stroke-linejoin="bevel"/>
-
-                                <polyline points="210,545 262,538 310,558 362,578 418,602 475,640"
-                                          fill="none" stroke="#9EE3FA" stroke-width="11" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.46"/>
-                                <polyline points="210,545 262,538 310,558 362,578 418,602 475,640"
-                                          fill="none" stroke="#45A8DF" stroke-width="5.5" stroke-linejoin="bevel" stroke-linecap="round"/>
-                                <polyline class="lp-anim-river" points="210,545 262,538 310,558 362,578 418,602 475,640"
-                                          fill="none" stroke="#AEE8FF" stroke-width="2" stroke-dasharray="12 14" stroke-linejoin="bevel" opacity="0.75"/>
-
-                                <polyline points="560,465 620,454 694,432 795,405"
-                                          fill="none" stroke="#45A8DF" stroke-width="5" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.88"/>
-                                <polyline points="575,290 638,252 708,214 795,190"
-                                          fill="none" stroke="#45A8DF" stroke-width="4.5" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.82"/>
-
-                                <g transform="translate(348, 563) rotate(-14)">
-                                    <polygon points="-28,0 -14,-13 8,-14 28,-2 16,12 -12,13" fill="#3B9ED8"/>
-                                    <polygon points="-28,0 -14,-13 0,0 -12,13" fill="#5CC0EC"/>
-                                    <polygon points="-14,-13 8,-14 0,0" fill="#9EE6FF"/>
-                                    <polygon points="8,-14 28,-2 16,12 0,0" fill="#2E86BA"/>
-                                </g>
-
-                                <g transform="translate(368, 296) rotate(14)">
-                                    <polygon points="-24,0 -10,-11 10,-10 24,0 12,10 -12,9" fill="#3B9ED8"/>
-                                    <polygon points="-24,0 -10,-11 0,0 -12,9" fill="#5CC0EC"/>
-                                    <polygon points="-10,-11 10,-10 0,0" fill="#9EE6FF"/>
-                                    <polygon points="10,-10 24,0 12,10 0,0" fill="#2E86BA"/>
+                            <!-- Barquinho Low Poly com a bandeira de Minas Gerais -->
+                            <g transform="translate(155, 278)">
+                                <g class="lp-anim-sea-bob">
+                                    <polyline points="-26,16 -13,12 0,16 13,12 26,16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="bevel"/>
+                                    <polygon points="-22,2 0,2 0,14 -15,14" fill="#D97448"/>
+                                    <polygon points="0,2 22,2 15,14 0,14" fill="#A84B28"/>
+                                    <polygon points="-1,2 -1,-32 1,-32 1,2" fill="#242C30"/>
+                                    <polygon points="1,-30 19,-14 18,-2 1,-2" fill="#FAF6EE"/>
+                                    <polygon points="8,-17 13,-8 4,-8" fill="#D94A38"/>
+                                    <polygon points="-1,-26 -14,-13 -14,-2 -1,-2" fill="#E9B44C"/>
+                                    <polygon points="1,-32 11,-29 1,-26" fill="#D94A38"/>
                                 </g>
                             </g>
 
-                            <!-- Estradas Discretas -->
-                            <g id="lp-roads-layer" fill="none" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.72">
-                                <polyline points="546,266 526,370 486,432 536,475 504,552" stroke="#B69464" stroke-width="4.2"/>
-                                <polyline points="546,266 526,370 486,432 536,475 504,552" stroke="#EFE2C8" stroke-width="2" stroke-dasharray="7 6"/>
-                                <polyline points="486,432 390,464 348,544 308,510" stroke="#B69464" stroke-width="3.6"/>
-                                <polyline points="486,432 390,464 348,544 308,510" stroke="#EFE2C8" stroke-width="1.8" stroke-dasharray="7 6"/>
-                                <polyline points="466,542 424,634 382,700" stroke="#B69464" stroke-width="3.6"/>
-                                <polyline points="466,542 424,634 382,700" stroke="#EFE2C8" stroke-width="1.8" stroke-dasharray="7 6"/>
+                            <!-- Baleia Low Poly -->
+                            <g transform="translate(910, 392)">
+                                <g class="lp-anim-sea-bob">
+                                    <polyline points="2,-16 -4,-27 -11,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+                                    <polyline points="2,-16 8,-27 14,-26" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+                                    <polygon points="-20,10 -22,-2 -4,-16 0,10" fill="#4FA6DF"/>
+                                    <polygon points="-4,-16 16,-10 24,2 0,10" fill="#327FB5"/>
+                                    <polygon points="-12,10 0,3 18,10" fill="#DDF5FF"/>
+                                    <polygon points="-20,4 -32,-10 -24,-2 -34,2 -20,9" fill="#327FB5"/>
+                                    <circle cx="11" cy="-2" r="2" fill="#242C30"/>
+                                    <polyline points="-26,12 -12,9 0,12 14,9 26,12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="bevel"/>
+                                </g>
                             </g>
 
-                            <g id="lp-decor-layer" class="lp-decor-optional"></g>
-                        </g>
+                            <!-- Boia salva-vidas Low Poly -->
+                            <g transform="translate(868, 535)">
+                                <g class="lp-anim-sea-bob">
+                                    <polygon points="-16,4 -8,-4 8,-4 16,4 8,12 -8,12" fill="#FAF6EE" stroke="#242C30" stroke-width="1.4"/>
+                                    <polygon points="-7,4 -3,0 3,0 7,4 3,8 -3,8" fill="#3B9ED8"/>
+                                    <polygon points="-12,-1 -5,2 -7,4 -14,2" fill="#D94A38"/>
+                                    <polygon points="12,-1 5,2 7,4 14,2" fill="#D94A38"/>
+                                </g>
+                            </g>
 
-                        <use href="#mg-outline-path" fill="none" stroke="#2D5A36" stroke-width="2.6" stroke-linejoin="round" opacity="0.78"/>
+                            <!-- Nuvens Low Poly -->
+                            <g transform="translate(135, 145)">
+                                <g class="lp-anim-cloud">
+                                    <polygon points="-46,12 -32,-12 -8,-12 -18,12" fill="#FFFFFF"/>
+                                    <polygon points="-32,-12 -8,-28 18,-12 -8,-12" fill="#F4F8FA"/>
+                                    <polygon points="-18,12 -8,-12 18,-12 12,12" fill="#E3EEF3"/>
+                                    <polygon points="18,-12 42,-4 46,12 12,12" fill="#D2E4EC"/>
+                                </g>
+                            </g>
+                            <g transform="translate(865, 125)">
+                                <g class="lp-anim-cloud">
+                                    <polygon points="-40,10 -26,-10 0,-10 -10,10" fill="#FFFFFF"/>
+                                    <polygon points="-26,-10 2,-24 24,-8 0,-10" fill="#F4F8FA"/>
+                                    <polygon points="-10,10 0,-10 24,-8 18,10" fill="#E3EEF3"/>
+                                    <polygon points="24,-8 44,0 40,10 18,10" fill="#D2E4EC"/>
+                                </g>
+                            </g>
+                            <g transform="translate(840, 645)">
+                                <g class="lp-anim-float">
+                                    <polygon points="-36,10 -22,-8 2,-8 -8,10" fill="#FFFFFF"/>
+                                    <polygon points="-22,-8 4,-20 22,-6 2,-8" fill="#F4F8FA"/>
+                                    <polygon points="-8,10 2,-8 22,-6 16,10" fill="#E3EEF3"/>
+                                    <polygon points="22,-6 38,2 34,10 16,10" fill="#D2E4EC"/>
+                                </g>
+                            </g>
 
-                        <!-- Trajeto Ilustrativo + Carrinho Low Poly 3D -->
-                        <g id="lp-illustrative-route-layer" style="display:none" pointer-events="none">
-                            <path id="lp-route-glow" d="" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.62"/>
-                            <path id="lp-route-path" class="lp-route-dash" d="" fill="none" stroke="#C8643B" stroke-width="3.2" stroke-dasharray="10 8" stroke-linecap="round"/>
-                            <g id="lp-animated-car">
-                                <polygon points="-11,5 12,5 15,8 -8,8" fill="#242C30" opacity="0.24"/>
-                                <polygon points="-11,2 -11,-4 11,-4 11,2" fill="#E9B44C" stroke="#242C30" stroke-width="1.2" stroke-linejoin="round"/>
-                                <polygon points="-6,-4 -3,-9 5,-9 8,-4" fill="#AEE8FF" stroke="#242C30" stroke-width="1.1" stroke-linejoin="round"/>
-                                <polygon points="10,-3 19,-7 19,2" fill="#FEF3C7" opacity="0.55"/>
-                                <circle cx="-6" cy="2.8" r="2.5" fill="#242C30"/>
-                                <circle cx="6" cy="2.8" r="2.5" fill="#242C30"/>
+                            <!-- Rosa dos Ventos Geométrica -->
+                            <g transform="translate(115, 655)" opacity="0.88">
+                                <polygon points="0,-24 6,-6 0,0" fill="#C8643B"/>
+                                <polygon points="0,-24 -6,-6 0,0" fill="#E9B44C"/>
+                                <polygon points="24,0 6,6 0,0" fill="#2B6A4A"/>
+                                <polygon points="24,0 6,-6 0,0" fill="#539E58"/>
+                                <polygon points="0,24 -6,6 0,0" fill="#6B615A"/>
+                                <polygon points="0,24 6,6 0,0" fill="#9B8E82"/>
+                                <polygon points="-24,0 -6,-6 0,0" fill="#539E58"/>
+                                <polygon points="-24,0 -6,6 0,0" fill="#2B6A4A"/>
+                                <text x="0" y="-29" text-anchor="middle" font-size="11" font-weight="800" fill="#242C30">N</text>
                             </g>
                         </g>
-                    </g>
-                </svg>
+
+                        <!-- Base Tridimensional em Camadas (Sombra + Rocha + Terra Terracota) -->
+                        <g id="mg-3d-base">
+                            <use href="#mg-outline-path" transform="translate(16, 52)" fill="rgba(36, 44, 48, 0.08)"/>
+                            <use href="#mg-outline-path" transform="translate(9, 42)" fill="rgba(36, 44, 48, 0.16)"/>
+                            <use href="#mg-outline-path" transform="translate(0, 28)" fill="url(#lpRockLayer)" stroke="#2E3538" stroke-width="2.2" stroke-linejoin="round"/>
+                            <use href="#mg-outline-path" transform="translate(0, 14)" fill="url(#lpSoilLayer)" stroke="#5E2914" stroke-width="2.2" stroke-linejoin="round"/>
+                        </g>
+
+                        <!-- Superfície Low Poly de Minas Gerais -->
+                        <g id="lp-surface-group">
+                            <use href="#mg-outline-path" fill="url(#lpBaseFill)"/>
+                            <g clip-path="url(#mg-clip)">
+                                <g id="lp-terrain-mesh"></g>
+
+                                <!-- Rios e Represas Cristalinas Facetadas -->
+                                <g id="lp-water-layer">
+                                    <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90" fill="none" stroke="#9EE3FA" stroke-width="14" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.52"/>
+                                    <polyline points="312,515 342,456 378,402 406,330 434,252 454,172 480,90" fill="none" stroke="#3B9ED8" stroke-width="7.5" stroke-linejoin="bevel" stroke-linecap="round"/>
+                                    <polyline class="lp-anim-river" points="312,515 342,456 378,402 406,330 434,252 454,172 480,90" fill="none" stroke="#AEE8FF" stroke-width="2.5" stroke-dasharray="16 14" stroke-linejoin="bevel"/>
+
+                                    <polyline points="210,545 262,538 310,558 362,578 418,602 475,640" fill="none" stroke="#9EE3FA" stroke-width="11" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.46"/>
+                                    <polyline points="210,545 262,538 310,558 362,578 418,602 475,640" fill="none" stroke="#45A8DF" stroke-width="5.5" stroke-linejoin="bevel" stroke-linecap="round"/>
+                                    <polyline class="lp-anim-river" points="210,545 262,538 310,558 362,578 418,602 475,640" fill="none" stroke="#AEE8FF" stroke-width="2" stroke-dasharray="12 14" stroke-linejoin="bevel" opacity="0.75"/>
+
+                                    <polyline points="560,465 620,454 694,432 795,405" fill="none" stroke="#45A8DF" stroke-width="5" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.88"/>
+                                    <polyline points="575,290 638,252 708,214 795,190" fill="none" stroke="#45A8DF" stroke-width="4.5" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.82"/>
+
+                                    <g transform="translate(348, 563) rotate(-14)">
+                                        <polygon points="-28,0 -14,-13 8,-14 28,-2 16,12 -12,13" fill="#3B9ED8"/>
+                                        <polygon points="-28,0 -14,-13 0,0 -12,13" fill="#5CC0EC"/>
+                                        <polygon points="-14,-13 8,-14 0,0" fill="#9EE6FF"/>
+                                        <polygon points="8,-14 28,-2 16,12 0,0" fill="#2E86BA"/>
+                                    </g>
+                                    <g transform="translate(368, 296) rotate(14)">
+                                        <polygon points="-24,0 -10,-11 10,-10 24,0 12,10 -12,9" fill="#3B9ED8"/>
+                                        <polygon points="-24,0 -10,-11 0,0 -12,9" fill="#5CC0EC"/>
+                                        <polygon points="-10,-11 10,-10 0,0" fill="#9EE6FF"/>
+                                        <polygon points="10,-10 24,0 12,10 0,0" fill="#2E86BA"/>
+                                    </g>
+                                </g>
+
+                                <!-- Estradas Discretas -->
+                                <g id="lp-roads-layer" fill="none" stroke-linejoin="bevel" stroke-linecap="round" opacity="0.72">
+                                    <polyline points="546,266 526,370 486,432 536,475 504,552" stroke="#B69464" stroke-width="4.2"/>
+                                    <polyline points="546,266 526,370 486,432 536,475 504,552" stroke="#EFE2C8" stroke-width="2" stroke-dasharray="7 6"/>
+                                    <polyline points="486,432 390,464 348,544 308,510" stroke="#B69464" stroke-width="3.6"/>
+                                    <polyline points="486,432 390,464 348,544 308,510" stroke="#EFE2C8" stroke-width="1.8" stroke-dasharray="7 6"/>
+                                    <polyline points="466,542 424,634 382,700" stroke="#B69464" stroke-width="3.6"/>
+                                    <polyline points="466,542 424,634 382,700" stroke="#EFE2C8" stroke-width="1.8" stroke-dasharray="7 6"/>
+                                </g>
+
+                                <!-- Montanhas, Árvores, Construções e Elementos Rurais Low Poly -->
+                                <g id="lp-decor-layer"></g>
+
+                                <!-- Neblina de Exploração Compartilhada -->
+                                <g id="exploration-fog-layer" class="hidden" mask="url(#exploration-fog-mask)" pointer-events="none">
+                                    <rect x="0" y="0" width="1000" height="800" fill="url(#mgFogGrad)"/>
+                                    <g fill="#FFFFFF" opacity="0.28">
+                                        <ellipse cx="260" cy="440" rx="85" ry="38"/>
+                                        <ellipse cx="520" cy="220" rx="110" ry="44"/>
+                                        <ellipse cx="700" cy="360" rx="95" ry="48"/>
+                                        <ellipse cx="440" cy="640" rx="105" ry="42"/>
+                                    </g>
+                                </g>
+                            </g>
+                            <use href="#mg-outline-path" fill="none" stroke="#2D5A36" stroke-width="2.6" stroke-linejoin="round" opacity="0.78"/>
+                        </g>
+
+                        <!-- Trajeto Ilustrativo & Carrinho Low Poly 3D (Motor Compartilhado) -->
+                        <g id="illustrative-route-layer" class="hidden" pointer-events="none">
+                            <path id="illustrative-route-path" class="lp-route-dash" d="" fill="none" stroke="#C8643B" stroke-width="3.6" stroke-dasharray="9 7" stroke-linecap="round" opacity="0.95"/>
+                            <g id="illustrative-route-badge" transform="translate(486, 432)">
+                                <g id="illustrative-route-badge-inner">
+                                    <rect x="-41" y="-8" width="82" height="14" rx="5" fill="#F8F4ED" stroke="#242C30" stroke-width="1.2" opacity="0.95"/>
+                                    <text x="0" y="1.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#242C30">Trajeto ilustrativo</text>
+                                </g>
+                            </g>
+                            <g id="animated-car" transform="translate(486, 432)">
+                                <polygon class="car-headlight" points="14,-3 34,-11 34,5" fill="#FDE68A" opacity="0"/>
+                                <polygon points="-12,5 13,5 16,8 -9,8" fill="rgba(36,44,48,0.28)"/>
+                                <polygon points="-12,2 -12,-4 12,-4 12,2" fill="#E9B44C" stroke="#242C30" stroke-width="1.3" stroke-linejoin="round"/>
+                                <polygon points="-6,-4 -3,-10 6,-10 9,-4" fill="#AEE8FF" stroke="#242C30" stroke-width="1.2" stroke-linejoin="round"/>
+                                <circle cx="-6.5" cy="3" r="2.8" fill="#242C30"/>
+                                <circle cx="7" cy="3" r="2.8" fill="#242C30"/>
+                            </g>
+                        </g>
+                    </svg>
+
+                </div>
             </div>
+
+            <!-- CAMADA DOS PINOS EM COORDENADAS DE TELA (FORA DO SCALE DO SVG = ZERO BLUR E LEVEZA NO MOBILE) -->
+            <div id="pins-layer"></div>
         </div>
+
+        <!-- CONTROLES FLUTUANTES DE ZOOM (CANTO INFERIOR DIREITO) -->
+        <div class="fixed bottom-4 right-4 z-30 flex flex-col gap-2">
+            <button id="btn-zoom-in" title="Aproximar" class="cartoon-btn-sm bg-creme w-11 h-11 rounded-xl font-black text-xl flex items-center justify-center">+</button>
+            <button id="btn-zoom-out" title="Afastar" class="cartoon-btn-sm bg-creme w-11 h-11 rounded-xl font-black text-xl flex items-center justify-center">−</button>
+            <button id="btn-zoom-reset" title="Centralizar mapa" class="cartoon-btn-sm bg-ouro w-11 h-11 rounded-xl font-bold text-lg flex items-center justify-center">🎯</button>
+        </div>
+
+        <!-- STATUS DE SINCRONIZAÇÃO & DICA DE ZOOM (CANTO INFERIOR ESQUERDO) -->
+        <div class="fixed bottom-4 left-4 z-30 hidden sm:flex items-center gap-2 bg-creme/95 border-2 border-ink rounded-full px-3 py-1.5 text-xs font-bold shadow-[0_2px_0_#2D241E]">
+            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-serra"></span>
+            <span id="sync-text">Pronto</span>
+            <span class="text-ink/30">|</span>
+            <span class="text-ink/70">Zoom: Scroll ou Pinça</span>
+        </div>
+
+        <!-- PAINEL LATERAL ESQUERDO: LISTA & DISTÂNCIAS DE BH -->
+        <aside id="list-drawer" class="fixed top-20 left-3 bottom-3 sm:left-4 w-[calc(100vw-1.5rem)] sm:w-96 z-40 cartoon-card flex flex-col overflow-hidden transform -translate-x-[120%] transition-transform duration-300 ease-out">
+            <div class="bg-gradient-to-r from-serra/25 to-ouro/25 p-4 border-b-2 border-ink flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold text-ink leading-tight">📋 Lista &amp; Distâncias</h2>
+                    <p class="text-[11px] font-bold text-ink/70">Distância rodoviária a partir de Belo Horizonte</p>
+                </div>
+                <button id="btn-close-list" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-3 border-b-2 border-ink/15 bg-white/75 space-y-2.5">
+                <!-- Busca -->
+                <div class="relative">
+                    <input id="search-input" type="text" placeholder="Buscar cidade ou região..." class="w-full pl-8 pr-3 py-1.5 text-xs font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    <svg class="w-3.5 h-3.5 text-ink/60 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </div>
+
+                <!-- Filtros de Status -->
+                <div class="flex items-center gap-1 bg-creme p-1 rounded-xl border-2 border-ink">
+                    <button data-filter="all" class="filter-btn flex-1 py-1 rounded-lg text-[11px] font-extrabold bg-ouro text-ink border border-ink">Todos</button>
+                    <button data-filter="visited" class="filter-btn flex-1 py-1 rounded-lg text-[11px] font-extrabold text-ink/70">Visitadas</button>
+                    <button data-filter="wishlist" class="filter-btn flex-1 py-1 rounded-lg text-[11px] font-extrabold text-ink/70">Quero ir</button>
+                    <button data-filter="unvisited" class="filter-btn flex-1 py-1 rounded-lg text-[11px] font-extrabold text-ink/70">Ainda não</button>
+                </div>
+
+                <!-- Ordenação -->
+                <div class="flex items-center gap-2">
+                    <label for="sort-select" class="text-xs font-extrabold text-ink/70 shrink-0">Ordenar:</label>
+                    <select id="sort-select" class="flex-1 px-2.5 py-1.5 text-xs font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        <option value="distance-asc">🚗 Mais perto de BH</option>
+                        <option value="distance-desc">🛣️ Mais longe de BH</option>
+                        <option value="name">🔤 Ordem Alfabética (A-Z)</option>
+                        <option value="region">🗺️ Por Região</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="city-list-container" class="p-3 overflow-y-auto flex-1 space-y-2"></div>
+        </aside>
+
+        <!-- PAINEL LATERAL DIREITO: DETALHES DA CIDADE E DIÁRIO DO CASAL -->
+        <aside id="city-panel" class="fixed top-20 right-3 bottom-3 sm:right-4 w-[calc(100vw-1.5rem)] sm:w-96 z-40 cartoon-card flex flex-col overflow-hidden transform translate-x-[120%] transition-transform duration-300 ease-out">
+            <div class="bg-gradient-to-r from-ouro/30 to-terracota/20 p-4 border-b-2 border-ink flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="panel-icon" class="w-14 h-14 rounded-2xl bg-white border-2 border-ink shadow-[0_3px_0_#2D241E] flex items-center justify-center shrink-0"></div>
+                    <div>
+                        <span id="panel-region" class="inline-block px-2 py-0.5 rounded-full bg-white border border-ink text-[10px] font-extrabold text-terracota uppercase tracking-wide mb-1">Região</span>
+                        <h2 id="panel-name" class="text-xl font-bold text-ink leading-tight">Cidade</h2>
+                        <div id="panel-distance" class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-ouro border border-ink text-[11px] font-extrabold text-ink shadow-[0_1.5px_0_#2D241E]">
+                            🚗 0 km de BH
+                        </div>
+                    </div>
+                </div>
+                <button id="btn-close-panel" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <a id="btn-google-maps" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm bg-ceu hover:bg-ouro/45 text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <span>🧭</span>
+                        <span>Google Maps</span>
+                        <span class="text-[11px] text-ink/65">↗</span>
+                    </a>
+                    <button id="btn-panel-calculate" type="button" class="cartoon-btn-sm bg-serra hover:bg-serraDark text-white py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <span>🧮</span>
+                        <span>Calcular gastos</span>
+                    </button>
+                </div>
+
+                <!-- FOTOS DO DESTINO (GOOGLE MAPS / WIKIMEDIA) -->
+                <div id="place-photos-section" class="bg-white/90 border-2 border-ink rounded-2xl p-3 space-y-2 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <h3 class="text-xs font-extrabold uppercase text-ink/70 truncate">📷 Fotos do Destino</h3>
+                            <span id="place-photos-source" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-creme border border-ink/20 text-ink/60 shrink-0 hidden"></span>
+                        </div>
+                        <a id="btn-place-photos-maps" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-extrabold text-terracota hover:underline shrink-0">
+                            Ver no Maps ↗
+                        </a>
+                    </div>
+                    <div id="place-photos-strip" class="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory"></div>
+                </div>
+
+                <div class="bg-white/80 border-2 border-ink/20 rounded-xl p-3">
+                    <h3 class="text-xs font-extrabold uppercase text-ink/60 mb-1">✨ Destaques</h3>
+                    <p id="panel-highlights" class="text-sm font-semibold text-ink/90 leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase text-ink/60 mb-2">🚩 Status da Viagem</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-status="unvisited" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
+                            <span class="text-base">🗺️</span>
+                            <span>Ainda não</span>
+                        </button>
+                        <button data-status="wishlist" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
+                            <span class="text-base">⭐</span>
+                            <span>Quero ir</span>
+                        </button>
+                        <button data-status="visited" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
+                            <span class="text-base">🏆</span>
+                            <span>Visitado!</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-ink">📖 Diário do Casal</h3>
+                        <span id="save-indicator" class="text-[11px] font-extrabold text-serraDark opacity-0 transition-opacity">✓ Salvo!</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink/70 mb-1">📅 Data da viagem</label>
+                        <input id="diary-date" type="date" class="w-full px-3 py-1.5 text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink/70 mb-1">💖 Nota do casal</label>
+                        <div id="rating-container" class="flex items-center gap-1.5"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink/70 mb-1">✍️ Memórias e anotações</label>
+                        <textarea id="diary-notes" rows="4" placeholder="O que mais gostamos? Onde comemos? Qual foi o momento inesquecível..." class="w-full px-3 py-2 text-sm font-semibold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- GALERIA DE FOTOS DA VIAGEM -->
+                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-ink">📸 Fotos da Viagem</h3>
+                            <p id="photos-count-label" class="text-[11px] font-bold text-ink/60">Nenhuma foto ainda</p>
+                        </div>
+                        <label for="photo-upload-input" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 cursor-pointer shrink-0">
+                            <span>+</span>
+                            <span>Adicionar</span>
+                        </label>
+                        <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden">
+                    </div>
+                    <p id="photo-compress-status" class="hidden text-[11px] font-extrabold text-terracota">Comprimindo foto(s)...</p>
+                    <div id="photos-grid" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <div id="delete-custom-wrapper" class="hidden pt-1">
+                    <button id="btn-delete-custom" class="w-full py-2 rounded-xl border-2 border-rose-700 bg-rose-50 text-rose-700 font-extrabold text-xs hover:bg-rose-100">
+                        🗑️ Remover este lugar personalizado
+                    </button>
+                </div>
+            </div>
+        </aside>
+
     </main>
 
-    <!-- Pinos 3D -->
-    <div id="pins-layer" aria-label="Destinos turísticos de Minas Gerais"></div>
+    <!-- MODAL LIGHTBOX DE FOTOS -->
+    <div id="lightbox-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-ink/85 sm:backdrop-blur-sm p-3 sm:p-6">
+        <button id="btn-lightbox-close" title="Fechar" class="cartoon-btn-sm bg-creme text-ink w-10 h-10 rounded-full font-black text-base flex items-center justify-center fixed top-4 right-4 z-[80]">✕</button>
 
-    <!-- Painel Flutuante de Detalhes do Destino -->
-    <section id="detail-panel" class="hud-panel hud-detail is-hidden" aria-live="polite">
-        <div class="detail-header">
-            <div>
-                <h2 id="detail-title" class="detail-title">Cidade</h2>
-                <p id="detail-meta" class="detail-meta">Região · Distância</p>
+        <button id="btn-lightbox-prev" title="Foto anterior" class="cartoon-btn-sm bg-creme/95 text-ink w-10 h-10 sm:w-12 sm:h-12 rounded-full font-black text-xl flex items-center justify-center absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-[80]">‹</button>
+
+        <div class="max-w-4xl w-full flex flex-col items-center gap-3 animate-pop">
+            <div class="relative bg-ink rounded-2xl border-3 border-creme overflow-hidden shadow-2xl max-h-[75vh] flex items-center justify-center">
+                <img id="lightbox-img" src="" alt="Foto da viagem" class="max-h-[72vh] max-w-full w-auto h-auto object-contain block">
             </div>
-            <button id="detail-close" class="detail-close" type="button" aria-label="Fechar detalhes">✕</button>
+            <div class="bg-creme border-2 border-ink rounded-full px-4 py-1.5 shadow-[0_3px_0_#2D241E] flex items-center gap-3 max-w-full">
+                <span id="lightbox-counter" class="text-[11px] font-extrabold text-terracota shrink-0">1 / 1</span>
+                <span id="lightbox-caption" class="text-xs sm:text-sm font-bold text-ink truncate">Sem legenda</span>
+            </div>
         </div>
-        <p id="detail-highlights" class="detail-highlights"></p>
-        <div class="detail-actions">
-            <button id="detail-focus-btn" class="geo-btn" type="button">Centralizar</button>
-            <a id="detail-maps-link" class="geo-btn is-active" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
-        </div>
-    </section>
 
-    <!-- Legenda Discreta -->
-    <div class="hud-panel hud-legend" aria-hidden="true">
-        <span class="legend-item"><span class="legend-swatch" style="background:#C8643B"></span>Capital (BH)</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#539E58"></span>Serras &amp; Mata</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#A7C96B"></span>Cerrado</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#3B9ED8"></span>Rios &amp; Represas</span>
+        <button id="btn-lightbox-next" title="Próxima foto" class="cartoon-btn-sm bg-creme/95 text-ink w-10 h-10 sm:w-12 sm:h-12 rounded-full font-black text-xl flex items-center justify-center absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-[80]">›</button>
     </div>
 
-    <!-- Controles de Zoom, Perspectiva e Efeitos -->
-    <nav class="hud-panel hud-controls" aria-label="Controles do mapa">
-        <div class="controls-row">
-            <button id="btn-zoom-in" class="geo-btn geo-btn-icon" type="button" title="Aproximar">+</button>
-            <button id="btn-zoom-out" class="geo-btn geo-btn-icon" type="button" title="Afastar">−</button>
-            <button id="btn-reset-view" class="geo-btn" type="button" title="Centralizar Minas Gerais">Reset</button>
-        </div>
-        <div class="controls-row">
-            <button id="btn-toggle-25d" class="geo-btn is-active" type="button" title="Alternar 2D / 2.5D">2.5D</button>
-            <button id="btn-toggle-decor" class="geo-btn is-active" type="button" title="Ativar ou desativar decorações">Decor: On</button>
-        </div>
-    </nav>
-
-    <!-- DRAWER: LISTA & DISTÂNCIAS -->
-    <div id="lp-drawer-backdrop" class="lp-drawer-backdrop"></div>
-    <aside id="lp-list-drawer" class="lp-drawer" aria-label="Lista de cidades e distâncias">
-        <div class="lp-drawer-header">
-            <h2 class="lp-drawer-title">📋 Lista &amp; Distâncias</h2>
-            <button id="btn-close-list" class="detail-close" type="button" aria-label="Fechar lista">✕</button>
-        </div>
-        <div class="lp-drawer-filters">
-            <input id="drawer-search" class="geo-input" type="search" placeholder="Filtrar cidade...">
-            <select id="drawer-sort" class="geo-select">
-                <option value="dist">Menor distância</option>
-                <option value="name">Ordem A-Z</option>
-            </select>
-        </div>
-        <div id="drawer-city-list" class="lp-drawer-list"></div>
-    </aside>
-
-    <!-- MODAL: CALCULADORA DE VIAGEM -->
-    <div id="lp-calc-backdrop" class="lp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
-        <div class="lp-modal">
-            <div class="lp-modal-header">
-                <h2 id="calc-modal-title" class="lp-modal-title">🧮 Calculadora de Viagem</h2>
-                <button id="btn-close-calc" class="detail-close" type="button" aria-label="Fechar calculadora">✕</button>
+    <!-- MODAL DE GERENCIAMENTO DE MÚLTIPLOS MAPAS -->
+    <div id="maps-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ink/55 sm:backdrop-blur-[2px] p-4">
+        <div class="cartoon-card w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-ouro/30 to-terracota/20 p-4 border-b-2 border-ink flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-ink">🗺️ Meus Mapas de Minas</h2>
+                    <p class="text-[11px] font-bold text-ink/70">Cada mapa tem suas próprias cidades, diário e fotos!</p>
+                </div>
+                <button id="btn-close-maps-modal" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm">✕</button>
             </div>
-            <div class="lp-form-grid">
-                <div class="lp-field full">
-                    <label for="calc-dest">Destino (a partir de Belo Horizonte)</label>
-                    <select id="calc-dest" class="geo-select"></select>
-                </div>
-                <div class="lp-field">
-                    <label for="calc-km">Distância (km)</label>
-                    <input id="calc-km" class="geo-input" type="number" min="0" step="1" value="98">
-                </div>
-                <div class="lp-field">
-                    <label for="calc-kml">Consumo (km/L)</label>
-                    <input id="calc-kml" class="geo-input" type="number" min="1" step="0.5" value="12">
-                </div>
-                <div class="lp-field full">
-                    <label for="calc-price">Preço do combustível (R$/L)</label>
-                    <input id="calc-price" class="geo-input" type="number" min="0.5" step="0.1" value="6.10">
-                </div>
-            </div>
-            <label class="lp-check-row">
-                <input id="calc-roundtrip" type="checkbox" checked>
-                <span>Calcular ida e volta</span>
-            </label>
-            <div class="lp-calc-results">
-                <div class="lp-stat-box">
-                    <div class="lp-stat-label">Distância Total</div>
-                    <div id="calc-res-km" class="lp-stat-value">196 km</div>
-                </div>
-                <div class="lp-stat-box">
-                    <div class="lp-stat-label">Tempo Estimado</div>
-                    <div id="calc-res-time" class="lp-stat-value">~2h 30min</div>
-                </div>
-                <div class="lp-stat-box">
-                    <div class="lp-stat-label">Combustível</div>
-                    <div id="calc-res-liters" class="lp-stat-value">16,3 L</div>
-                </div>
-                <div class="lp-stat-box">
-                    <div class="lp-stat-label">Custo Estimado</div>
-                    <div id="calc-res-cost" class="lp-stat-value">R$ 99,63</div>
-                </div>
+
+            <div class="p-4 overflow-y-auto space-y-4 flex-1">
+                <!-- Lista de mapas existentes -->
+                <div id="maps-list-container" class="space-y-2.5"></div>
+
+                <!-- Formulário para criar novo mapa -->
+                <form id="create-map-form" class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <h3 class="text-sm font-extrabold text-ink">➕ Criar Novo Mapa</h3>
+                    <div class="grid grid-cols-[72px_1fr] gap-2.5">
+                        <div>
+                            <label for="new-map-emoji" class="block text-[11px] font-extrabold text-ink/70 mb-1">Emoji</label>
+                            <input id="new-map-emoji" type="text" maxlength="4" value="🚗" class="w-full px-2 py-1.5 text-center text-lg bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        </div>
+                        <div>
+                            <label for="new-map-name" class="block text-[11px] font-extrabold text-ink/70 mb-1">Nome do mapa *</label>
+                            <input id="new-map-name" type="text" required maxlength="40" placeholder="Ex: Amigos, Solo, Família..." class="w-full px-3 py-1.5 text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="new-map-desc" class="block text-[11px] font-extrabold text-ink/70 mb-1">Descrição curta (opcional)</label>
+                        <input id="new-map-desc" type="text" maxlength="80" placeholder="Ex: Viagens de férias com a turma" class="w-full px-3 py-1.5 text-xs font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="cartoon-btn-sm bg-serra text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">Criar e Abrir Mapa</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
-    <!-- Reutilização SOMENTE LEITURA dos dados existentes -->
-    <script src="../../js/data-places.js"></script>
-    <script src="js/lowpoly-icons.js"></script>
-    <script src="js/lowpoly-terrain.js"></script>
-    <script src="js/lowpoly-app.js"></script>
+    <!-- MODAL RENOMEAR MAPA -->
+    <div id="rename-map-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-ink/55 sm:backdrop-blur-[2px] p-4">
+        <div class="cartoon-card w-full max-w-sm p-5 space-y-4 animate-pop">
+            <div class="flex items-center justify-between border-b-2 border-ink/15 pb-2.5">
+                <h2 class="text-lg font-bold text-ink">✏️ Editar Mapa</h2>
+                <button id="btn-close-rename-modal" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm">✕</button>
+            </div>
+            <form id="rename-map-form" class="space-y-3">
+                <div class="grid grid-cols-[72px_1fr] gap-2.5">
+                    <div>
+                        <label for="rename-map-emoji" class="block text-[11px] font-extrabold text-ink/70 mb-1">Emoji</label>
+                        <input id="rename-map-emoji" type="text" maxlength="4" class="w-full px-2 py-1.5 text-center text-lg bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                    <div>
+                        <label for="rename-map-name" class="block text-[11px] font-extrabold text-ink/70 mb-1">Nome *</label>
+                        <input id="rename-map-name" type="text" required maxlength="40" class="w-full px-3 py-1.5 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                </div>
+                <div>
+                    <label for="rename-map-desc" class="block text-[11px] font-extrabold text-ink/70 mb-1">Descrição</label>
+                    <input id="rename-map-desc" type="text" maxlength="80" class="w-full px-3 py-1.5 text-xs font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" id="btn-cancel-rename" class="cartoon-btn-sm bg-white px-3 py-1.5 rounded-xl text-xs font-extrabold">Cancelar</button>
+                    <button type="submit" class="cartoon-btn-sm bg-ouro text-ink px-4 py-1.5 rounded-xl text-xs font-extrabold">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ADICIONAR NOVO LUGAR -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 sm:backdrop-blur-[2px] p-4">
+        <div class="cartoon-card w-full max-w-md p-5 space-y-4 animate-pop">
+            <div class="flex items-center justify-between border-b-2 border-ink/15 pb-3">
+                <h2 class="text-xl font-bold text-ink">📍 Novo Destino em Minas</h2>
+                <button id="btn-close-add-modal" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm">✕</button>
+            </div>
+
+            <form id="add-place-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-extrabold text-ink/75 mb-1">Nome da cidade ou lugar *</label>
+                    <input id="new-place-name" type="text" required placeholder="Ex: Serra do Cipó, Macacos..." class="w-full px-3 py-2 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink/75 mb-1">Região</label>
+                        <input id="new-place-region" type="text" placeholder="Ex: Sul de Minas" class="w-full px-3 py-2 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink/75 mb-1">Distância de BH (km)</label>
+                        <input id="new-place-distance" type="number" min="0" max="2000" placeholder="Ex: 150" class="w-full px-3 py-2 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-ink/75 mb-1">Status inicial</label>
+                    <select id="new-place-status" class="w-full px-3 py-2 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        <option value="wishlist">⭐ Quero ir</option>
+                        <option value="visited">🏆 Visitado!</option>
+                        <option value="unvisited">🗺️ Ainda não</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-ink/75 mb-1.5">Ícone cartoon</label>
+                    <div id="icon-picker" class="grid grid-cols-5 gap-2"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-ink/75 mb-1">Destaques / O que fazer</label>
+                    <input id="new-place-highlights" type="text" placeholder="Ex: Mirante, cachoeiras, café colonial..." class="w-full px-3 py-2 text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="btn-cancel-modal" class="cartoon-btn-sm bg-white px-4 py-2 rounded-xl text-sm font-extrabold">Cancelar</button>
+                    <button type="submit" class="cartoon-btn bg-serra text-white px-5 py-2 rounded-xl text-sm font-extrabold">Salvar no Mapa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CALCULADORA DE GASTOS DE VIAGEM -->
+    <div id="calculator-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-ink/55 sm:backdrop-blur-[2px] p-2 sm:p-4">
+        <div class="cartoon-card w-full max-w-5xl max-h-[94dvh] flex flex-col overflow-hidden animate-pop">
+            <!-- Cabeçalho -->
+            <div class="bg-gradient-to-r from-serra/25 via-ouro/25 to-terracota/20 p-3.5 sm:p-4 border-b-2 border-ink flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-lg sm:text-xl font-bold text-ink leading-tight">🧮 Calculadora de Gastos</h2>
+                        <span id="calc-map-badge" class="px-2 py-0.5 rounded-full bg-white border border-ink text-[10px] font-extrabold text-ink truncate max-w-[160px]">❤️ Eu &amp; Sofia</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-ink/70 mt-0.5">Planeje combustível, hospedagem, alimentação e extras em tempo real</p>
+                </div>
+                <button id="btn-close-calculator" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            <!-- Abas de Navegação -->
+            <div class="px-3.5 sm:px-4 pt-3 pb-2 bg-creme border-b-2 border-ink/15 flex items-center gap-2 shrink-0">
+                <button id="calc-tab-form" type="button" class="cartoon-btn-sm flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs font-extrabold bg-ouro text-ink">
+                    🧮 Calcular Viagem
+                </button>
+                <button id="calc-tab-saved" type="button" class="cartoon-btn-sm flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs font-extrabold bg-white text-ink/75">
+                    💾 Orçamentos Salvos (<span id="calc-saved-count">0</span>)
+                </button>
+            </div>
+
+            <!-- Conteúdo Rolável -->
+            <div class="p-3.5 sm:p-4 overflow-y-auto flex-1">
+                <!-- ABA 1: CALCULADORA & RESULTADOS -->
+                <div id="calc-view-form" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Coluna Esquerda: Entradas -->
+                    <form id="calc-form" class="lg:col-span-6 space-y-3.5" onsubmit="return false;">
+                        <!-- Banner de edição -->
+                        <div id="calc-editing-banner" class="hidden items-center justify-between gap-2 bg-ouro/30 border-2 border-ink rounded-xl px-3 py-2 text-xs font-extrabold text-ink">
+                            <span class="truncate">✏️ Editando: <span id="calc-editing-name">Orçamento</span></span>
+                            <button id="btn-cancel-edit-budget" type="button" class="bg-white border border-ink px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 shrink-0">Cancelar edição</button>
+                        </div>
+
+                        <!-- Bloco 1: Destino e Trajeto -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">📍 Destino &amp; Trajeto</h3>
+
+                            <div>
+                                <label for="calc-budget-title" class="block text-[11px] font-extrabold text-ink/70 mb-1">Nome do orçamento (opcional)</label>
+                                <input id="calc-budget-title" type="text" maxlength="60" placeholder="Ex: Feriado em Tiradentes, Bate-volta..." class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                            </div>
+
+                            <div>
+                                <label for="calc-destination" class="block text-[11px] font-extrabold text-ink/70 mb-1">Destino no mapa</label>
+                                <select id="calc-destination" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro"></select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-origin" class="block text-[11px] font-extrabold text-ink/70 mb-1">Cidade de origem</label>
+                                    <input id="calc-origin" type="text" maxlength="50" value="Belo Horizonte" placeholder="Ex: Belo Horizonte" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="calc-distance" class="text-[11px] font-extrabold text-ink/70">Distância só ida (km)</label>
+                                        <button id="btn-reset-dist-bh" type="button" title="Preencher distância aproximada de BH" class="text-[10px] font-extrabold text-terracota hover:underline">Usar dist. BH</button>
+                                    </div>
+                                    <input id="calc-distance" type="number" min="0" max="10000" step="1" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+
+                            <div>
+                                <span class="block text-[11px] font-extrabold text-ink/70 mb-1">Tipo de trajeto</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" data-trip-type="roundtrip" class="calc-trip-btn cartoon-btn-sm py-1.5 px-2 rounded-xl text-xs font-extrabold bg-ouro text-ink">🔁 Ida e volta</button>
+                                    <button type="button" data-trip-type="oneway" class="calc-trip-btn cartoon-btn-sm py-1.5 px-2 rounded-xl text-xs font-extrabold bg-white text-ink/75">➡️ Somente ida</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 2: Veículo e Combustível -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">⛽ Veículo &amp; Combustível</h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-consumption" class="block text-[11px] font-extrabold text-ink/70 mb-1">Consumo médio (km/l)</label>
+                                    <input id="calc-consumption" type="number" min="0.1" max="100" step="0.1" value="12" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-fuel-price" class="block text-[11px] font-extrabold text-ink/70 mb-1">Combustível (R$/l)</label>
+                                    <input id="calc-fuel-price" type="number" min="0" max="100" step="0.01" value="6.00" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 3: Pessoas, Hospedagem & Alimentação -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">🏡 Estadia &amp; Alimentação</h3>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label for="calc-travelers" class="block text-[11px] font-extrabold text-ink/70 mb-1">Viajantes</label>
+                                    <input id="calc-travelers" type="number" min="1" max="100" step="1" value="2" class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-days" class="block text-[11px] font-extrabold text-ink/70 mb-1">Dias</label>
+                                    <input id="calc-days" type="number" min="1" max="365" step="1" value="2" class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-nights" class="block text-[11px] font-extrabold text-ink/70 mb-1">Noites</label>
+                                    <input id="calc-nights" type="number" min="0" max="365" step="1" value="1" class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-daily-rate" class="block text-[11px] font-extrabold text-ink/70 mb-1">Diária hospedagem (R$/noite)</label>
+                                    <input id="calc-daily-rate" type="number" min="0" step="0.01" value="250" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-food-day" class="block text-[11px] font-extrabold text-ink/70 mb-1">Alimentação/pessoa/dia (R$)</label>
+                                    <input id="calc-food-day" type="number" min="0" step="0.01" value="100" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 4: Extras e Reserva -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-terracota tracking-wide">🎟️ Extras &amp; Reserva</h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="calc-tolls" class="block text-[11px] font-extrabold text-ink/70 mb-1">Pedágios (R$)</label>
+                                    <input id="calc-tolls" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-parking" class="block text-[11px] font-extrabold text-ink/70 mb-1">Estacionamento (R$)</label>
+                                    <input id="calc-parking" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-tickets" class="block text-[11px] font-extrabold text-ink/70 mb-1">Ingressos e passeios (R$)</label>
+                                    <input id="calc-tickets" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                                <div>
+                                    <label for="calc-extras" class="block text-[11px] font-extrabold text-ink/70 mb-1">Despesas extras (R$)</label>
+                                    <input id="calc-extras" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="calc-contingency" class="block text-[11px] font-extrabold text-ink/70 mb-1">Reserva opcional para imprevistos (%)</label>
+                                <input id="calc-contingency" type="number" min="0" max="100" step="1" value="10" class="w-full px-3 py-1.5 text-xs sm:text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Coluna Direita: Resultados, Gráfico e Ações -->
+                    <div class="lg:col-span-6 space-y-3.5">
+                        <!-- Card Destaque: Total -->
+                        <div class="bg-gradient-to-br from-ouro/45 via-creme to-terracota/20 border-2 border-ink rounded-2xl p-4 shadow-[0_4px_0_#2D241E]">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] font-extrabold uppercase text-ink/70">Custo Total Estimado</span>
+                                    <div id="res-total-cost" class="font-cartoon text-2xl sm:text-3xl font-bold text-ink mt-0.5">R$ 0,00</div>
+                                </div>
+                                <span id="res-total-km" class="px-2.5 py-1 rounded-full bg-white border-2 border-ink text-xs font-extrabold text-ink shrink-0">🚗 0 km</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t-2 border-ink/15">
+                                <div class="bg-white/85 border border-ink/30 rounded-xl px-3 py-2">
+                                    <span class="block text-[10px] font-extrabold uppercase text-ink/60">Por Pessoa</span>
+                                    <span id="res-per-person" class="font-cartoon text-base sm:text-lg font-bold text-terracotaDark">R$ 0,00</span>
+                                </div>
+                                <div class="bg-white/85 border border-ink/30 rounded-xl px-3 py-2">
+                                    <span class="block text-[10px] font-extrabold uppercase text-ink/60">Média por Dia</span>
+                                    <span id="res-per-day" class="font-cartoon text-base sm:text-lg font-bold text-serraDark">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cartões de Detalhamento -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">⛽ Combustível</div>
+                                <div id="res-fuel-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div id="res-fuel-liters" class="text-[10px] font-bold text-terracota mt-0.5">0,0 L estimados</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">🛏️ Hospedagem</div>
+                                <div id="res-lodging-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div id="res-lodging-sub" class="text-[10px] font-bold text-ink/55 mt-0.5">1 noite</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">🍽️ Alimentação</div>
+                                <div id="res-food-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div id="res-food-sub" class="text-[10px] font-bold text-ink/55 mt-0.5">2 dias • 2 pess.</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)]">
+                                <div class="text-[10px] font-extrabold uppercase text-ink/60">🎟️ Extras Totais</div>
+                                <div id="res-extras-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div class="text-[10px] font-bold text-ink/55 mt-0.5">Pedágio, passeios...</div>
+                            </div>
+                            <div class="bg-white border-2 border-ink rounded-2xl p-2.5 shadow-[0_2.5px_0_rgba(45,36,30,0.12)] col-span-2 sm:col-span-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-extrabold uppercase text-ink/60">🛡️ Reserva Imprevistos</span>
+                                    <span id="res-contingency-pct" class="text-[10px] font-extrabold text-terracota">10%</span>
+                                </div>
+                                <div id="res-contingency-cost" class="font-cartoon text-sm sm:text-base font-bold text-ink mt-0.5">R$ 0,00</div>
+                                <div class="text-[10px] font-bold text-ink/55 mt-0.5">Margem de segurança opcional</div>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico de Distribuição das Despesas -->
+                        <div class="bg-white border-2 border-ink rounded-2xl p-3.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                            <h3 class="text-xs font-extrabold uppercase text-ink/70 mb-2.5">📊 Distribuição das Despesas</h3>
+                            <div class="flex flex-col sm:flex-row items-center gap-4">
+                                <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                                    <svg id="calc-chart-svg" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-3">
+                                        <span class="text-[9px] font-extrabold uppercase text-ink/55">Total</span>
+                                        <span id="calc-chart-center" class="font-cartoon text-xs font-bold text-ink leading-tight">R$ 0</span>
+                                    </div>
+                                </div>
+                                <div id="calc-chart-legend" class="flex-1 w-full space-y-1.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ação -->
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <button id="btn-save-budget" type="button" class="cartoon-btn flex-1 bg-serra text-white py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                                <span>💾</span>
+                                <span id="btn-save-budget-label">Salvar Orçamento</span>
+                            </button>
+                            <button id="btn-reset-calc" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold">
+                                🔄 Limpar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 2: ORÇAMENTOS SALVOS -->
+                <div id="calc-view-saved" class="hidden space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-ink/70">Orçamentos salvos exclusivos deste mapa (sincronizados na nuvem).</p>
+                        <button id="btn-new-budget-from-saved" type="button" class="cartoon-btn-sm bg-serra text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">+ Novo Orçamento</button>
+                    </div>
+                    <div id="saved-budgets-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIGURAÇÕES GRÁFICAS & DESEMPENHO -->
+    <div id="gfx-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-sm p-3 sm:p-4">
+        <div class="cartoon-card w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-ouro/35 to-ceu/40 p-4 border-b-2 border-ink flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h2 class="text-lg font-bold text-ink leading-tight">⚙️ Configurações Gráficas</h2>
+                    <p class="text-[11px] font-bold text-ink/70">Ajuste o nível visual e o desempenho do mapa</p>
+                </div>
+                <button id="btn-close-gfx-modal" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4">
+                <div id="gfx-reduced-motion-notice" class="hidden bg-amber-50 border-2 border-amber-400 rounded-xl px-3 py-2 text-[11px] font-extrabold text-amber-900">
+                    ♿ Preferência do sistema <code class="font-mono">prefers-reduced-motion</code> ativa: animações de movimento reduzidas automaticamente.
+                </div>
+
+                <!-- Ativação geral -->
+                <label class="flex items-center justify-between bg-white border-2 border-ink rounded-xl p-3 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-extrabold text-ink">✨ Efeitos visuais no mapa</div>
+                        <div class="text-[11px] font-bold text-ink/60">Ativa ou desativa todas as melhorias opcionais</div>
+                    </div>
+                    <input id="gfx-toggle-master" type="checkbox" class="w-5 h-5 accent-terracota cursor-pointer">
+                </label>
+
+                <!-- 3 Níveis / Perfis -->
+                <div>
+                    <div class="text-xs font-extrabold text-ink/75 uppercase tracking-wide mb-2">Nível de Desempenho</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-gfx-preset="economic" class="cartoon-btn-sm bg-white p-2 rounded-xl text-center">
+                            <div class="text-base">🔋</div>
+                            <div class="text-xs font-extrabold text-ink">Econômico</div>
+                            <div class="text-[10px] font-bold text-ink/60 leading-tight mt-0.5">Máxima leveza</div>
+                        </button>
+                        <button type="button" data-gfx-preset="balanced" class="cartoon-btn-sm bg-white p-2 rounded-xl text-center">
+                            <div class="text-base">⚖️</div>
+                            <div class="text-xs font-extrabold text-ink">Equilibrado</div>
+                            <div class="text-[10px] font-bold text-ink/60 leading-tight mt-0.5">Animações leves</div>
+                        </button>
+                        <button type="button" data-gfx-preset="full" class="cartoon-btn-sm bg-white p-2 rounded-xl text-center">
+                            <div class="text-base">🌟</div>
+                            <div class="text-xs font-extrabold text-ink">Completo</div>
+                            <div class="text-[10px] font-bold text-ink/60 leading-tight mt-0.5">Todos os efeitos</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modos Visuais -->
+                <div>
+                    <div class="text-xs font-extrabold text-ink/75 uppercase tracking-wide mb-2">Modos do Mapa</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-between bg-white border-2 border-ink rounded-xl px-3 py-2 cursor-pointer">
+                            <span class="text-xs font-extrabold text-ink">🌙 Modo noturno</span>
+                            <input id="gfx-toggle-night" type="checkbox" class="w-4 h-4 accent-ink cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border-2 border-ink rounded-xl px-3 py-2 cursor-pointer">
+                            <span class="text-xs font-extrabold text-ink">🧭 Exploração</span>
+                            <input id="gfx-toggle-exploration" type="checkbox" class="w-4 h-4 accent-serra cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Controles Individuais -->
+                <div>
+                    <div class="text-xs font-extrabold text-ink/75 uppercase tracking-wide mb-2">Controles Individuais</div>
+                    <div class="bg-white border-2 border-ink rounded-2xl divide-y divide-ink/10 overflow-hidden">
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">☁️ Nuvens e vegetação ao vento</span>
+                            <input id="gfx-toggle-clouds" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🌊 Rios, barcos e cachoeiras</span>
+                            <input id="gfx-toggle-water" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🚗 Trajeto, Maria Fumaça e veículos</span>
+                            <input id="gfx-toggle-vehicle" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🐦 Pássaros, borboletas e vagalumes</span>
+                            <input id="gfx-toggle-birds" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🎈 Balões sobre as montanhas</span>
+                            <input id="gfx-toggle-balloons" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🐄 Vaquinhas, cavalos e galinhas</span>
+                            <input id="gfx-toggle-animals" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🏡 Moinhos e chaminés</span>
+                            <input id="gfx-toggle-buildings" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🏔️ Sombras e efeitos de profundidade</span>
+                            <input id="gfx-toggle-shadows" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🌫️ Neblina de exploração</span>
+                            <input id="gfx-toggle-fog" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-creme/50">
+                            <span class="text-xs font-bold text-ink">🚩 Bandeirinhas e marcadores</span>
+                            <input id="gfx-toggle-markers" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE RETROSPECTIVA DE VIAGENS (9:16 STORIES) -->
+    <div id="retrospective-modal" class="fixed inset-0 z-[58] hidden items-center justify-center bg-ink/60 sm:backdrop-blur-[2px] p-2 sm:p-4">
+        <div class="cartoon-card w-full max-w-4xl max-h-[95dvh] flex flex-col overflow-hidden animate-pop">
+            <div class="px-4 sm:px-5 py-3 bg-ouro/25 border-b-3 border-ink flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">✨</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-ink leading-tight">Retrospectiva de Viagens</h2>
+                        <p class="text-[11px] font-bold text-ink/70">Formato 9:16 pronto para Stories, Reels e Status</p>
+                    </div>
+                </div>
+                <button id="btn-close-retrospective" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm">✕</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-start">
+                <!-- Controles -->
+                <div class="space-y-3.5 bg-white/80 border-2 border-ink rounded-2xl p-3.5">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-ink/75 uppercase tracking-wide mb-1.5">Período</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button id="retro-mode-year" type="button" class="cartoon-btn-sm bg-terracota text-white py-1.5 rounded-xl text-xs font-extrabold">📅 Por Ano</button>
+                            <button id="retro-mode-month" type="button" class="cartoon-btn-sm bg-white text-ink py-1.5 rounded-xl text-xs font-extrabold">🗓️ Por Mês</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <div>
+                            <label for="retro-year" class="block text-[11px] font-extrabold text-ink/75 mb-1">Ano</label>
+                            <select id="retro-year" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none"></select>
+                        </div>
+                        <div id="retro-month-wrap" class="hidden">
+                            <label for="retro-month" class="block text-[11px] font-extrabold text-ink/75 mb-1">Mês</label>
+                            <select id="retro-month" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none"></select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-ink/75 uppercase tracking-wide mb-1.5">Tema do Story</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-retro-theme="classic" class="cartoon-btn-sm bg-ouro/30 ring-2 ring-ink py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">🌄 Clássico</button>
+                            <button type="button" data-retro-theme="night" class="cartoon-btn-sm bg-white py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">🌙 Noturno</button>
+                            <button type="button" data-retro-theme="sunset" class="cartoon-btn-sm bg-white py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">☀️ Pôr do Sol</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-ink/75 uppercase tracking-wide mb-1.5">Layout das Fotos</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-retro-layout="grid" class="cartoon-btn-sm bg-ouro/30 ring-2 ring-ink py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">📐 Grade</button>
+                            <button type="button" data-retro-layout="polaroid" class="cartoon-btn-sm bg-white py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">📌 Polaroid</button>
+                            <button type="button" data-retro-layout="film" class="cartoon-btn-sm bg-white py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">🎞️ Filme</button>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center justify-between bg-creme border-2 border-ink rounded-xl px-3 py-2 cursor-pointer">
+                        <span class="text-xs font-extrabold text-ink">🚗 Ida e volta (×2 km)</span>
+                        <input id="retro-roundtrip" type="checkbox" checked class="w-4 h-4 accent-terracota cursor-pointer">
+                    </label>
+
+                    <p id="retro-undated-hint" class="hidden text-[11px] font-bold text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-xl px-2.5 py-2 leading-snug"></p>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="btn-retro-shuffle" type="button" class="cartoon-btn-sm w-full bg-ouro text-ink py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                            <span>🎲</span>
+                            <span>Sortear novas fotos</span>
+                        </button>
+                        <button id="btn-retro-download" type="button" class="cartoon-btn w-full bg-terracota text-white py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                            <span>📥</span>
+                            <span>Baixar Story (9:16 PNG)</span>
+                        </button>
+                        <button id="btn-retro-share" type="button" class="cartoon-btn-sm w-full bg-serra text-white py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                            <span>📤</span>
+                            <span>Compartilhar no celular</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pré-visualização 9:16 -->
+                <div class="flex flex-col items-center justify-center">
+                    <div id="retro-story-card" class="w-full max-w-[340px] aspect-[9/16] rounded-3xl border-3 shadow-[0_8px_0_#2D241E] overflow-hidden"></div>
+                    <p class="text-[11px] font-bold text-ink/60 mt-2 text-center">Pré-visualização em escala 9:16 • Exportado em 1080×1920 px</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
+
+    <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
+    <script src="../../js/config.js?v=20261225"></script>
+    <script src="../../js/data-places.js?v=20261225"></script>
+    <script src="../../js/icons.js?v=20261225"></script>
+    <script src="js/lowpoly-icons.js?v=20261226"></script>
+    <script src="../../js/state.js?v=20261225"></script>
+    <script src="../../js/ui.js?v=20261225"></script>
+    <script src="../../js/photos.js?v=20261225"></script>
+    <script src="../../js/place-photos.js?v=20261225"></script>
+    <script src="../../js/map-engine.js?v=20261225"></script>
+    <script src="../../js/storage.js?v=20261225"></script>
+    <script src="../../js/calculator.js?v=20261225"></script>
+    <script src="../../js/retrospective.js?v=20261225"></script>
+    <script src="../../js/graphics-settings.js?v=20261225"></script>
+    <script src="../../js/vehicle.js?v=20261225"></script>
+    <script src="../../js/exploration.js?v=20261225"></script>
+    <script src="../../js/app.js?v=20261225"></script>
+    <script src="../../js/firebase-sync.js?v=20261225"></script>
+    <script src="js/lowpoly-terrain.js?v=20261226"></script>
+    <script src="js/lowpoly-bridge.js?v=20261226"></script>
 </body>
 </html>

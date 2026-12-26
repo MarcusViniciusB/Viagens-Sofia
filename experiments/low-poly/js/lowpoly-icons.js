@@ -225,3 +225,12 @@ function getLowPolyIconSvg(iconName, isBH = false) {
     if (isBH) return LOWPOLY_ICONS.bh;
     return LOWPOLY_ICONS[iconName] || LOWPOLY_ICONS.city;
 }
+
+// Substitui os ícones cartoon globais pelos ícones Low Poly 3D quando integrado ao motor compartilhado
+if (typeof ICON_SVGS !== "undefined") {
+    Object.keys(ICON_SVGS).forEach((key) => {
+        if (LOWPOLY_ICONS[key]) {
+            ICON_SVGS[key] = LOWPOLY_ICONS[key];
+        }
+    });
+}
