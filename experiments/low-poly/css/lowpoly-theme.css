@@ -62,8 +62,25 @@ body::before {
     box-shadow: 0 1px 0 rgba(36, 44, 48, 0.16) !important;
 }
 
-/* Pinos 3D Low Poly */
+/* Pinos 3D Low Poly (crescem proporcionalmente ao zoom) */
+.city-pin-body {
+    transform: scale(var(--lp-pin-zoom-scale, 1));
+    transform-origin: center 72%;
+}
+
+.city-pin-visual {
+    width: 52px !important;
+    height: 52px !important;
+}
+
+.city-pin.secondary-city .city-pin-visual {
+    width: 46px !important;
+    height: 46px !important;
+}
+
 .city-pin-visual svg {
+    width: 100% !important;
+    height: 100% !important;
     filter: drop-shadow(0 5px 5px rgba(36, 44, 48, 0.22));
     transition: transform 0.16s ease;
 }

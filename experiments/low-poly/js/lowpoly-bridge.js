@@ -35,6 +35,19 @@
                 }
             }, { passive: false });
         }
+
+        // Aumenta suavemente os ícones das cidades conforme o usuário dá zoom
+        const panZoomEl = document.getElementById("pan-zoom-layer");
+        if (panZoomEl && pinsLayerEl) {
+            const syncPinZoomScale = () => {
+                const currentZoom = (typeof zoom === "number" && Number.isFinite(zoom)) ? zoom : 1;
+                const scale = currentZoom <= 1 ? 1 : Math.min(1.85, 1 + (currentZoom - 1) * 0.24);
+                pinsLayerEl.style.setProperty("--lp-pin-zoom-scale", scale.toFixed(3));
+            };
+            const zoomObs = new MutationObserver(syncPinZoomScale);
+            zoomObs.observe(panZoomEl, { attributes: true, attributeFilter: ["style"] });
+            syncPinZoomScale();
+        }
         // Usa cidade pequena.png nas cidades secundárias (não prioritárias)
         if (pinsLayerEl) {
             const swapSecondaryCities = () => {

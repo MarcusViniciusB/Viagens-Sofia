@@ -228,7 +228,19 @@ function getLowPolyIconSvg(iconName, isBH = false) {
 
 
 // Substitui os ícones disponíveis pelas imagens personalizadas Low Poly
-LOWPOLY_ICONS.church = `<image href="assets/igreja.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
+const LP_IMG_ATTRS = 'x="-20" y="-31" width="40" height="40" preserveAspectRatio="xMidYMid meet"';
+LOWPOLY_ICONS.church    = `<image href="assets/igreja.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.waterfall = `<image href="assets/cachoeira.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.mountain  = `<image href="assets/montanha.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.city      = `<image href="assets/cidade%20maior.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.canyon    = `<image href="assets/canion.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.cave      = `<image href="assets/cave.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.cheese    = `<image href="assets/cheese.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.coffee    = `<image href="assets/coffee.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.monument  = `<image href="assets/monument.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.museum    = `<image href="assets/museum.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.thermal   = `<image href="assets/thermal.png" ${LP_IMG_ATTRS}/>`;
+LOWPOLY_ICONS.train     = `<image href="assets/train.png" ${LP_IMG_ATTRS}/>`;
 LOWPOLY_ICONS.waterfall = `<image href="assets/cachoeira.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
 LOWPOLY_ICONS.mountain = `<image href="assets/montanha.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
 LOWPOLY_ICONS.city = `<image href="assets/cidade%20maior.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
