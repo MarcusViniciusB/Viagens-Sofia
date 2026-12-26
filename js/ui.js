@@ -96,6 +96,7 @@ function renderCityList() {
     }
 
     container.innerHTML = "";
+    const fragment = document.createDocumentFragment();
     list.forEach(place => {
         const photoCount = Array.isArray(place.photos) ? place.photos.length : 0;
         const mapsUrl = getGoogleMapsRouteUrl(place);
@@ -134,8 +135,9 @@ function renderCityList() {
             closeListDrawer();
             focusOnPlace(place);
         });
-        container.appendChild(item);
+        fragment.appendChild(item);
     });
+    container.appendChild(fragment);
 }
 
 // Estatísticas da barra superior
@@ -159,13 +161,13 @@ function openPanel(id) {
     selectedPlaceId = id;
     syncPanelWithPlace(place);
     document.getElementById("city-panel").classList.remove("translate-x-[120%]");
-    renderMarkers();
+    if (typeof updatePinStates === "function") updatePinStates(); else renderMarkers();
 }
 
 function closePanel() {
     selectedPlaceId = null;
     document.getElementById("city-panel").classList.add("translate-x-[120%]");
-    renderMarkers();
+    if (typeof updatePinStates === "function") updatePinStates(); else renderMarkers();
 }
 
 function syncPanelWithPlace(place) {
@@ -261,10 +263,12 @@ document.getElementById("btn-close-list").addEventListener("click", closeListDra
 document.getElementById("btn-close-panel").addEventListener("click", closePanel);
 
 // Busca, ordenação e filtros
+let searchListDebounce = null;
 document.getElementById("search-input").addEventListener("input", (e) => {
     searchQuery = e.target.value;
-    renderMarkers();
-    renderCityList();
+    if (typeof updatePinStates === "function") updatePinStates(); else renderMarkers();
+    clearTimeout(searchListDebounce);
+    searchListDebounce = setTimeout(renderCityList, 80);
 });
 
 document.getElementById("sort-select").addEventListener("change", (e) => {
@@ -281,7 +285,7 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
         });
         btn.classList.remove("text-ink/70");
         btn.classList.add("bg-ouro", "text-ink", "border", "border-ink");
-        renderMarkers();
+        if (typeof updatePinStates === "function") updatePinStates(); else renderMarkers();
         renderCityList();
     });
 });
@@ -471,7 +475,9 @@ function showToast(msg) {
     toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
 }
 
+let confettiAnimFrame = null;
 function launchConfetti() {
+    if (confettiAnimFrame !== null) { cancelAnimationFrame(confettiAnimFrame); confettiAnimFrame = null; }
     const canvas = document.getElementById("confetti-canvas");
     const ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
@@ -490,23 +496,25 @@ function launchConfetti() {
     }));
 
     let frame = 0;
+    const degToRad = Math.PI / 180;
     function animate() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        pieces.forEach(p => {
+        for (let i = 0; i < pieces.length; i++) {
+            const p = pieces[i];
             p.x += p.vx;
             p.y += p.vy;
             p.vy += 0.32;
             p.rot += p.vrot;
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate((p.rot * Math.PI) / 180);
+            const rad = p.rot * degToRad;
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+            ctx.setTransform(cos, sin, -sin, cos, p.x, p.y);
             ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-            ctx.restore();
-        });
+            ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size * 0.65);
+        }
         frame++;
-        if (frame < 95) requestAnimationFrame(animate);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (frame < 95) { confettiAnimFrame = requestAnimationFrame(animate); } else { confettiAnimFrame = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
     }
     animate();
 }

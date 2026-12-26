@@ -394,7 +394,7 @@ window.NossoMapa = {
     },
     aplicarDadosNuvem(mapId, mudancas) {
         if (isTempSession) return;
-        if (mapId !== currentMapId || !Array.isArray(mudancas)) return;
+        if (mapId !== currentMapId || !Array.isArray(mudancas) || mudancas.length === 0) return;
         mudancas.forEach(({ type, id, data }) => {
             if (type === "removed") {
                 const existing = placesMap.get(id);
@@ -437,7 +437,7 @@ window.NossoMapa = {
     },
     aplicarOrcamentosNuvem(mapId, mudancas) {
         if (isTempSession) return;
-        if (mapId !== currentMapId || !Array.isArray(mudancas)) return;
+        if (mapId !== currentMapId || !Array.isArray(mudancas) || mudancas.length === 0) return;
         mudancas.forEach(({ type, id, data }) => {
             if (type === "removed") {
                 budgetsMap.delete(id);

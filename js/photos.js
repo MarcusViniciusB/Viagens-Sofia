@@ -5,23 +5,37 @@
 // Galeria de fotos com compressão Canvas (máx. 800px, JPEG 0.72)
 function compressImage(file) {
     return new Promise((resolve, reject) => {
+        const img = new Image();
+        const useObjectUrl = typeof URL !== "undefined" && typeof URL.createObjectURL === "function";
+        const cleanup = (url) => { if (useObjectUrl && url) URL.revokeObjectURL(url); };
+
+        const drawAndResolve = (objectUrl) => {
+            const MAX = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX || h > MAX) {
+                if (w >= h) { h = Math.round((h * MAX) / w); w = MAX; }
+                else { w = Math.round((w * MAX) / h); h = MAX; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            cleanup(objectUrl);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+        };
+
+        if (useObjectUrl) {
+            const objectUrl = URL.createObjectURL(file);
+            img.onload = () => drawAndResolve(objectUrl);
+            img.onerror = (err) => { cleanup(objectUrl); reject(err); };
+            img.src = objectUrl;
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-                const MAX = 800;
-                let w = img.width;
-                let h = img.height;
-                if (w > MAX || h > MAX) {
-                    if (w >= h) { h = Math.round((h * MAX) / w); w = MAX; }
-                    else { w = Math.round((w * MAX) / h); h = MAX; }
-                }
-                const canvas = document.createElement("canvas");
-                canvas.width = w;
-                canvas.height = h;
-                canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-                resolve(canvas.toDataURL("image/jpeg", 0.72));
-            };
+            img.onload = () => drawAndResolve(null);
             img.onerror = reject;
             img.src = ev.target.result;
         };
@@ -36,13 +50,14 @@ function renderPhotos(place) {
     const photos = Array.isArray(place.photos) ? place.photos : [];
     countLabel.textContent = photos.length === 0 ? "Nenhuma foto ainda" : `${photos.length} foto${photos.length > 1 ? "s" : ""}`;
     grid.innerHTML = "";
+    const fragment = document.createDocumentFragment();
 
     photos.forEach((photo, idx) => {
         const card = document.createElement("div");
         card.className = "bg-creme border-2 border-ink rounded-xl overflow-hidden flex flex-col";
         card.innerHTML = `
             <div class="relative aspect-square bg-ink/10 cursor-pointer overflow-hidden">
-                <img src="${photo.url}" alt="Foto" class="w-full h-full object-cover">
+                <img src="${photo.url}" alt="Foto" loading="lazy" class="w-full h-full object-cover">
                 <button type="button" data-del="${idx}" title="Excluir foto" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>
             </div>
             <input type="text" data-cap="${idx}" value="${(photo.caption || "").replace(/"/g, "&quot;")}" placeholder="Legenda..." class="w-full px-2 py-1 text-[11px] font-bold bg-white border-t border-ink/20 focus:outline-none">
@@ -60,8 +75,9 @@ function renderPhotos(place) {
             place.photos[idx].caption = capInput.value.trim();
             savePlaceToCloud(place);
         });
-        grid.appendChild(card);
+        fragment.appendChild(card);
     });
+    grid.appendChild(fragment);
 }
 
 document.getElementById("photo-upload-input").addEventListener("change", async (e) => {

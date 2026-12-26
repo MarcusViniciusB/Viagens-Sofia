@@ -61,6 +61,7 @@
         year: String(new Date().getFullYear()),
         month: String(new Date().getMonth() + 1).padStart(2, "0"),
         theme: "classic",
+        layout: "grid",
         roundTrip: true,
         selectedPhotos: [],
         allPoolPhotos: []
@@ -386,7 +387,7 @@
 
                 <!-- Colagem de Fotos Aleatórias com Nome da Cidade -->
                 <div class="flex-1 min-h-0">
-                    ${photosHtml}
+                    ${photos.length > 0 && retroState.layout !== "grid" ? renderCustomPhotosHtml(photos, theme) : photosHtml}
                 </div>
 
                 <!-- Cidades Visitadas -->
@@ -579,7 +580,7 @@
                 slots.push({ x: photoBoxX + sw + pGap, y: photoBoxY + sh + pGap, w: sw, h: sh });
             }
 
-            for (let i = 0; i < photos.length; i++) {
+            if (retroState.layout !== "grid") { await drawCustomPhotosCanvas(ctx, photos, photoBoxX, photoBoxY, photoBoxW, photoBoxH, theme); } else for (let i = 0; i < photos.length; i++) {
                 const ph = photos[i];
                 const slot = slots[i];
                 ctx.save();
@@ -828,6 +829,246 @@
             retroState.theme = btn.dataset.retroTheme || "classic";
             document.querySelectorAll("[data-retro-theme]").forEach(b => {
                 const active = b.dataset.retroTheme === retroState.theme;
+                b.classList.toggle("ring-2", active);
+                b.classList.toggle("ring-ink", active);
+                b.classList.toggle("bg-ouro/30", active);
+            });
+            refreshRetrospective(false);
+        });
+    });
+
+    function renderCustomPhotosHtml(photos, theme) {
+        const gridClass = photos.length === 1
+            ? "grid-cols-1 grid-rows-1"
+            : photos.length === 2
+                ? "grid-cols-1 grid-rows-2"
+                : "grid-cols-2 grid-rows-2";
+
+        if (retroState.layout === "polaroid") {
+            const tilts = photos.length === 1
+                ? [-2.5]
+                : photos.length === 2
+                    ? [-4, 3.5]
+                    : photos.length === 3
+                        ? [-3.5, 4, -4.5]
+                        : [-5, 4.5, 3.5, -4.5];
+
+            return `<div class="grid ${gridClass} gap-3 w-full h-full p-2">` +
+                photos.map((ph, idx) => {
+                    const spanClass = photos.length === 3 && idx === 0 ? "col-span-2" : "";
+                    const tilt = tilts[idx] || 0;
+                    return `
+                        <div class="relative ${spanClass} flex items-center justify-center min-h-0">
+                            <div class="relative w-full h-full bg-white rounded-[4px] border-[1.5px] border-[#2D241E] shadow-[0_5px_12px_rgba(0,0,0,0.22)] p-[6px] pb-[22px]"
+                                 style="transform: rotate(${tilt}deg);">
+                                <span class="absolute -top-3 left-1/2 -translate-x-1/2 text-base leading-none drop-shadow z-10 pointer-events-none">📌</span>
+                                <div class="w-full h-full overflow-hidden bg-ink/10 rounded-[2px]">
+                                    <img src="${ph.url}" alt="${escapeHtml(ph.cityName)}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="absolute inset-x-1.5 bottom-0.5 h-[19px] flex items-center justify-center">
+                                    <span class="text-[9px] font-extrabold text-[#2D241E] truncate">📍 ${escapeHtml(ph.cityName)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("") +
+                `</div>`;
+        }
+
+        const sprocketCount = 10;
+        const sprockets = Array.from({ length: sprocketCount }, () =>
+            `<span class="w-2 h-2.5 rounded-[2px] bg-[#FDF6EC]/85 block"></span>`
+        ).join("");
+
+        return `
+            <div class="w-full h-full rounded-xl bg-[#1E1B18] border-2 p-1.5 flex items-stretch gap-1.5 shadow-inner"
+                 style="border-color: ${theme.border};">
+                <div class="flex flex-col justify-between py-1 shrink-0">${sprockets}</div>
+                <div class="flex-1 min-w-0 grid ${gridClass} gap-1.5">
+                    ${photos.map((ph, idx) => {
+                        const spanClass = photos.length === 3 && idx === 0 ? "col-span-2" : "";
+                        return `
+                            <div class="relative rounded-[4px] overflow-hidden border border-[#4A4038] bg-black ${spanClass}">
+                                <img src="${ph.url}" alt="${escapeHtml(ph.cityName)}" class="w-full h-full object-cover">
+                                <div class="absolute inset-x-0 bottom-0 px-1.5 py-1 flex items-center"
+                                     style="background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.2), transparent);">
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-extrabold truncate max-w-full bg-[#FDF6EC] text-[#2D241E]">
+                                        📍 ${escapeHtml(ph.cityName)}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+                <div class="flex flex-col justify-between py-1 shrink-0">${sprockets}</div>
+            </div>
+        `;
+    }
+
+    async function drawCustomPhotosCanvas(ctx, photos, photoBoxX, photoBoxY, photoBoxW, photoBoxH, theme) {
+        function buildSlots(x, y, w, h, gap) {
+            if (photos.length === 1) return [{ x, y, w, h }];
+            if (photos.length === 2) {
+                const sh = (h - gap) / 2;
+                return [{ x, y, w, h: sh }, { x, y: y + sh + gap, w, h: sh }];
+            }
+            if (photos.length === 3) {
+                const sh = (h - gap) / 2;
+                const sw = (w - gap) / 2;
+                return [{ x, y, w, h: sh }, { x, y: y + sh + gap, w: sw, h: sh }, { x: x + sw + gap, y: y + sh + gap, w: sw, h: sh }];
+            }
+            const sw = (w - gap) / 2;
+            const sh = (h - gap) / 2;
+            return [
+                { x, y, w: sw, h: sh },
+                { x: x + sw + gap, y, w: sw, h: sh },
+                { x, y: y + sh + gap, w: sw, h: sh },
+                { x: x + sw + gap, y: y + sh + gap, w: sw, h: sh }
+            ];
+        }
+
+        if (retroState.layout === "polaroid") {
+            const tilts = photos.length === 1 ? [-2.5] : photos.length === 2 ? [-4, 3.5] : photos.length === 3 ? [-3.5, 4, -4.5] : [-5, 4.5, 3.5, -4.5];
+            const padArea = 28;
+            const slots = buildSlots(photoBoxX + padArea, photoBoxY + padArea, photoBoxW - padArea * 2, photoBoxH - padArea * 2, 34);
+
+            for (let i = 0; i < photos.length; i++) {
+                const ph = photos[i];
+                const slot = slots[i];
+                const tiltRad = ((tilts[i] || 0) * Math.PI) / 180;
+                const fw = slot.w;
+                const fh = slot.h;
+                const fx = -fw / 2;
+                const fy = -fh / 2;
+                const framePad = 18;
+                const bottomPad = 68;
+
+                ctx.save();
+                ctx.translate(slot.x + fw / 2, slot.y + fh / 2);
+                ctx.rotate(tiltRad);
+
+                ctx.shadowColor = "rgba(0,0,0,0.24)";
+                ctx.shadowBlur = 22;
+                ctx.shadowOffsetY = 10;
+                ctx.fillStyle = "#FFFFFF";
+                drawRoundedRect(ctx, fx, fy, fw, fh, 10);
+                ctx.fill();
+
+                ctx.shadowColor = "transparent";
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.lineWidth = 3.5;
+                ctx.strokeStyle = "#2D241E";
+                drawRoundedRect(ctx, fx, fy, fw, fh, 10);
+                ctx.stroke();
+
+                const imgX = fx + framePad;
+                const imgY = fy + framePad;
+                const imgW = fw - framePad * 2;
+                const imgH = fh - framePad - bottomPad;
+
+                ctx.save();
+                drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 4);
+                ctx.clip();
+                try {
+                    const img = await loadImage(ph.url);
+                    drawImageCover(ctx, img, imgX, imgY, imgW, imgH);
+                } catch {
+                    ctx.fillStyle = "#EEE";
+                    ctx.fillRect(imgX, imgY, imgW, imgH);
+                }
+                ctx.restore();
+
+                ctx.fillStyle = "#2D241E";
+                ctx.font = "800 25px Nunito, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(`📍 ${ph.cityName}`, 0, fy + fh - bottomPad / 2, fw - 36);
+
+                ctx.font = "44px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("📌", 0, fy + 4);
+
+                ctx.restore();
+            }
+            return;
+        }
+
+        // Layout: Filme Retrô
+        ctx.fillStyle = "#1E1B18";
+        drawRoundedRect(ctx, photoBoxX, photoBoxY, photoBoxW, photoBoxH, 28);
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = theme.border;
+        ctx.stroke();
+
+        const sprocketCount = 12;
+        const spW = 20;
+        const spH = 34;
+        const spStartY = photoBoxY + 34;
+        const spSpan = photoBoxH - 68 - spH;
+        ctx.fillStyle = "rgba(253, 246, 236, 0.85)";
+        for (let s = 0; s < sprocketCount; s++) {
+            const sy = spStartY + (spSpan * s) / (sprocketCount - 1);
+            drawRoundedRect(ctx, photoBoxX + 18, sy, spW, spH, 5);
+            ctx.fill();
+            drawRoundedRect(ctx, photoBoxX + photoBoxW - 18 - spW, sy, spW, spH, 5);
+            ctx.fill();
+        }
+
+        const slots = buildSlots(photoBoxX + 56, photoBoxY + 24, photoBoxW - 112, photoBoxH - 48, 18);
+        for (let i = 0; i < photos.length; i++) {
+            const ph = photos[i];
+            const slot = slots[i];
+            ctx.save();
+            drawRoundedRect(ctx, slot.x, slot.y, slot.w, slot.h, 12);
+            ctx.clip();
+
+            try {
+                const img = await loadImage(ph.url);
+                drawImageCover(ctx, img, slot.x, slot.y, slot.w, slot.h);
+            } catch {
+                ctx.fillStyle = "#111";
+                ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+            }
+
+            const ov = ctx.createLinearGradient(0, slot.y + slot.h - 120, 0, slot.y + slot.h);
+            ov.addColorStop(0, "rgba(0,0,0,0)");
+            ov.addColorStop(1, "rgba(0,0,0,0.72)");
+            ctx.fillStyle = ov;
+            ctx.fillRect(slot.x, slot.y + slot.h - 120, slot.w, 120);
+            ctx.restore();
+
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#4A4038";
+            drawRoundedRect(ctx, slot.x, slot.y, slot.w, slot.h, 12);
+            ctx.stroke();
+
+            const cityLabel = `📍 ${ph.cityName}`;
+            ctx.font = "800 24px Nunito, sans-serif";
+            const maxPillW = slot.w - 32;
+            const pillW = Math.min(maxPillW, ctx.measureText(cityLabel).width + 32);
+            const pillH = 44;
+            const pillX = slot.x + 16;
+            const pillY = slot.y + slot.h - pillH - 16;
+
+            ctx.fillStyle = "#FDF6EC";
+            drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 10);
+            ctx.fill();
+
+            ctx.fillStyle = "#2D241E";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(cityLabel, pillX + 16, pillY + pillH / 2 + 1, pillW - 32);
+        }
+    }
+
+    document.querySelectorAll("[data-retro-layout]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            retroState.layout = btn.dataset.retroLayout || "grid";
+            document.querySelectorAll("[data-retro-layout]").forEach(b => {
+                const active = b.dataset.retroLayout === retroState.layout;
                 b.classList.toggle("ring-2", active);
                 b.classList.toggle("ring-ink", active);
                 b.classList.toggle("bg-ouro/30", active);

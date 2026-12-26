@@ -195,6 +195,7 @@ function renderPlacePhotosStrip(place, photos, sourceLabel) {
     }
 
     stripEl.innerHTML = "";
+    const fragment = document.createDocumentFragment();
     photos.forEach((photo, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -209,8 +210,9 @@ function renderPlacePhotosStrip(place, photos, sourceLabel) {
                 openLightboxWithPhotos(photos, idx, place.name);
             }
         });
-        stripEl.appendChild(btn);
+        fragment.appendChild(btn);
     });
+    stripEl.appendChild(fragment);
 }
 
 async function loadPlaceDestinationPhotos(place) {

@@ -17,6 +17,14 @@ let lastUpdatedPlaceId = null;
 const CLUSTER_MAX_ZOOM = 1.62;
 const CLUSTER_RADIUS_PX = 44;
 
+let cachedViewportW = viewport.clientWidth || window.innerWidth;
+let cachedViewportH = viewport.clientHeight || window.innerHeight;
+
+function refreshViewportSize() {
+    cachedViewportW = viewport.clientWidth || window.innerWidth;
+    cachedViewportH = viewport.clientHeight || window.innerHeight;
+}
+
 function estimateDistBH(x, y) {
     const dx = (x - BH_COORDS.x) * 12.2;
     const dy = (y - BH_COORDS.y) * 9.8;
@@ -24,8 +32,8 @@ function estimateDistBH(x, y) {
 }
 
 function computeInitialZoom() {
-    const vw = viewport.clientWidth || window.innerWidth;
-    const vh = viewport.clientHeight || window.innerHeight;
+    const vw = cachedViewportW;
+    const vh = cachedViewportH;
     const effectiveH = MAP_HEIGHT * (is25D ? 0.85 : 1);
     const fitX = (vw * 0.92) / MAP_WIDTH;
     const fitY = (vh * 0.92) / effectiveH;
@@ -49,8 +57,8 @@ function markInteracting() {
 }
 
 function clampPanValues(targetZoom, tx, ty) {
-    const vw = viewport.clientWidth || window.innerWidth;
-    const vh = viewport.clientHeight || window.innerHeight;
+    const vw = cachedViewportW;
+    const vh = cachedViewportH;
     const yFactor = 1 - 0.17 * tiltProgress;
     const scaledW = MAP_WIDTH * targetZoom;
     const scaledH = MAP_HEIGHT * targetZoom * yFactor;
@@ -159,8 +167,8 @@ function isIllustrativeRouteFocusActive() {
 function updatePinPositions() {
     if (!cachedPinEntries.length) return;
 
-    const vw = viewport.clientWidth || window.innerWidth;
-    const vh = viewport.clientHeight || window.innerHeight;
+    const vw = cachedViewportW;
+    const vh = cachedViewportH;
     const halfW = vw * 0.5 + panX;
     const halfH = vh * 0.5 + panY;
 
@@ -532,7 +540,7 @@ viewport.addEventListener("touchcancel", () => {
     isDragging = false;
 });
 
-window.addEventListener("resize", () => scheduleTransform());
+window.addEventListener("resize", () => { refreshViewportSize(); scheduleTransform(); });
 
 // Filtro e busca compartilhados entre pinos e lista
 function matchesFilterAndSearch(place) {
@@ -545,6 +553,40 @@ function matchesFilterAndSearch(place) {
 }
 
 // Renderização dos marcadores em coordenadas de tela (sem CSS filter drop-shadow pesado nos 36 SVGs)
+// Atualiza apenas classes e visibilidade dos pinos existentes sem recriar o DOM/SVG
+function updatePinStates() {
+    if (!cachedPinEntries.length) {
+        renderMarkers();
+        return;
+    }
+    const explorationActive = typeof gfxState !== "undefined" && Boolean(gfxState.explorationMode);
+    const routeFocus = isIllustrativeRouteFocusActive();
+
+    for (let i = 0; i < cachedPinEntries.length; i++) {
+        const entry = cachedPinEntries[i];
+        const place = entry.place;
+        const isSelected = place.id === selectedPlaceId;
+        const isBH = place.id === "belo-horizonte" || place.distBH === 0;
+        const hiddenByRoute = routeFocus && !isSelected && !isBH;
+        const visible = !hiddenByRoute && matchesFilterAndSearch(place);
+        const hasStatus = place.status === "visited" || place.status === "wishlist";
+        const isVisitedHighlight = explorationActive && place.status === "visited";
+
+        entry.visible = visible;
+        entry.el.classList.toggle("selected", isSelected);
+        entry.el.classList.toggle("dimmed", !visible);
+        entry.el.classList.toggle("route-hidden", hiddenByRoute);
+        entry.el.classList.toggle("has-status", hasStatus);
+        entry.el.classList.toggle("visited-highlight", isVisitedHighlight);
+    }
+
+    lastClusterZoomBucket = null;
+    updatePinPositions();
+
+    if (typeof updateExplorationFog === "function") updateExplorationFog();
+    if (typeof updateVehicleRoute === "function") updateVehicleRoute();
+}
+
 function renderMarkers() {
     pinsLayer.innerHTML = "";
     cachedPinEntries = [];

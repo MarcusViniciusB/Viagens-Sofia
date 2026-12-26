@@ -3,6 +3,7 @@
 // =====================================================================
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+let lastVisitedFogSignature = null;
 
 function updateExplorationFog() {
     const fogLayer = document.getElementById("exploration-fog-layer");
@@ -17,21 +18,33 @@ function updateExplorationFog() {
         return;
     }
 
-    clearSpotsGroup.innerHTML = "";
-    const fragment = document.createDocumentFragment();
-
+    let signature = "";
+    const visitedPlaces = [];
     if (typeof placesMap !== "undefined") {
         placesMap.forEach((place) => {
             if (place.status !== "visited") return;
+            visitedPlaces.push(place);
+            signature += place.id + "|";
+        });
+    }
+
+    if (signature !== lastVisitedFogSignature) {
+        lastVisitedFogSignature = signature;
+        clearSpotsGroup.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < visitedPlaces.length; i++) {
+            const place = visitedPlaces[i];
             const circle = document.createElementNS(SVG_NS, "circle");
             circle.setAttribute("cx", (place.x * 10).toFixed(1));
             circle.setAttribute("cy", (place.y * 8).toFixed(1));
             circle.setAttribute("r", place.priority ? "92" : "76");
             circle.setAttribute("fill", "url(#fog-clear-grad)");
             fragment.appendChild(circle);
-        });
+        }
+
+        clearSpotsGroup.appendChild(fragment);
     }
 
-    clearSpotsGroup.appendChild(fragment);
     fogLayer.classList.remove("hidden");
 }

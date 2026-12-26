@@ -154,7 +154,7 @@ function applyGraphicsSettings() {
 
     if (typeof updateVehicleRoute === "function") updateVehicleRoute();
     if (typeof updateExplorationFog === "function") updateExplorationFog();
-    if (typeof renderMarkers === "function") renderMarkers();
+    if (typeof updatePinStates === "function") updatePinStates(); else if (typeof renderMarkers === "function") renderMarkers();
 }
 
 function setVisualEffectsEnabled(enabled) {
