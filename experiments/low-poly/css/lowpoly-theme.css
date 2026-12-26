@@ -78,15 +78,15 @@ body::before {
     height: 46px !important;
 }
 
-.city-pin-visual svg {
+.city-pin-visual > svg {
     width: 100% !important;
     height: 100% !important;
     filter: drop-shadow(0 5px 5px rgba(36, 44, 48, 0.22));
     transition: transform 0.16s ease;
 }
 
-.city-pin:hover .city-pin-visual svg,
-.city-pin.selected .city-pin-visual svg {
+.city-pin:hover .city-pin-visual > svg,
+.city-pin.selected .city-pin-visual > svg {
     transform: translateY(-3px) scale(1.08);
 }
 
