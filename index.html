@@ -107,6 +107,11 @@
                     <span>Calculadora</span>
                 </button>
 
+                <button id="btn-open-retrospective" class="cartoon-btn-sm bg-white text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span>✨</span>
+                    <span>Retrospectiva</span>
+                </button>
+
                 <button id="btn-toggle-view" class="cartoon-btn-sm bg-ouro text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
                     <span id="view-icon">🧊</span>
                     <span id="view-label">Visão 2.5D</span>
@@ -1641,6 +1646,83 @@
         </div>
     </div>
 
+    <!-- MODAL DE RETROSPECTIVA DE VIAGENS (9:16 STORIES) -->
+    <div id="retrospective-modal" class="fixed inset-0 z-[58] hidden items-center justify-center bg-ink/60 sm:backdrop-blur-[2px] p-2 sm:p-4">
+        <div class="cartoon-card w-full max-w-4xl max-h-[95dvh] flex flex-col overflow-hidden animate-pop">
+            <div class="px-4 sm:px-5 py-3 bg-ouro/25 border-b-3 border-ink flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">✨</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-ink leading-tight">Retrospectiva de Viagens</h2>
+                        <p class="text-[11px] font-bold text-ink/70">Formato 9:16 pronto para Stories, Reels e Status</p>
+                    </div>
+                </div>
+                <button id="btn-close-retrospective" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm">✕</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-start">
+                <!-- Controles -->
+                <div class="space-y-3.5 bg-white/80 border-2 border-ink rounded-2xl p-3.5">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-ink/75 uppercase tracking-wide mb-1.5">Período</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button id="retro-mode-year" type="button" class="cartoon-btn-sm bg-terracota text-white py-1.5 rounded-xl text-xs font-extrabold">📅 Por Ano</button>
+                            <button id="retro-mode-month" type="button" class="cartoon-btn-sm bg-white text-ink py-1.5 rounded-xl text-xs font-extrabold">🗓️ Por Mês</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <div>
+                            <label for="retro-year" class="block text-[11px] font-extrabold text-ink/75 mb-1">Ano</label>
+                            <select id="retro-year" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none"></select>
+                        </div>
+                        <div id="retro-month-wrap" class="hidden">
+                            <label for="retro-month" class="block text-[11px] font-extrabold text-ink/75 mb-1">Mês</label>
+                            <select id="retro-month" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none"></select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-ink/75 uppercase tracking-wide mb-1.5">Tema do Story</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-retro-theme="classic" class="cartoon-btn-sm bg-ouro/30 ring-2 ring-ink py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">🌄 Clássico</button>
+                            <button type="button" data-retro-theme="night" class="cartoon-btn-sm bg-white py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">🌙 Noturno</button>
+                            <button type="button" data-retro-theme="sunset" class="cartoon-btn-sm bg-white py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-ink">☀️ Pôr do Sol</button>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center justify-between bg-creme border-2 border-ink rounded-xl px-3 py-2 cursor-pointer">
+                        <span class="text-xs font-extrabold text-ink">🚗 Ida e volta (×2 km)</span>
+                        <input id="retro-roundtrip" type="checkbox" checked class="w-4 h-4 accent-terracota cursor-pointer">
+                    </label>
+
+                    <p id="retro-undated-hint" class="hidden text-[11px] font-bold text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-xl px-2.5 py-2 leading-snug"></p>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="btn-retro-shuffle" type="button" class="cartoon-btn-sm w-full bg-ouro text-ink py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                            <span>🎲</span>
+                            <span>Sortear novas fotos</span>
+                        </button>
+                        <button id="btn-retro-download" type="button" class="cartoon-btn w-full bg-terracota text-white py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                            <span>📥</span>
+                            <span>Baixar Story (9:16 PNG)</span>
+                        </button>
+                        <button id="btn-retro-share" type="button" class="cartoon-btn-sm w-full bg-serra text-white py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+                            <span>📤</span>
+                            <span>Compartilhar no celular</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pré-visualização 9:16 -->
+                <div class="flex flex-col items-center justify-center">
+                    <div id="retro-story-card" class="w-full max-w-[340px] aspect-[9/16] rounded-3xl border-3 shadow-[0_8px_0_#2D241E] overflow-hidden"></div>
+                    <p class="text-[11px] font-bold text-ink/60 mt-2 text-center">Pré-visualização em escala 9:16 • Exportado em 1080×1920 px</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
@@ -1655,6 +1737,7 @@
     <script src="js/map-engine.js?v=20261225"></script>
     <script src="js/storage.js?v=20261225"></script>
     <script src="js/calculator.js?v=20261225"></script>
+    <script src="js/retrospective.js?v=20261225"></script>
     <script src="js/graphics-settings.js?v=20261225"></script>
     <script src="js/vehicle.js?v=20261225"></script>
     <script src="js/exploration.js?v=20261225"></script>

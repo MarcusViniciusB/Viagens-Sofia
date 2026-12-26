@@ -138,6 +138,9 @@ function switchMap(mapId) {
     if (typeof onMapSwitchedCalculator === "function") {
         onMapSwitchedCalculator();
     }
+    if (typeof window.refreshRetrospectiveIfOpen === "function") {
+        window.refreshRetrospectiveIfOpen();
+    }
 
     if (typeof window.NossoMapaAssinarMapa === "function") {
         window.NossoMapaAssinarMapa(currentMapId);
