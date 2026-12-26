@@ -7,9 +7,21 @@
 (function () {
     // Ajuste visual exclusivo para alinhar as cidades ao relevo isométrico de minas-lowpoly.png
     function lowPolyMapPct(xPct, yPct) {
-        const nx = xPct + (xPct < 45 ? (45 - xPct) * 0.08 : 0);
-        const ny = yPct + (yPct < 30 ? 1.8 : 0) - (yPct > 65 ? (yPct - 65) * 0.14 : 0);
+        let nx = xPct + (xPct < 45 ? (45 - xPct) * 0.11 : 0);
+        let ny = yPct + (yPct < 30 ? 2.0 : 0) - (yPct > 60 ? (yPct - 60) * 0.20 : 0);
+        if (xPct >= 22 && xPct <= 37 && yPct >= 67 && yPct <= 82) {
+            nx += 2.6;
+            ny -= 2.5;
+        }
+        if (xPct < 35 && yPct < 48) {
+            ny += 2.4;
+        }
+        if (yPct > 84) {
+            nx += 2.0;
+            ny -= 1.6;
+        }
         return { x: nx, y: ny };
+    };
     }
 
     // Inverso aproximado para quando o usuário clicar no mapa em "+ Adicionar Lugar"
