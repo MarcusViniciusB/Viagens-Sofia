@@ -465,66 +465,6 @@
     function buildDecorProps(container, places) {
         const frag = document.createDocumentFragment();
 
-        // Curvas topográficas sutis das grandes serras
-        const contours = createSvgEl("g", {
-            fill: "none",
-            stroke: "#2B6A4A",
-            "stroke-width": "1.1",
-            "stroke-dasharray": "7 6",
-            opacity: "0.20"
-        });
-        contours.appendChild(createSvgEl("ellipse", { cx: "560", cy: "390", rx: "82", ry: "130", transform: "rotate(-12 560 390)" }));
-        contours.appendChild(createSvgEl("ellipse", { cx: "445", cy: "700", rx: "125", ry: "48", transform: "rotate(-8 445 700)" }));
-        contours.appendChild(createSvgEl("ellipse", { cx: "315", cy: "590", rx: "72", ry: "40", transform: "rotate(10 315 590)" }));
-        frag.appendChild(contours);
-
-        // Montanhas principais das serras mineiras
-        const mountains = [
-            { x: 548, y: 382, s: 1.08, v: "rock" },   // Espinhaço / Cipó
-            { x: 568, y: 398, s: 0.85, v: "green" },
-            { x: 590, y: 446, s: 0.92, v: "rock" },   // Caraça
-            { x: 274, y: 525, s: 1.02, v: "warm" },   // Serra da Canastra
-            { x: 298, y: 540, s: 0.82, v: "green" },
-            { x: 744, y: 505, s: 1.15, v: "rock" },   // Caparaó / Pico da Bandeira
-            { x: 762, y: 522, s: 0.84, v: "green" },
-            { x: 425, y: 695, s: 0.98, v: "green" },  // Mantiqueira
-            { x: 472, y: 678, s: 0.90, v: "rock" },
-            { x: 642, y: 205, s: 0.88, v: "warm" },   // Grão Mogol / Norte
-            { x: 710, y: 342, s: 0.92, v: "rock" }    // Ibituruna / Rio Doce
-        ];
-
-        mountains.forEach((m) => {
-            if (!isNearAnyPlace(m.x, m.y, places, 24)) {
-                frag.appendChild(createMountainGroup(m.x, m.y, m.s, m.v));
-            }
-        });
-
-        // Plantações rurais (Sul, Triângulo, Zona da Mata)
-        const crops = [
-            { x: 215, y: 422, r: -14 },
-            { x: 356, y: 615, r: 10 },
-            { x: 658, y: 552, r: -8 },
-            { x: 418, y: 536, r: 12 }
-        ];
-        crops.forEach((c) => {
-            if (!isNearAnyPlace(c.x, c.y, places, 28)) {
-                frag.appendChild(createCropPatch(c.x, c.y, c.r));
-            }
-        });
-
-        // Miniaturas de construções
-        const buildings = [
-            { x: 512, y: 492, k: "chapel" },
-            { x: 238, y: 455, k: "cottage" },
-            { x: 625, y: 586, k: "cottage" },
-            { x: 444, y: 614, k: "chapel" }
-        ];
-        buildings.forEach((b) => {
-            if (!isNearAnyPlace(b.x, b.y, places, 26)) {
-                frag.appendChild(createMiniatureBuilding(b.x, b.y, b.k));
-            }
-        });
-
         // Cachoeiras cristalinas e barquinhos nas represas
         const waterfalls = [
             { x: 526, y: 368, s: 0.92 },
@@ -538,8 +478,8 @@
 
         frag.appendChild(createBoatGroup(348, 560, 0.95)); // Lago de Furnas
         frag.appendChild(createBoatGroup(368, 294, 0.86)); // Três Marias
-        frag.appendChild(createBalloonGroup(248, 245, "warm")); // Balão quente
-        frag.appendChild(createBalloonGroup(716, 212, "sky"));  // Balão azul
+        frag.appendChild(createBalloonGroup(248, 245, "warm"));
+        frag.appendChild(createBalloonGroup(716, 212, "sky"));
 
         // Moinho, animaizinhos rurais, carrinhos e borboletas
         if (!isNearAnyPlace(206, 405, places, 22)) frag.appendChild(createWindmillGroup(206, 405));
@@ -552,42 +492,6 @@
         frag.appendChild(createMiniCarGroup(445, 588, "#3B9ED8"));
         frag.appendChild(createButterflyGroup(566, 362));
         frag.appendChild(createButterflyGroup(672, 496));
-
-        // Árvores e pedras distribuídas de forma determinística e limpa
-        const rng = mulberry32(991144);
-        const treeCandidates = [
-            { x: 495, y: 155, t: "cerrado" }, { x: 575, y: 175, t: "cerrado" },
-            { x: 695, y: 245, t: "cerrado" }, { x: 415, y: 242, t: "cerrado" },
-            { x: 325, y: 318, t: "cerrado" }, { x: 268, y: 356, t: "cerrado" },
-            { x: 142, y: 418, t: "cerrado" }, { x: 196, y: 468, t: "lush" },
-            { x: 256, y: 504, t: "lush" },    { x: 392, y: 492, t: "lush" },
-            { x: 552, y: 418, t: "pine" },    { x: 628, y: 382, t: "lush" },
-            { x: 688, y: 412, t: "lush" },    { x: 752, y: 455, t: "lush" },
-            { x: 678, y: 518, t: "lush" },    { x: 622, y: 536, t: "lush" },
-            { x: 578, y: 562, t: "lush" },    { x: 472, y: 635, t: "pine" },
-            { x: 418, y: 662, t: "pine" },    { x: 368, y: 654, t: "pine" },
-            { x: 455, y: 712, t: "pine" },    { x: 525, y: 665, t: "pine" }
-        ];
-
-        treeCandidates.forEach((tc) => {
-            if (!isNearAnyPlace(tc.x, tc.y, places, 24)) {
-                const s = 0.78 + rng() * 0.34;
-                frag.appendChild(createTreeGroup(tc.x, tc.y, s, tc.t));
-            }
-        });
-
-        const rockCandidates = [
-            { x: 345, y: 248, k: "rock" }, { x: 515, y: 278, k: "rock" },
-            { x: 652, y: 295, k: "bush" }, { x: 292, y: 432, k: "bush" },
-            { x: 438, y: 446, k: "rock" }, { x: 604, y: 498, k: "rock" },
-            { x: 332, y: 598, k: "bush" }, { x: 536, y: 602, k: "rock" }
-        ];
-
-        rockCandidates.forEach((rc) => {
-            if (!isNearAnyPlace(rc.x, rc.y, places, 22)) {
-                frag.appendChild(createRockOrBush(rc.x, rc.y, 0.85 + rng() * 0.25, rc.k));
-            }
-        });
 
         container.appendChild(frag);
     }
