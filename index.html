@@ -189,9 +189,9 @@
                                 <stop offset="100%" stop-color="black" stop-opacity="0"/>
                             </radialGradient>
                             <linearGradient id="mgFogGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#FDF6EC" stop-opacity="0.62"/>
-                                <stop offset="50%" stop-color="#E2F1F8" stop-opacity="0.55"/>
-                                <stop offset="100%" stop-color="#CFE7F5" stop-opacity="0.62"/>
+                                <stop offset="0%" stop-color="#4B5563" stop-opacity="0.68"/>
+                                <stop offset="50%" stop-color="#374151" stop-opacity="0.62"/>
+                                <stop offset="100%" stop-color="#4B5563" stop-opacity="0.68"/>
                             </linearGradient>
                             <mask id="exploration-fog-mask">
                                 <rect x="0" y="0" width="1000" height="800" fill="white"/>
@@ -879,7 +879,7 @@
 
                                 <g id="exploration-fog-layer" class="hidden" mask="url(#exploration-fog-mask)" pointer-events="none">
                                     <rect x="0" y="0" width="1000" height="800" fill="url(#mgFogGrad)"/>
-                                    <g fill="#FFFFFF" opacity="0.28">
+                                    <g fill="#1F2937" opacity="0.22">
                                         <ellipse cx="260" cy="440" rx="85" ry="38"/>
                                         <ellipse cx="520" cy="220" rx="110" ry="44"/>
                                         <ellipse cx="700" cy="360" rx="95" ry="48"/>
@@ -1068,6 +1068,35 @@
                         </a>
                     </div>
                     <div id="place-photos-strip" class="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory"></div>
+                </div>
+
+                <!-- HOSPEDAGEM: ESTIMATIVA DE DIÁRIAS + BUSCA RÁPIDA -->
+                <div id="hotel-prices-section" class="bg-white/90 border-2 border-ink rounded-2xl p-3 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-extrabold uppercase text-ink/70">🏨 Hospedagem (estimativa)</h3>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-ouro/35 border border-ink/25 text-ink/75">Diária casal</span>
+                    </div>
+                    <div id="hotel-tiers-grid" class="grid grid-cols-3 gap-1.5"></div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                        <a id="btn-hotel-google" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm bg-ceu hover:bg-ouro/45 text-ink py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+                            <span>🔍</span>
+                            <span>Google</span>
+                            <span class="text-[10px] text-ink/60">↗</span>
+                        </a>
+                        <a id="btn-hotel-booking" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm bg-white hover:bg-creme text-ink py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+                            <span>🛏️</span>
+                            <span>Booking</span>
+                            <span class="text-[10px] text-ink/60">↗</span>
+                        </a>
+                        <a id="btn-hotel-airbnb" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm bg-white hover:bg-creme text-ink py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+                            <span>🏡</span>
+                            <span>Airbnb</span>
+                            <span class="text-[10px] text-ink/60">↗</span>
+                        </a>
+                    </div>
+                    <p class="text-[10px] font-bold text-ink/55 leading-snug">
+                        Valores médios de referência • clique numa faixa para usar na calculadora ou abra os links para preços reais.
+                    </p>
                 </div>
 
                 <div class="bg-white/80 border-2 border-ink/20 rounded-xl p-3">
@@ -1733,6 +1762,7 @@
     <script src="js/ui.js?v=20261226"></script>
     <script src="js/photos.js?v=20261226"></script>
     <script src="js/place-photos.js?v=20261226"></script>
+    <script src="js/hotels.js?v=20261226"></script>
     <script src="js/map-engine.js?v=20261226"></script>
     <script src="js/storage.js?v=20261226"></script>
     <script src="js/calculator.js?v=20261226"></script>

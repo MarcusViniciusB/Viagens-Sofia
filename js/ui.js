@@ -195,6 +195,9 @@ function syncPanelWithPlace(place) {
     if (typeof loadPlaceDestinationPhotos === "function") {
         loadPlaceDestinationPhotos(place);
     }
+    if (typeof renderPlaceHotelPrices === "function") {
+        renderPlaceHotelPrices(place);
+    }
 }
 
 function renderRating(currentRating) {
