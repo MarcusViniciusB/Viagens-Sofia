@@ -1,18 +1,77 @@
 // =====================================================================
 // PONTE LOW POLY 3D <-> MOTOR COMPARTILHADO DO PROJETO
-// Inicializa a maquete Low Poly 3D sobre o estado/Firebase compartilhado
+// Inicializa a maquete Low Poly 3D e calibra as coordenadas apenas
+// em tempo de renderização (sem alterar o banco ou o modo Cartoon).
 // =====================================================================
 
 (function () {
+    // Ajuste visual exclusivo para alinhar as cidades ao relevo isométrico de minas-lowpoly.png
+    function lowPolyMapPct(xPct, yPct) {
+        const nx = xPct + (xPct < 45 ? (45 - xPct) * 0.08 : 0);
+        const ny = yPct + (yPct < 30 ? 1.8 : 0) - (yPct > 65 ? (yPct - 65) * 0.14 : 0);
+        return { x: nx, y: ny };
+    }
+
+    // Inverso aproximado para quando o usuário clicar no mapa em "+ Adicionar Lugar"
+    function lowPolyUnmapPct(nx, ny) {
+        const xPct = nx < 45 ? (nx - 45 * 0.08) / 0.92 : nx;
+        let yPct = ny;
+        if (ny < 31.8) {
+            yPct = ny - 1.8;
+        } else if (ny > 65) {
+            yPct = (ny - 65 * 0.14) / 0.86;
+        }
+        return { x: xPct, y: yPct };
+    }
+
+    function installLowPolyProjection() {
+        if (typeof window.projectMapToScreen === "function" && !window.__lpProjectionInstalled) {
+            window.__lpProjectionInstalled = true;
+            const origProject = window.projectMapToScreen;
+            window.projectMapToScreen = function (xPct, yPct, halfW, halfH, scaleX, scaleY, cos, sin) {
+                const adj = lowPolyMapPct(xPct, yPct);
+                return origProject(adj.x, adj.y, halfW, halfH, scaleX, scaleY, cos, sin);
+            };
+        }
+
+        if (typeof window.screenToMapPercent === "function" && !window.__lpScreenToMapInstalled) {
+            window.__lpScreenToMapInstalled = true;
+            const origScreenToMap = window.screenToMapPercent;
+            window.screenToMapPercent = function (clientX, clientY) {
+                const pt = origScreenToMap(clientX, clientY);
+                return lowPolyUnmapPct(pt.x, pt.y);
+            };
+        }
+
+        if (typeof window.buildIllustrativeRoute === "function" && !window.__lpRouteInstalled) {
+            window.__lpRouteInstalled = true;
+            const origBuildRoute = window.buildIllustrativeRoute;
+            window.buildIllustrativeRoute = function (place) {
+                const adj = lowPolyMapPct(place.x, place.y);
+                return origBuildRoute(Object.assign({}, place, { x: adj.x, y: adj.y }));
+            };
+        }
+    }
+
     function bootLowPolyBridge() {
+        installLowPolyProjection();
+
         const places = typeof INITIAL_PLACES !== "undefined" ? INITIAL_PLACES : [];
         if (typeof window.initLowPolyTerrain === "function") {
             window.initLowPolyTerrain(places);
         }
 
-        // Garante que o zoom com a roda do mouse funcione mesmo com o cursor sobre um pino/cluster
+        if (typeof window.updatePinPositions === "function") {
+            window.updatePinPositions();
+        }
+        if (typeof window.updateVehicleRoute === "function") {
+            window.updateVehicleRoute();
+        }
+
         const viewportEl = document.getElementById("viewport");
         const pinsLayerEl = document.getElementById("pins-layer");
+
+        // Garante que o zoom com a roda do mouse funcione mesmo com o cursor sobre um pino/cluster
         if (viewportEl && pinsLayerEl) {
             window.addEventListener("wheel", (e) => {
                 if (e.target && pinsLayerEl.contains(e.target)) {
@@ -48,6 +107,7 @@
             zoomObs.observe(panZoomEl, { attributes: true, attributeFilter: ["style"] });
             syncPinZoomScale();
         }
+
         // Usa cidade pequena.png nas cidades secundárias (não prioritárias)
         if (pinsLayerEl) {
             const swapSecondaryCities = () => {
@@ -62,6 +122,7 @@
         }
     }
 
+    installLowPolyProjection();
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bootLowPolyBridge);
     } else {
