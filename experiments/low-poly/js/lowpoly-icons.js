@@ -226,6 +226,12 @@ function getLowPolyIconSvg(iconName, isBH = false) {
     return LOWPOLY_ICONS[iconName] || LOWPOLY_ICONS.city;
 }
 
+
+// Substitui os ícones disponíveis pelas imagens personalizadas Low Poly
+LOWPOLY_ICONS.church = `<image href="assets/igreja.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
+LOWPOLY_ICONS.waterfall = `<image href="assets/cachoeira.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
+LOWPOLY_ICONS.mountain = `<image href="assets/montanha.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
+LOWPOLY_ICONS.city = `<image href="assets/cidade%20maior.png" x="-17" y="-28" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>`;
 // Substitui os ícones cartoon globais pelos ícones Low Poly 3D quando integrado ao motor compartilhado
 if (typeof ICON_SVGS !== "undefined") {
     Object.keys(ICON_SVGS).forEach((key) => {

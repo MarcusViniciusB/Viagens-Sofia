@@ -35,6 +35,18 @@
                 }
             }, { passive: false });
         }
+        // Usa cidade pequena.png nas cidades secundárias (não prioritárias)
+        if (pinsLayerEl) {
+            const swapSecondaryCities = () => {
+                const imgs = pinsLayerEl.querySelectorAll('.city-pin.secondary-city image[href="assets/cidade%20maior.png"]');
+                imgs.forEach((img) => {
+                    img.setAttribute("href", "assets/cidade%20pequena.png");
+                });
+            };
+            const obs = new MutationObserver(swapSecondaryCities);
+            obs.observe(pinsLayerEl, { childList: true });
+            swapSecondaryCities();
+        }
     }
 
     if (document.readyState === "loading") {
