@@ -390,12 +390,19 @@ function initAuthGate() {
     }
 
     async function loadAndRenderAdminMetrics() {
-        if (!adminContent || !currentAuthUser) return;
+        if (!adminContent) return;
+        if (!currentAuthUser) {
+            adminContent.innerHTML = `<p class="font-bold text-rose-700">Faça login como admin para ver as métricas.</p>`;
+            return;
+        }
+        adminContent.innerHTML = `<p class="font-bold text-ink/70">Carregando métricas do Firestore...</p>`;
         const isAdmin = window.NossoMapaAdmin?.checkIsAdmin
             ? await window.NossoMapaAdmin.checkIsAdmin(currentAuthUser)
             : Boolean(window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
-        if (!isAdmin) return;
-        adminContent.innerHTML = `<p class="font-bold text-ink/70">Carregando métricas do Firestore...</p>`;
+        if (!isAdmin) {
+            adminContent.innerHTML = `<p class="font-bold text-rose-700">Acesso restrito ao usuário "admin".</p>`;
+            return;
+        }
         try {
             const m = await window.NossoMapaAdmin.fetchMetrics();
             if (adminUpdatedAt) {
@@ -425,7 +432,12 @@ function initAuthGate() {
                 `).join("")
                 : `<tr><td colspan="7" class="py-2 text-ink/60">Nenhum mapa criado.</td></tr>`;
 
+            const warningBanner = m.warnings?.length
+                ? `<div class="p-2.5 bg-amber-50 border border-amber-400 rounded-xl text-[11px] font-bold text-amber-900">⚠️ Algumas leituras foram bloqueadas (${m.warnings.join(", ")}). Publique o <code>firestore.rules</code> atualizado no Firebase Console para ver todas as métricas.</div>`
+                : "";
+
             adminContent.innerHTML = `
+                ${warningBanner}
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div class="p-3 bg-creme border border-ink rounded-xl">
                         <p class="text-[10px] font-extrabold text-ink/60 uppercase">Usuários</p>
@@ -486,11 +498,7 @@ function initAuthGate() {
         }
     }
 
-    adminBtn?.addEventListener("click", async () => {
-        const isAdmin = window.NossoMapaAdmin?.checkIsAdmin
-            ? await window.NossoMapaAdmin.checkIsAdmin(currentAuthUser)
-            : Boolean(window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
-        if (!isAdmin) return;
+    adminBtn?.addEventListener("click", () => {
         adminModal?.classList.remove("hidden");
         adminModal?.classList.add("flex");
         loadAndRenderAdminMetrics();
@@ -498,6 +506,12 @@ function initAuthGate() {
     document.getElementById("btn-close-admin")?.addEventListener("click", () => {
         adminModal?.classList.add("hidden");
         adminModal?.classList.remove("flex");
+    });
+    adminModal?.addEventListener("click", (e) => {
+        if (e.target === adminModal) {
+            adminModal.classList.add("hidden");
+            adminModal.classList.remove("flex");
+        }
     });
     document.getElementById("btn-refresh-admin")?.addEventListener("click", loadAndRenderAdminMetrics);
 

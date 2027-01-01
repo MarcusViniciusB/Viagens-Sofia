@@ -375,15 +375,26 @@
                     if (!ensureAuthenticated()) {
                         throw new Error("Usuário não autenticado.");
                     }
-                    const [usersSnap, usernamesSnap, mapsSnap] = await Promise.all([
+                    const warnings = [];
+                    const [usersRes, usernamesRes, mapsRes] = await Promise.allSettled([
                         getDocs(collection(db, USERS_COLLECTION)),
                         getDocs(collection(db, USERNAMES_COLLECTION)),
                         getDocs(collection(db, MAPS_COLLECTION))
                     ]);
 
-                    const users = usersSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                    const usernames = usernamesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                    const mapsRaw = mapsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                    if (usersRes.status === "rejected") warnings.push("usuarios");
+                    if (usernamesRes.status === "rejected") warnings.push("usernames");
+                    if (mapsRes.status === "rejected") warnings.push("mapas");
+
+                    const users = usersRes.status === "fulfilled"
+                        ? usersRes.value.docs.map((d) => ({ id: d.id, ...d.data() }))
+                        : [];
+                    const usernames = usernamesRes.status === "fulfilled"
+                        ? usernamesRes.value.docs.map((d) => ({ id: d.id, ...d.data() }))
+                        : [];
+                    const mapsRaw = mapsRes.status === "fulfilled"
+                        ? mapsRes.value.docs.map((d) => ({ id: d.id, ...d.data() }))
+                        : [];
 
                     let totalCitiesMarked = 0;
                     let totalVisited = 0;
@@ -393,15 +404,17 @@
                     let totalBudgets = 0;
 
                     const maps = await Promise.all(mapsRaw.map(async (m) => {
-                        const [citiesSnap, budgetsSnap] = await Promise.all([
+                        const [citiesRes, budgetsRes] = await Promise.allSettled([
                             getDocs(collection(db, MAPS_COLLECTION, m.id, "cidades")),
                             getDocs(collection(db, MAPS_COLLECTION, m.id, "orcamentos"))
                         ]);
+                        const citiesDocs = citiesRes.status === "fulfilled" ? citiesRes.value.docs : [];
+                        const budgetsSize = budgetsRes.status === "fulfilled" ? budgetsRes.value.size : 0;
 
                         let mapVisited = 0;
                         let mapWishlist = 0;
                         let mapPhotos = 0;
-                        citiesSnap.docs.forEach((cd) => {
+                        citiesDocs.forEach((cd) => {
                             const c = cd.data() || {};
                             if (c.status === "visited") mapVisited++;
                             else if (c.status === "wishlist") mapWishlist++;
@@ -413,11 +426,11 @@
                             }
                         });
 
-                        totalCitiesMarked += citiesSnap.size;
+                        totalCitiesMarked += citiesDocs.length;
                         totalVisited += mapVisited;
                         totalWishlist += mapWishlist;
                         totalPhotos += mapPhotos;
-                        totalBudgets += budgetsSnap.size;
+                        totalBudgets += budgetsSize;
 
                         return {
                             id: m.id,
@@ -426,14 +439,15 @@
                             emoji: m.emoji || "🗺️",
                             ownerUsername: m.ownerUsername || "—",
                             membersCount: Array.isArray(m.memberUids) ? m.memberUids.length : 0,
-                            citiesCount: citiesSnap.size,
+                            citiesCount: citiesDocs.length,
                             visitedCount: mapVisited,
                             photosCount: mapPhotos,
-                            budgetsCount: budgetsSnap.size
+                            budgetsCount: budgetsSize
                         };
                     }));
 
                     return {
+                        warnings,
                         usersCount: users.length,
                         usernamesCount: usernames.length,
                         mapsCount: maps.length,
