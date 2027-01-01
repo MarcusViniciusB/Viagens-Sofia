@@ -409,14 +409,22 @@ function initAuthGate() {
                 adminUpdatedAt.textContent = `Atualizado em ${new Date().toLocaleTimeString("pt-BR")}`;
             }
             const usersHtml = m.users.length
-                ? m.users.map((u) => `
+                ? m.users.map((u) => {
+                    const isPrem = Boolean(u.isPremium);
+                    return `
                     <tr class="border-t border-ink/15">
                         <td class="py-1.5 pr-2 font-bold">${(u.displayName || "—")}</td>
                         <td class="py-1.5 pr-2">${(u.email || "—")}</td>
+                        <td class="py-1.5 pr-2">
+                            <button type="button" data-toggle-premium="${u.id}" data-premium="${isPrem ? "1" : "0"}" class="px-2 py-0.5 rounded-full border border-ink text-[10px] font-extrabold ${isPrem ? "bg-ouro text-ink" : "bg-white text-ink/70 hover:bg-creme"}">
+                                ${isPrem ? "👑 Premium" : "🆓 Grátis"}
+                            </button>
+                        </td>
                         <td class="py-1.5 text-[10px] font-mono text-ink/60">${u.id}</td>
                     </tr>
-                `).join("")
-                : `<tr><td colspan="3" class="py-2 text-ink/60">Nenhum usuário registrado.</td></tr>`;
+                `;
+                }).join("")
+                : `<tr><td colspan="4" class="py-2 text-ink/60">Nenhum usuário registrado.</td></tr>`;
 
             const mapsHtml = m.maps.length
                 ? m.maps.map((mp) => `
@@ -485,6 +493,7 @@ function initAuthGate() {
                             <tr class="text-ink/65">
                                 <th class="pb-1 pr-2">Nome</th>
                                 <th class="pb-1 pr-2">E-mail</th>
+                                <th class="pb-1 pr-2">Plano</th>
                                 <th class="pb-1">UID</th>
                             </tr>
                         </thead>
@@ -492,6 +501,24 @@ function initAuthGate() {
                     </table>
                 </div>
             `;
+
+            adminContent.querySelectorAll("[data-toggle-premium]").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const targetUid = btn.getAttribute("data-toggle-premium");
+                    const currentPrem = btn.getAttribute("data-premium") === "1";
+                    if (!targetUid || !window.NossoMapaAdmin?.setUserPremium) return;
+                    btn.disabled = true;
+                    try {
+                        await window.NossoMapaAdmin.setUserPremium(targetUid, !currentPrem);
+                        showToast(!currentPrem ? "👑 Usuário promovido para Premium!" : "🆓 Usuário alterado para Grátis.");
+                        loadAndRenderAdminMetrics();
+                    } catch (err) {
+                        console.warn("Erro ao alterar plano do usuário:", err);
+                        showToast("Não foi possível alterar o plano do usuário.");
+                        btn.disabled = false;
+                    }
+                });
+            });
         } catch (err) {
             console.error("Erro ao carregar métricas admin:", err);
             adminContent.innerHTML = `<p class="font-bold text-rose-700">Erro ao carregar métricas (${err?.code || err?.message || "desconhecido"}). Verifique se as regras do Firestore estão atualizadas e se o usuário "admin" está registrado.</p>`;
@@ -536,7 +563,8 @@ function initAuthGate() {
                 if (typeof onMapSwitchedCalculator === "function") onMapSwitchedCalculator();
             }
             const label = user.displayName ? user.displayName.split(" ")[0] : (user.email || "Conectado");
-            updateUserBadge(`👤 ${label}`, user.email || label);
+            const prefix = (typeof isCurrentUserPremium !== "undefined" && isCurrentUserPremium) ? "👑" : "👤";
+            updateUserBadge(`${prefix} ${label}`, user.email || label);
             updateAdminButtonVisibility(user);
             clearAuthMessages();
             passwordInput.value = "";
@@ -550,6 +578,9 @@ function initAuthGate() {
                 showToast("🔓 Bem-vindo ao Nosso Mapa!");
             }
         } else {
+            if (typeof isCurrentUserPremium !== "undefined") {
+                isCurrentUserPremium = false;
+            }
             updateAdminButtonVisibility(null);
             if (!isTempSession) {
                 hasShownGfxWarningThisSession = false;
@@ -560,6 +591,12 @@ function initAuthGate() {
                 setTimeout(() => emailInput.focus(), 120);
             }
         }
+    };
+
+    window.NossoMapa.onPremiumStatusChanged = (isPrem) => {
+        if (!currentAuthUser) return;
+        const label = currentAuthUser.displayName ? currentAuthUser.displayName.split(" ")[0] : (currentAuthUser.email || "Conectado");
+        updateUserBadge(`${isPrem ? "👑" : "👤"} ${label}`, `${currentAuthUser.email || label}${isPrem ? " (Premium)" : ""}`);
     };
 
     window.NossoMapa.onAuthError = (err) => {

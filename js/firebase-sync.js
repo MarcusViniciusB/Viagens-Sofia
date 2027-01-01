@@ -459,10 +459,23 @@
                         totalPhotos,
                         totalPhotoMB: Number((totalPhotoBytes / (1024 * 1024)).toFixed(2)),
                         totalBudgets,
-                        users,
+                        users: users.map((u) => ({
+                            ...u,
+                            isPremium: Boolean(u.isPremium)
+                        })),
                         usernames,
                         maps
                     };
+                },
+                setUserPremium: async (targetUid, isPremium) => {
+                    if (!ensureAuthenticated() || !targetUid) {
+                        throw new Error("Usuário não autenticado.");
+                    }
+                    await setDoc(doc(db, USERS_COLLECTION, targetUid), {
+                        isPremium: Boolean(isPremium),
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    return Boolean(isPremium);
                 }
             };
 
@@ -470,12 +483,28 @@
                 if (!ensureAuthenticated() || cloudSyncStarted) return;
                 cloudSyncStarted = true;
 
-                // Registra perfil básico do usuário
-                setDoc(doc(db, USERS_COLLECTION, auth.currentUser.uid), {
-                    email: auth.currentUser.email || null,
-                    displayName: auth.currentUser.displayName || null,
-                    updatedAt: serverTimestamp()
-                }, { merge: true }).catch(() => {});
+                // Registra perfil básico do usuário e inicializa isPremium: false se ainda não existir
+                const userDocRef = doc(db, USERS_COLLECTION, auth.currentUser.uid);
+                getDoc(userDocRef).then((snap) => {
+                    const existing = snap.exists() ? snap.data() : null;
+                    const hasPremiumField = existing && typeof existing.isPremium === "boolean";
+                    const premiumFlag = hasPremiumField ? existing.isPremium : false;
+
+                    if (typeof isCurrentUserPremium !== "undefined") {
+                        isCurrentUserPremium = premiumFlag;
+                    }
+                    window.NossoMapa?.onPremiumStatusChanged?.(premiumFlag);
+
+                    const profilePayload = {
+                        email: auth.currentUser.email || null,
+                        displayName: auth.currentUser.displayName || null,
+                        updatedAt: serverTimestamp()
+                    };
+                    if (!hasPremiumField) {
+                        profilePayload.isPremium = false;
+                    }
+                    return setDoc(userDocRef, profilePayload, { merge: true });
+                }).catch(() => {});
 
                 const q = query(
                     collection(db, MAPS_COLLECTION),

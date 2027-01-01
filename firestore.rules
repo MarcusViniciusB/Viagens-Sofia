@@ -63,11 +63,20 @@ service cloud.firestore {
     // Espaço privado legado/perfil do usuário
     match /usuarios/{userId} {
       allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
-      allow write: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isAdmin()
+        || (isSignedIn()
+            && request.auth.uid == userId
+            && (!("isPremium" in request.resource.data) || request.resource.data.isPremium == false));
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && request.auth.uid == userId
+            && (!("isPremium" in request.resource.data)
+                || (resource.data.keys().hasAny(["isPremium"]) && request.resource.data.isPremium == resource.data.isPremium)
+                || (!resource.data.keys().hasAny(["isPremium"]) && request.resource.data.isPremium == false)));
 
       match /{document=**} {
         allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
-        allow write: if isSignedIn() && request.auth.uid == userId;
+        allow write: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
       }
     }
 
