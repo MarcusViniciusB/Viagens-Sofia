@@ -597,6 +597,7 @@ function initAuthGate() {
         if (!currentAuthUser) return;
         const label = currentAuthUser.displayName ? currentAuthUser.displayName.split(" ")[0] : (currentAuthUser.email || "Conectado");
         updateUserBadge(`${isPrem ? "👑" : "👤"} ${label}`, `${currentAuthUser.email || label}${isPrem ? " (Premium)" : ""}`);
+        if (typeof updatePhotoQuotaUI === "function") updatePhotoQuotaUI();
     };
 
     window.NossoMapa.onAuthError = (err) => {

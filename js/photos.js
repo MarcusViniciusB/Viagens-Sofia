@@ -52,6 +52,51 @@ function getUserVisiblePhotos(place) {
 
 const communityPhotosCache = new Map();
 
+function getUserPhotoStorageBytes() {
+    if (typeof placesMap === "undefined") return 0;
+    const uid = currentAuthUser?.uid || null;
+    let totalBytes = 0;
+    placesMap.forEach((p) => {
+        if (!Array.isArray(p?.photos)) return;
+        p.photos.forEach((ph) => {
+            if (!ph || typeof ph.url !== "string") return;
+            if (!uid || !ph.ownerUid || ph.ownerUid === uid) {
+                totalBytes += ph.url.length;
+            }
+        });
+    });
+    return totalBytes;
+}
+
+function updatePhotoQuotaUI() {
+    const labelEl = document.getElementById("photo-quota-label");
+    const barEl = document.getElementById("photo-quota-bar");
+    const barWrap = document.getElementById("photo-quota-bar-wrap");
+    if (!labelEl) return;
+
+    const isPrem = typeof isCurrentUserPremium !== "undefined" && Boolean(isCurrentUserPremium);
+    if (isPrem) {
+        labelEl.textContent = "👑 Plano Premium • Fotos ilimitadas";
+        if (barWrap) barWrap.classList.add("hidden");
+        return;
+    }
+
+    const limitMB = typeof FREE_PHOTO_LIMIT_MB !== "undefined" ? FREE_PHOTO_LIMIT_MB : 50;
+    const limitBytes = typeof FREE_PHOTO_LIMIT_BYTES !== "undefined" ? FREE_PHOTO_LIMIT_BYTES : (50 * 1024 * 1024);
+    const usedBytes = getUserPhotoStorageBytes();
+    const usedMB = (usedBytes / (1024 * 1024)).toFixed(1).replace(".", ",");
+    const pct = Math.min(100, Math.round((usedBytes / limitBytes) * 100));
+
+    labelEl.textContent = `Armazenamento grátis: ${usedMB} / ${limitMB} MB (${pct}%)`;
+    if (barWrap && barEl) {
+        barWrap.classList.remove("hidden");
+        barEl.style.width = `${pct}%`;
+        barEl.classList.toggle("bg-rose-500", pct >= 90);
+        barEl.classList.toggle("bg-ouro", pct >= 70 && pct < 90);
+        barEl.classList.toggle("bg-serra", pct < 70);
+    }
+}
+
 function ensurePhotoId(photo) {
     if (!photo.id) {
         const uid = currentAuthUser?.uid || "local";
@@ -65,6 +110,7 @@ function renderPhotos(place) {
     const countLabel = document.getElementById("photos-count-label");
     const photos = getUserVisiblePhotos(place);
     countLabel.textContent = photos.length === 0 ? "Nenhuma foto ainda" : `${photos.length} foto${photos.length > 1 ? "s" : ""}`;
+    updatePhotoQuotaUI();
     grid.innerHTML = "";
     const fragment = document.createDocumentFragment();
 
@@ -238,13 +284,30 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
+    const isPrem = typeof isCurrentUserPremium !== "undefined" && Boolean(isCurrentUserPremium);
+    const limitMB = typeof FREE_PHOTO_LIMIT_MB !== "undefined" ? FREE_PHOTO_LIMIT_MB : 50;
+    const limitBytes = typeof FREE_PHOTO_LIMIT_BYTES !== "undefined" ? FREE_PHOTO_LIMIT_BYTES : (50 * 1024 * 1024);
+
+    if (!isPrem && getUserPhotoStorageBytes() >= limitBytes) {
+        showToast(`🔒 Limite de ${limitMB} MB atingido no plano Grátis! Seja 👑 Premium para fotos ilimitadas.`);
+        e.target.value = "";
+        return;
+    }
+
     const statusEl = document.getElementById("photo-compress-status");
     statusEl.classList.remove("hidden");
     if (!Array.isArray(place.photos)) place.photos = [];
 
+    let addedCount = 0;
+    let hitLimit = false;
+
     try {
         for (const file of files) {
             const dataUrl = await compressImage(file);
+            if (!isPrem && (getUserPhotoStorageBytes() + dataUrl.length) > limitBytes) {
+                hitLimit = true;
+                break;
+            }
             place.photos.push({
                 id: `ph_${currentAuthUser?.uid || "local"}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 url: dataUrl,
@@ -254,11 +317,20 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
                 ownerEmail: currentAuthUser?.email || null,
                 createdAt: Date.now()
             });
+            addedCount++;
         }
-        renderPhotos(place);
-        renderCityList();
-        savePlaceToCloud(place);
-        showToast(`📸 ${files.length} foto(s) adicionada(s)!`);
+        if (addedCount > 0) {
+            renderPhotos(place);
+            renderCityList();
+            savePlaceToCloud(place);
+        }
+        if (hitLimit) {
+            showToast(addedCount > 0
+                ? `📸 ${addedCount} foto(s) adicionada(s), mas você atingiu o limite de ${limitMB} MB do plano Grátis!`
+                : `🔒 Limite de ${limitMB} MB atingido no plano Grátis! Seja 👑 Premium.`);
+        } else if (addedCount > 0) {
+            showToast(`📸 ${addedCount} foto(s) adicionada(s)!`);
+        }
     } catch (err) {
         console.error("Erro ao comprimir foto:", err);
         showToast("Não foi possível carregar uma das imagens.");

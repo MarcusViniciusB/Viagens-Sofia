@@ -4,7 +4,11 @@
 // =====================================================================
 
 // Versão da aplicação (XX.YY.ZZ: significativas.funcionalidades.correções)
-const APP_VERSION = "1.11.1";
+const APP_VERSION = "1.12.0";
+
+// Limite de armazenamento de fotos para usuários gratuitos (não Premium)
+const FREE_PHOTO_LIMIT_MB = 50;
+const FREE_PHOTO_LIMIT_BYTES = FREE_PHOTO_LIMIT_MB * 1024 * 1024;
 
 // Dimensões e limites de Zoom do mapa
 const MAP_WIDTH = 1000;
