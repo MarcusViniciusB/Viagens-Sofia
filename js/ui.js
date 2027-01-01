@@ -156,6 +156,11 @@ function initAuthGate() {
             userBadge.classList.add("hidden");
             userBadge.classList.remove("sm:inline-flex");
         }
+        const reqBadge = document.getElementById("maps-requests-badge");
+        if (reqBadge) {
+            reqBadge.textContent = "0";
+            reqBadge.classList.add("hidden");
+        }
     }
 
     function closeAllModalsOnAuthChange() {

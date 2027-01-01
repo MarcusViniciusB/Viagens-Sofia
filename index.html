@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.4.0">
+    <link rel="stylesheet" href="css/styles.css?v=1.5.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -31,7 +31,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Nosso Mapa de Minas</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.4.0</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.5.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -125,9 +125,10 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-base sm:text-lg font-bold leading-tight text-ink">Mapa de Minas</h1>
-                        <button id="btn-open-maps-modal" title="Trocar ou criar novo mapa" class="cartoon-btn-sm bg-white hover:bg-ouro/25 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-ink flex items-center gap-1">
-                            <span id="current-map-emoji">❤️</span>
-                            <span id="current-map-name">Eu &amp; Sofia</span>
+                        <button id="btn-open-maps-modal" title="Trocar, criar ou entrar em um mapa" class="cartoon-btn-sm bg-white hover:bg-ouro/25 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-ink flex items-center gap-1">
+                            <span id="current-map-emoji">🗺️</span>
+                            <span id="current-map-name">Criar mapa</span>
+                            <span id="maps-requests-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black leading-tight">0</span>
                             <span class="text-[10px] text-ink/60">▾</span>
                         </button>
                     </div>
@@ -1273,8 +1274,28 @@
                     <p class="text-[11px] font-bold text-ink/75">Crie seu primeiro mapa abaixo (ex: "Minhas Viagens", "Férias em Família", "Casal") para começar a explorar o mapa de Minas Gerais.</p>
                 </div>
 
+                <!-- Solicitações pendentes para mapas que você administra -->
+                <div id="maps-requests-section" class="hidden bg-amber-50 border-2 border-ink rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold text-ink">📩 Solicitações para entrar</h3>
+                        <span id="maps-requests-count" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
+                    </div>
+                    <div id="maps-requests-container" class="space-y-2"></div>
+                </div>
+
                 <!-- Lista de mapas existentes -->
                 <div id="maps-list-container" class="space-y-2.5"></div>
+
+                <!-- Formulário para entrar em um mapa usando chave de 6 dígitos -->
+                <form id="join-map-form" class="bg-creme border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <h3 class="text-sm font-extrabold text-ink">🔑 Entrar em um Mapa</h3>
+                    <p class="text-[11px] font-bold text-ink/65">Recebeu uma chave de convite? Digite abaixo para pedir acesso ao dono do mapa.</p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="join-map-code" type="text" maxlength="6" minlength="6" required placeholder="Chave (ex: M83HA5)" class="flex-1 px-3 py-2 text-sm font-extrabold uppercase tracking-widest bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        <button id="btn-join-map-submit" type="submit" class="cartoon-btn-sm bg-terracota text-white px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">Solicitar Entrada</button>
+                    </div>
+                    <p id="join-map-feedback" class="hidden text-[11px] font-extrabold rounded-xl px-3 py-1.5"></p>
+                </form>
 
                 <!-- Formulário para criar novo mapa -->
                 <form id="create-map-form" class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
@@ -1826,22 +1847,22 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.4.0"></script>
-    <script src="js/data-places.js?v=1.4.0"></script>
-    <script src="js/icons.js?v=1.4.0"></script>
-    <script src="js/state.js?v=1.4.0"></script>
-    <script src="js/ui.js?v=1.4.0"></script>
-    <script src="js/photos.js?v=1.4.0"></script>
-    <script src="js/place-photos.js?v=1.4.0"></script>
-    <script src="js/hotels.js?v=1.4.0"></script>
-    <script src="js/map-engine.js?v=1.4.0"></script>
-    <script src="js/storage.js?v=1.4.0"></script>
-    <script src="js/calculator.js?v=1.4.0"></script>
-    <script src="js/retrospective.js?v=1.4.0"></script>
-    <script src="js/graphics-settings.js?v=1.4.0"></script>
-    <script src="js/vehicle.js?v=1.4.0"></script>
-    <script src="js/exploration.js?v=1.4.0"></script>
-    <script src="js/app.js?v=1.4.0"></script>
-    <script src="js/firebase-sync.js?v=1.4.0"></script>
+    <script src="js/config.js?v=1.5.0"></script>
+    <script src="js/data-places.js?v=1.5.0"></script>
+    <script src="js/icons.js?v=1.5.0"></script>
+    <script src="js/state.js?v=1.5.0"></script>
+    <script src="js/ui.js?v=1.5.0"></script>
+    <script src="js/photos.js?v=1.5.0"></script>
+    <script src="js/place-photos.js?v=1.5.0"></script>
+    <script src="js/hotels.js?v=1.5.0"></script>
+    <script src="js/map-engine.js?v=1.5.0"></script>
+    <script src="js/storage.js?v=1.5.0"></script>
+    <script src="js/calculator.js?v=1.5.0"></script>
+    <script src="js/retrospective.js?v=1.5.0"></script>
+    <script src="js/graphics-settings.js?v=1.5.0"></script>
+    <script src="js/vehicle.js?v=1.5.0"></script>
+    <script src="js/exploration.js?v=1.5.0"></script>
+    <script src="js/app.js?v=1.5.0"></script>
+    <script src="js/firebase-sync.js?v=1.5.0"></script>
 </body>
 </html>

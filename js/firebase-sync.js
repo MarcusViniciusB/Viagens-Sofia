@@ -13,8 +13,17 @@
         measurementId: "G-QYPF7719N7"
     };
     const USERS_COLLECTION = "usuarios";
-    const MAPS_COLLECTION = "mapas_lista";
+    const MAPS_COLLECTION = "mapas";
     const USERNAMES_COLLECTION = "usernames";
+
+    function generateRandomInviteCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 6; i++) {
+            out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+    }
 
     async function initFirebase() {
         try {
@@ -39,8 +48,12 @@
                 doc,
                 getDoc,
                 setDoc,
+                updateDoc,
                 deleteDoc,
                 onSnapshot,
+                query,
+                where,
+                arrayUnion,
                 serverTimestamp
             } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
@@ -54,8 +67,19 @@
             let unsubscribeMapsList = null;
             let unsubscribeCidades = null;
             let unsubscribeOrcamentos = null;
+            const requestListeners = new Map(); // mapId -> unsubscribe
+            const pendingRequestsByMap = new Map(); // mapId -> Array
             let latestCloudMapsList = null;
             let cloudSyncStarted = false;
+
+            function stopRequestListeners() {
+                requestListeners.forEach((unsub) => {
+                    if (typeof unsub === "function") unsub();
+                });
+                requestListeners.clear();
+                pendingRequestsByMap.clear();
+                window.NossoMapa?.aplicarSolicitacoesNuvem?.([]);
+            }
 
             function stopCloudSync() {
                 cloudSyncStarted = false;
@@ -72,26 +96,98 @@
                     unsubscribeOrcamentos();
                     unsubscribeOrcamentos = null;
                 }
+                stopRequestListeners();
             }
 
             function ensureAuthenticated() {
                 return Boolean(auth.currentUser?.uid);
             }
 
-            function getUserMapsCollection() {
-                return collection(db, USERS_COLLECTION, auth.currentUser.uid, MAPS_COLLECTION);
+            function emitAggregatedRequests() {
+                const all = [];
+                pendingRequestsByMap.forEach((list) => {
+                    all.push(...list);
+                });
+                all.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                window.NossoMapa?.aplicarSolicitacoesNuvem?.(all);
             }
 
-            function getUserMapDoc(mapId) {
-                return doc(db, USERS_COLLECTION, auth.currentUser.uid, MAPS_COLLECTION, mapId);
+            function syncRequestListeners(mapsLista) {
+                if (!ensureAuthenticated()) return;
+                const uid = auth.currentUser.uid;
+                const ownedMaps = (mapsLista || []).filter((m) => m.ownerUid === uid);
+                const ownedIds = new Set(ownedMaps.map((m) => m.id));
+
+                // Remove listeners de mapas que não são mais do usuário
+                Array.from(requestListeners.keys()).forEach((mapId) => {
+                    if (!ownedIds.has(mapId)) {
+                        const unsub = requestListeners.get(mapId);
+                        if (typeof unsub === "function") unsub();
+                        requestListeners.delete(mapId);
+                        pendingRequestsByMap.delete(mapId);
+                    }
+                });
+
+                // Cria listeners para mapas onde o usuário é dono
+                ownedMaps.forEach((mapMeta) => {
+                    if (requestListeners.has(mapMeta.id)) return;
+                    const reqCol = collection(db, MAPS_COLLECTION, mapMeta.id, "solicitacoes");
+                    const unsub = onSnapshot(reqCol, (snapshot) => {
+                        const list = snapshot.docs
+                            .map((d) => {
+                                const data = d.data() || {};
+                                return {
+                                    id: d.id,
+                                    uid: data.uid || d.id,
+                                    username: data.username || data.email || "Usuário",
+                                    email: data.email || "",
+                                    mapId: mapMeta.id,
+                                    mapName: mapMeta.name || mapMeta.id,
+                                    status: data.status || "pending",
+                                    createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.createdAtMs || 0)
+                                };
+                            })
+                            .filter((r) => r.status === "pending");
+                        pendingRequestsByMap.set(mapMeta.id, list);
+                        emitAggregatedRequests();
+                    }, (err) => {
+                        console.warn("Erro ao ouvir solicitações do mapa", mapMeta.id, err);
+                    });
+                    requestListeners.set(mapMeta.id, unsub);
+                });
+
+                emitAggregatedRequests();
             }
 
-            // Garante que os metadados dos mapas sejam sincronizados no espaço privado do usuário
+            window.NossoMapaGerarCodigoUnico = async () => {
+                for (let attempt = 0; attempt < 8; attempt++) {
+                    const code = generateRandomInviteCode();
+                    if (!ensureAuthenticated()) return code;
+                    try {
+                        const snap = await getDoc(doc(db, MAPS_COLLECTION, code));
+                        if (!snap.exists()) return code;
+                    } catch (_) {
+                        return code;
+                    }
+                }
+                return generateRandomInviteCode();
+            };
+
+            // Garante que os metadados dos mapas sejam sincronizados na coleção compartilhável
             window.NossoMapaSalvarMapaMetaNuvem = async (meta) => {
                 if (!ensureAuthenticated()) return;
+                const uid = auth.currentUser.uid;
+                const username = auth.currentUser.displayName || auth.currentUser.email?.split("@")[0] || "Usuário";
+                const payload = {
+                    ...meta,
+                    inviteCode: meta.inviteCode || meta.id,
+                    ownerUid: meta.ownerUid || uid,
+                    ownerUsername: meta.ownerUsername || username,
+                    memberUids: Array.isArray(meta.memberUids) && meta.memberUids.length > 0 ? meta.memberUids : [uid]
+                };
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
-                    await setDoc(getUserMapDoc(meta.id), meta, { merge: true });
+                    await setDoc(doc(db, MAPS_COLLECTION, meta.id), payload, { merge: true });
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
                     console.error("Erro ao salvar metadados do mapa:", err);
@@ -103,7 +199,7 @@
                 if (!ensureAuthenticated()) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
-                    await deleteDoc(getUserMapDoc(mapId));
+                    await deleteDoc(doc(db, MAPS_COLLECTION, mapId));
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
                     console.error("Erro ao excluir mapa:", err);
@@ -112,10 +208,10 @@
             };
 
             window.NossoMapaSalvarNuvem = async (mapId, cidadeId, dados) => {
-                if (!ensureAuthenticated()) return;
+                if (!ensureAuthenticated() || !mapId) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
-                    await setDoc(doc(db, USERS_COLLECTION, auth.currentUser.uid, MAPS_COLLECTION, mapId, "cidades", cidadeId), dados, { merge: true });
+                    await setDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId), dados, { merge: true });
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
                     console.error("Erro ao salvar cidade no Firestore:", err);
@@ -124,10 +220,10 @@
             };
 
             window.NossoMapaExcluirNuvem = async (mapId, cidadeId) => {
-                if (!ensureAuthenticated()) return;
+                if (!ensureAuthenticated() || !mapId) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
-                    await deleteDoc(doc(db, USERS_COLLECTION, auth.currentUser.uid, MAPS_COLLECTION, mapId, "cidades", cidadeId));
+                    await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId));
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
                     console.error("Erro ao excluir cidade no Firestore:", err);
@@ -136,10 +232,10 @@
             };
 
             window.NossoMapaSalvarOrcamentoNuvem = async (mapId, budgetId, dados) => {
-                if (!ensureAuthenticated()) return;
+                if (!ensureAuthenticated() || !mapId) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
-                    await setDoc(doc(db, USERS_COLLECTION, auth.currentUser.uid, MAPS_COLLECTION, mapId, "orcamentos", budgetId), dados, { merge: true });
+                    await setDoc(doc(db, MAPS_COLLECTION, mapId, "orcamentos", budgetId), dados, { merge: true });
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
                     console.error("Erro ao salvar orçamento no Firestore:", err);
@@ -148,10 +244,10 @@
             };
 
             window.NossoMapaExcluirOrcamentoNuvem = async (mapId, budgetId) => {
-                if (!ensureAuthenticated()) return;
+                if (!ensureAuthenticated() || !mapId) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
-                    await deleteDoc(doc(db, USERS_COLLECTION, auth.currentUser.uid, MAPS_COLLECTION, mapId, "orcamentos", budgetId));
+                    await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "orcamentos", budgetId));
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
                     console.error("Erro ao excluir orçamento no Firestore:", err);
@@ -160,15 +256,14 @@
             };
 
             window.NossoMapaAssinarMapa = (mapId) => {
-                if (!ensureAuthenticated()) return;
+                if (!ensureAuthenticated() || !mapId) return;
                 if (typeof unsubscribeCidades === "function") {
                     unsubscribeCidades();
                 }
                 if (typeof unsubscribeOrcamentos === "function") {
                     unsubscribeOrcamentos();
                 }
-                const uid = auth.currentUser.uid;
-                const cidadesRef = collection(db, USERS_COLLECTION, uid, MAPS_COLLECTION, mapId, "cidades");
+                const cidadesRef = collection(db, MAPS_COLLECTION, mapId, "cidades");
                 unsubscribeCidades = onSnapshot(cidadesRef, (snapshot) => {
                     const mudancas = snapshot.docChanges().map((change) => ({
                         type: change.type,
@@ -182,7 +277,7 @@
                     window.NossoMapa?.setSyncBadge("local");
                 });
 
-                const orcamentosRef = collection(db, USERS_COLLECTION, uid, MAPS_COLLECTION, mapId, "orcamentos");
+                const orcamentosRef = collection(db, MAPS_COLLECTION, mapId, "orcamentos");
                 unsubscribeOrcamentos = onSnapshot(orcamentosRef, (snapshot) => {
                     const mudancas = snapshot.docChanges().map((change) => ({
                         type: change.type,
@@ -197,30 +292,97 @@
                 });
             };
 
+            window.NossoMapaConvites = {
+                requestJoinMap: async (codeRaw) => {
+                    if (!ensureAuthenticated()) {
+                        const err = new Error("Faça login para entrar em um mapa.");
+                        err.code = "app/auth-required";
+                        throw err;
+                    }
+                    const code = (codeRaw || "").trim().toUpperCase();
+                    if (!/^[A-Z0-9]{6}$/.test(code)) {
+                        const err = new Error("Código inválido.");
+                        err.code = "app/invalid-map-code";
+                        throw err;
+                    }
+                    const mapSnap = await getDoc(doc(db, MAPS_COLLECTION, code));
+                    if (!mapSnap.exists()) {
+                        const err = new Error("Mapa não encontrado.");
+                        err.code = "app/map-not-found";
+                        throw err;
+                    }
+                    const mapData = mapSnap.data() || {};
+                    const uid = auth.currentUser.uid;
+                    if (Array.isArray(mapData.memberUids) && mapData.memberUids.includes(uid)) {
+                        const err = new Error("Você já participa deste mapa.");
+                        err.code = "app/already-map-member";
+                        throw err;
+                    }
+                    const username = auth.currentUser.displayName || auth.currentUser.email?.split("@")[0] || "Usuário";
+                    await setDoc(doc(db, MAPS_COLLECTION, code, "solicitacoes", uid), {
+                        uid,
+                        username,
+                        email: auth.currentUser.email || "",
+                        mapId: code,
+                        mapName: mapData.name || code,
+                        status: "pending",
+                        createdAt: serverTimestamp(),
+                        createdAtMs: Date.now()
+                    });
+                    return { mapId: code, mapName: mapData.name || code };
+                },
+                acceptJoinRequest: async (mapId, requesterUid, requesterInfo) => {
+                    if (!ensureAuthenticated()) return;
+                    const mapRef = doc(db, MAPS_COLLECTION, mapId);
+                    await updateDoc(mapRef, {
+                        memberUids: arrayUnion(requesterUid),
+                        [`members.${requesterUid}`]: {
+                            uid: requesterUid,
+                            username: requesterInfo?.username || "Usuário",
+                            email: requesterInfo?.email || "",
+                            role: "editor",
+                            joinedAt: Date.now()
+                        }
+                    });
+                    await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "solicitacoes", requesterUid));
+                },
+                rejectJoinRequest: async (mapId, requesterUid) => {
+                    if (!ensureAuthenticated()) return;
+                    await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "solicitacoes", requesterUid));
+                }
+            };
+
             function startCloudSync() {
                 if (!ensureAuthenticated() || cloudSyncStarted) return;
                 cloudSyncStarted = true;
 
-                // Registra perfil básico do usuário no próprio documento
+                // Registra perfil básico do usuário
                 setDoc(doc(db, USERS_COLLECTION, auth.currentUser.uid), {
                     email: auth.currentUser.email || null,
                     displayName: auth.currentUser.displayName || null,
                     updatedAt: serverTimestamp()
                 }, { merge: true }).catch(() => {});
 
-                unsubscribeMapsList = onSnapshot(getUserMapsCollection(), (snapshot) => {
+                const q = query(
+                    collection(db, MAPS_COLLECTION),
+                    where("memberUids", "array-contains", auth.currentUser.uid)
+                );
+
+                unsubscribeMapsList = onSnapshot(q, (snapshot) => {
                     if (snapshot.empty) {
                         latestCloudMapsList = [];
+                        syncRequestListeners([]);
                         window.NossoMapa?.aplicarListaMapasNuvem([]);
                     } else {
                         const lista = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                         lista.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                         latestCloudMapsList = lista;
+                        syncRequestListeners(lista);
                         window.NossoMapa?.aplicarListaMapasNuvem(lista);
                     }
                     window.NossoMapa?.setSyncBadge("synced");
                 }, (err) => {
-                    console.warn("Firestore offline/bloqueado ao ler mapas_lista:", err);
+                    console.warn("Firestore offline/bloqueado ao ler mapas:", err);
                     window.NossoMapa?.setSyncBadge("local");
                     if (err?.code === "permission-denied") {
                         window.NossoMapa?.onCloudPermissionDenied?.();

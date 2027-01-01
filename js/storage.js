@@ -177,9 +177,11 @@ function openMapsModal(requireFirstMap = false) {
     const titleEl = document.getElementById("maps-modal-title");
     const subtitleEl = document.getElementById("maps-modal-subtitle");
 
+    const joinForm = document.getElementById("join-map-form");
     if (closeBtn) closeBtn.classList.toggle("hidden", isOnboarding);
     if (banner) banner.classList.toggle("hidden", !isOnboarding);
     if (listEl) listEl.classList.toggle("hidden", isOnboarding);
+    if (joinForm) joinForm.classList.toggle("hidden", isTempSession);
     if (titleEl) titleEl.textContent = isOnboarding ? "🗺️ Crie seu primeiro mapa!" : "🗺️ Meus Mapas de Minas";
     if (subtitleEl) subtitleEl.textContent = isOnboarding
         ? "Crie um mapa personalizado para começar a explorar Minas Gerais"
@@ -201,6 +203,74 @@ function closeMapsModal(force = false) {
     modal.classList.remove("flex");
 }
 
+let pendingJoinRequests = [];
+
+function renderPendingJoinRequests() {
+    const badge = document.getElementById("maps-requests-badge");
+    const section = document.getElementById("maps-requests-section");
+    const countEl = document.getElementById("maps-requests-count");
+    const container = document.getElementById("maps-requests-container");
+    const count = pendingJoinRequests.length;
+
+    if (badge) {
+        badge.textContent = String(count);
+        badge.classList.toggle("hidden", count === 0);
+    }
+    if (!section || !container) return;
+    if (count === 0) {
+        section.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+    }
+
+    section.classList.remove("hidden");
+    if (countEl) countEl.textContent = String(count);
+    container.innerHTML = "";
+
+    pendingJoinRequests.forEach((req) => {
+        const item = document.createElement("div");
+        item.className = "bg-white border-2 border-ink rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+        item.innerHTML = `
+            <div class="min-w-0">
+                <p class="text-xs font-extrabold text-ink truncate">👤 ${req.username}</p>
+                <p class="text-[11px] font-bold text-ink/65 truncate">quer entrar em <span class="text-ink">${req.mapName}</span></p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-accept="1" class="cartoon-btn-sm bg-serra text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">✅ Aceitar</button>
+                <button type="button" data-reject="1" class="cartoon-btn-sm bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg text-[11px] font-extrabold">❌ Negar</button>
+            </div>
+        `;
+        item.querySelector("[data-accept]").addEventListener("click", async () => {
+            try {
+                await window.NossoMapaConvites?.acceptJoinRequest(req.mapId, req.uid, req);
+                showToast(`✅ ${req.username} agora pode editar "${req.mapName}"!`);
+            } catch (err) {
+                console.error("Erro ao aceitar solicitação:", err);
+                showToast("Não foi possível aceitar a solicitação.");
+            }
+        });
+        item.querySelector("[data-reject]").addEventListener("click", async () => {
+            try {
+                await window.NossoMapaConvites?.rejectJoinRequest(req.mapId, req.uid);
+                showToast(`Solicitação de ${req.username} recusada.`);
+            } catch (err) {
+                console.error("Erro ao negar solicitação:", err);
+                showToast("Não foi possível negar a solicitação.");
+            }
+        });
+        container.appendChild(item);
+    });
+}
+
+function generateLocalInviteCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "";
+    for (let i = 0; i < 6; i++) {
+        out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+}
+
 function renderMapsModalList() {
     const container = document.getElementById("maps-list-container");
     if (!container) return;
@@ -208,22 +278,26 @@ function renderMapsModalList() {
 
     mapsList.forEach(meta => {
         const isActive = meta.id === currentMapId;
+        const inviteCode = meta.inviteCode || meta.id;
+        const isOwner = isTempSession || !meta.ownerUid || meta.ownerUid === currentAuthUser?.uid;
         const card = document.createElement("div");
         card.className = `flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-ink transition-all ${isActive ? "bg-ouro/30 shadow-[0_3px_0_#2D241E]" : "bg-white hover:bg-creme"}`;
         card.innerHTML = `
             <button type="button" data-select="${meta.id}" class="flex-1 flex items-center gap-3 text-left min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-white border-2 border-ink flex items-center justify-center text-2xl shrink-0">${meta.emoji || "🗺️"}</div>
                 <div class="min-w-0">
-                    <div class="font-cartoon font-bold text-sm text-ink truncate flex items-center gap-1.5">
+                    <div class="font-cartoon font-bold text-sm text-ink truncate flex items-center gap-1.5 flex-wrap">
                         <span>${meta.name}</span>
                         ${isActive ? `<span class="px-1.5 py-0.5 rounded-full bg-serra text-white text-[9px] font-extrabold border border-ink">ATIVO</span>` : ""}
                     </div>
                     <p class="text-[11px] font-bold text-ink/60 truncate">${meta.description || "Mapa personalizado de Minas Gerais"}</p>
+                    ${!isTempSession ? `<div class="mt-1 flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-md bg-creme border border-ink/30 text-[10px] font-extrabold tracking-widest text-ink">🔑 ${inviteCode}</span></div>` : ""}
                 </div>
             </button>
             <div class="flex items-center gap-1.5 shrink-0">
+                ${!isTempSession ? `<button type="button" data-copy="${inviteCode}" title="Copiar chave de convite" class="cartoon-btn-sm bg-creme w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">📋</button>` : ""}
                 <button type="button" data-edit="${meta.id}" title="Renomear/Editar" class="cartoon-btn-sm bg-creme w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">✏️</button>
-                ${mapsList.length > 1 ? `<button type="button" data-delete="${meta.id}" title="Excluir mapa" class="cartoon-btn-sm bg-rose-50 text-rose-700 w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">🗑️</button>` : ""}
+                ${mapsList.length > 1 && isOwner ? `<button type="button" data-delete="${meta.id}" title="Excluir mapa" class="cartoon-btn-sm bg-rose-50 text-rose-700 w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center">🗑️</button>` : ""}
             </div>
         `;
         card.querySelector(`[data-select="${meta.id}"]`).addEventListener("click", () => {
@@ -231,6 +305,18 @@ function renderMapsModalList() {
             closeMapsModal();
             showToast(`🗺️ Mapa "${meta.name}" aberto!`);
         });
+        const copyBtn = card.querySelector(`[data-copy="${inviteCode}"]`);
+        if (copyBtn) {
+            copyBtn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                try {
+                    await navigator.clipboard.writeText(inviteCode);
+                    showToast(`📋 Chave ${inviteCode} copiada!`);
+                } catch (_) {
+                    showToast(`🔑 Chave do mapa: ${inviteCode}`);
+                }
+            });
+        }
         card.querySelector(`[data-edit="${meta.id}"]`).addEventListener("click", (e) => {
             e.stopPropagation();
             openRenameMapModal(meta.id);
@@ -287,16 +373,31 @@ document.getElementById("btn-close-maps-modal").addEventListener("click", () => 
 document.getElementById("btn-close-rename-modal").addEventListener("click", closeRenameMapModal);
 document.getElementById("btn-cancel-rename").addEventListener("click", closeRenameMapModal);
 
-document.getElementById("create-map-form").addEventListener("submit", (e) => {
+document.getElementById("create-map-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const emoji = document.getElementById("new-map-emoji").value.trim() || "🗺️";
     const name = document.getElementById("new-map-name").value.trim();
     if (!name) return;
     const description = document.getElementById("new-map-desc").value.trim();
-    const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const id = (slug || "mapa") + "-" + Date.now().toString(36);
 
-    const newMeta = { id, name, emoji, description, createdAt: Date.now() };
+    let id = generateLocalInviteCode();
+    if (!isTempSession && typeof window.NossoMapaGerarCodigoUnico === "function") {
+        id = await window.NossoMapaGerarCodigoUnico();
+    }
+
+    const uid = currentAuthUser?.uid || null;
+    const username = currentAuthUser?.displayName || currentAuthUser?.email?.split("@")[0] || "Visitante";
+    const newMeta = {
+        id,
+        inviteCode: id,
+        name,
+        emoji,
+        description,
+        ownerUid: uid,
+        ownerUsername: username,
+        memberUids: uid ? [uid] : [],
+        createdAt: Date.now()
+    };
     mapsList.push(newMeta);
     saveMapsListToLocal();
     if (!isTempSession && typeof window.NossoMapaSalvarMapaMetaNuvem === "function") {
@@ -305,9 +406,52 @@ document.getElementById("create-map-form").addEventListener("submit", (e) => {
     document.getElementById("create-map-form").reset();
     document.getElementById("new-map-emoji").value = "🚗";
     switchMap(id);
-    closeMapsModal();
-    showToast(`🎉 Mapa "${name}" criado!`);
+    closeMapsModal(true);
+    showToast(isTempSession ? `🎉 Mapa "${name}" criado!` : `🎉 Mapa "${name}" criado! Chave: ${id}`);
 });
+
+const joinMapForm = document.getElementById("join-map-form");
+if (joinMapForm) {
+    joinMapForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("join-map-code");
+        const feedback = document.getElementById("join-map-feedback");
+        const btn = document.getElementById("btn-join-map-submit");
+        const code = (input?.value || "").trim().toUpperCase();
+        if (feedback) feedback.classList.add("hidden");
+
+        try {
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Enviando...";
+            }
+            const res = await window.NossoMapaConvites?.requestJoinMap(code);
+            if (input) input.value = "";
+            if (feedback) {
+                feedback.textContent = `📩 Solicitação enviada para "${res.mapName}"! Aguarde o dono aceitar.`;
+                feedback.className = "text-[11px] font-extrabold rounded-xl px-3 py-1.5 bg-emerald-50 text-emerald-800 border border-emerald-300";
+                feedback.classList.remove("hidden");
+            }
+            showToast(`📩 Solicitação enviada para "${res.mapName}"!`);
+        } catch (err) {
+            let msg = "Não foi possível enviar a solicitação.";
+            if (err?.code === "app/invalid-map-code") msg = "Digite uma chave válida de 6 letras/números (ex: M83HA5).";
+            else if (err?.code === "app/map-not-found") msg = "Nenhum mapa encontrado com essa chave.";
+            else if (err?.code === "app/already-map-member") msg = "Você já faz parte desse mapa!";
+            else if (err?.code === "app/auth-required") msg = "Faça login para entrar em um mapa.";
+            if (feedback) {
+                feedback.textContent = msg;
+                feedback.className = "text-[11px] font-extrabold rounded-xl px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-300";
+                feedback.classList.remove("hidden");
+            }
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = "Solicitar Entrada";
+            }
+        }
+    });
+}
 
 document.getElementById("rename-map-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -414,6 +558,10 @@ function deleteBudgetFromCloud(budgetId) {
 
 window.NossoMapa = {
     setSyncBadge,
+    aplicarSolicitacoesNuvem(lista) {
+        pendingJoinRequests = Array.isArray(lista) ? lista : [];
+        renderPendingJoinRequests();
+    },
     getCurrentMapId: () => currentMapId,
     getMapsList: () => mapsList,
     aplicarListaMapasNuvem(listaNuvem) {

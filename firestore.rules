@@ -2,12 +2,67 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada usuário autenticado só pode ler e escrever seus próprios mapas, cidades, fotos e orçamentos
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isMapOwner(mapId) {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/mapas/$(mapId)).data.ownerUid == request.auth.uid;
+    }
+
+    function isMapMember(mapId) {
+      return isSignedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/mapas/$(mapId)).data.memberUids;
+    }
+
+    // Mapas compartilháveis (identificados pela chave de 6 dígitos)
+    match /mapas/{mapId} {
+      // Permite consultar se a chave existe ao solicitar entrada
+      allow get: if isSignedIn();
+      // Lista apenas mapas onde o usuário é membro
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.auth.uid in request.resource.data.memberUids;
+      // Apenas o dono altera membros/dono; membros podem atualizar metadados básicos
+      allow update: if isMapOwner(mapId)
+        || (isMapMember(mapId)
+            && request.resource.data.ownerUid == resource.data.ownerUid
+            && request.resource.data.memberUids == resource.data.memberUids);
+      allow delete: if isMapOwner(mapId);
+
+      // Cidades, diários, fotos e orçamentos acessíveis apenas aos membros aceitos
+      match /cidades/{cidadeId} {
+        allow read, write: if isMapMember(mapId);
+      }
+
+      match /orcamentos/{budgetId} {
+        allow read, write: if isMapMember(mapId);
+      }
+
+      // Solicitações de entrada no mapa
+      match /solicitacoes/{requesterId} {
+        allow read: if isMapOwner(mapId) || (isSignedIn() && request.auth.uid == requesterId);
+        allow create: if isSignedIn()
+          && request.auth.uid == requesterId
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == "pending";
+        allow update: if isMapOwner(mapId)
+          || (isSignedIn()
+              && request.auth.uid == requesterId
+              && request.resource.data.uid == request.auth.uid
+              && request.resource.data.status == "pending");
+        allow delete: if isMapOwner(mapId) || (isSignedIn() && request.auth.uid == requesterId);
+      }
+    }
+
+    // Espaço privado legado/perfil do usuário
     match /usuarios/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
 
       match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
       }
     }
 
@@ -15,14 +70,13 @@ service cloud.firestore {
     match /usernames/{username} {
       allow get: if true;
       allow list: if false;
-      allow create: if request.auth != null
+      allow create: if isSignedIn()
         && !exists(/databases/$(database)/documents/usernames/$(username))
         && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if request.auth != null
+      allow update, delete: if isSignedIn()
         && resource.data.uid == request.auth.uid;
     }
 
-    // Bloqueia coleções legadas globais ou não mapeadas por padrão
     match /{document=**} {
       allow read, write: if false;
     }

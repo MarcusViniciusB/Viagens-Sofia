@@ -46,16 +46,8 @@ function compressImage(file) {
 
 function getUserVisiblePhotos(place) {
     const raw = Array.isArray(place?.photos) ? place.photos : [];
-    if (isTempSession) return raw;
-    if (!currentAuthUser) return [];
-    const uid = currentAuthUser.uid || "";
-    const email = (currentAuthUser.email || "").toLowerCase();
-    return raw.filter((p) => {
-        if (!p || !p.url) return false;
-        if (p.ownerUid && p.ownerUid !== uid) return false;
-        if (p.ownerEmail && email && p.ownerEmail.toLowerCase() !== email) return false;
-        return true;
-    });
+    if (!isTempSession && !currentAuthUser) return [];
+    return raw.filter((p) => Boolean(p && p.url));
 }
 
 function renderPhotos(place) {
