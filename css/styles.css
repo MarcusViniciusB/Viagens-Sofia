@@ -217,12 +217,6 @@ h1, h2, h3, h4, .font-cartoon {
     line-height: 1.25;
 }
 
-/* Em zoom afastado (< 1.35x), oculta apenas o texto das cidades secundárias */
-.zoom-far .city-pin.secondary-city:not(:hover):not(.selected):not(.has-status) .city-pin-label {
-    opacity: 0;
-    pointer-events: none;
-}
-
 /* =====================================================================
    ANIMAÇÕES AMBIENTAIS, MODO NOTURNO, EXPLORAÇÃO & AGRUPAMENTO
    Controladas por classes em <body> para zero custo quando desativadas
