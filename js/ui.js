@@ -291,6 +291,47 @@ function initAuthGate() {
         }
     });
 
+    const GFX_WARNING_DISMISSED_KEY = "nosso_mapa_gfx_warning_dismissed_v1";
+    let hasShownGfxWarningThisSession = false;
+
+    function closeGfxWarningModal(saveDismissPreference = true) {
+        const modal = document.getElementById("gfx-warning-modal");
+        const checkbox = document.getElementById("gfx-warning-dont-show");
+        if (saveDismissPreference && checkbox?.checked) {
+            try { localStorage.setItem(GFX_WARNING_DISMISSED_KEY, "true"); } catch (_) {}
+        }
+        if (modal) {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+    }
+
+    function maybeShowGfxWarningPopup() {
+        if (hasShownGfxWarningThisSession) return;
+        let dismissed = false;
+        try { dismissed = localStorage.getItem(GFX_WARNING_DISMISSED_KEY) === "true"; } catch (_) {}
+        if (dismissed) return;
+        const modal = document.getElementById("gfx-warning-modal");
+        const checkbox = document.getElementById("gfx-warning-dont-show");
+        if (!modal) return;
+        if (checkbox) checkbox.checked = false;
+        hasShownGfxWarningThisSession = true;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    }
+
+    document.getElementById("btn-gfx-warning-ok")?.addEventListener("click", () => {
+        closeGfxWarningModal(true);
+    });
+
+    document.getElementById("btn-gfx-warning-disable")?.addEventListener("click", () => {
+        if (typeof setVisualEffectsEnabled === "function") {
+            setVisualEffectsEnabled(false);
+        }
+        closeGfxWarningModal(true);
+        showToast("✨ Efeitos visuais desativados!");
+    });
+
     tempBtn.addEventListener("click", () => {
         clearAuthMessages();
         if (typeof enterTempMode === "function") enterTempMode();
@@ -298,9 +339,12 @@ function initAuthGate() {
         passwordInput.value = "";
         updateUserBadge("👀 Visitante", "Modo visitante (demonstração)");
         showToast("👀 Modo visitante ativado — nada será salvo!");
+        maybeShowGfxWarningPopup();
     });
 
     document.getElementById("btn-logout").addEventListener("click", async () => {
+        hasShownGfxWarningThisSession = false;
+        closeGfxWarningModal(false);
         closeAllModalsOnAuthChange();
         if (isTempSession) {
             isTempSession = false;
@@ -348,12 +392,15 @@ function initAuthGate() {
             if (mapsList.length === 0 && typeof openMapsModal === "function") {
                 openMapsModal(true);
             }
+            maybeShowGfxWarningPopup();
             if (isExplicitLoginAction) {
                 isExplicitLoginAction = false;
                 showToast("🔓 Bem-vindo ao Nosso Mapa de Minas!");
             }
         } else {
             if (!isTempSession) {
+                hasShownGfxWarningThisSession = false;
+                closeGfxWarningModal(false);
                 closeAllModalsOnAuthChange();
                 clearSessionDataFromMemory();
                 overlay.classList.remove("hidden");

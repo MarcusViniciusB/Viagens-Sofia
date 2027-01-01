@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.5.5">
+    <link rel="stylesheet" href="css/styles.css?v=1.6.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -31,7 +31,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Nosso Mapa de Minas</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.5.5</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.6.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -1843,26 +1843,53 @@
         </div>
     </div>
 
+    <!-- AVISO SOBRE EFEITOS VISUAIS -->
+    <div id="gfx-warning-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-ink/55 sm:backdrop-blur-[2px] p-4">
+        <div class="cartoon-card w-full max-w-sm p-5 sm:p-6 space-y-4 animate-pop text-center">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-ouro border-2 border-ink flex items-center justify-center text-2xl shadow-[0_3px_0_#2D241E]">
+                ✨⚠️
+            </div>
+            <div class="space-y-1.5">
+                <h2 class="text-lg font-bold text-ink">Aviso sobre Efeitos Visuais</h2>
+                <p class="text-xs sm:text-sm font-bold text-ink/75 leading-relaxed">
+                    Os efeitos visuais (animações, sombras e nuvens) podem causar pequenos bugs visuais ou lentidão em alguns celulares. Se notar qualquer problema, você pode desativá-los no botão <span class="text-ink font-extrabold">✨ Efeitos visuais</span>.
+                </p>
+            </div>
+            <label class="flex items-center justify-center gap-2 bg-creme border-2 border-ink rounded-xl px-3 py-2 cursor-pointer text-left">
+                <input id="gfx-warning-dont-show" type="checkbox" class="w-4 h-4 accent-terracota cursor-pointer shrink-0">
+                <span class="text-xs font-extrabold text-ink">Não mostrar esta mensagem novamente</span>
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                <button id="btn-gfx-warning-disable" type="button" class="cartoon-btn-sm flex-1 bg-white text-ink py-2 px-3 rounded-xl text-xs font-extrabold hover:bg-rose-50">
+                    Desativar Efeitos
+                </button>
+                <button id="btn-gfx-warning-ok" type="button" class="cartoon-btn flex-1 bg-terracota text-white py-2 px-3 rounded-xl text-xs font-extrabold">
+                    Entendi, continuar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.5.5"></script>
-    <script src="js/data-places.js?v=1.5.5"></script>
-    <script src="js/icons.js?v=1.5.5"></script>
-    <script src="js/state.js?v=1.5.5"></script>
-    <script src="js/ui.js?v=1.5.5"></script>
-    <script src="js/photos.js?v=1.5.5"></script>
-    <script src="js/place-photos.js?v=1.5.5"></script>
-    <script src="js/hotels.js?v=1.5.5"></script>
-    <script src="js/map-engine.js?v=1.5.5"></script>
-    <script src="js/storage.js?v=1.5.5"></script>
-    <script src="js/calculator.js?v=1.5.5"></script>
-    <script src="js/retrospective.js?v=1.5.5"></script>
-    <script src="js/graphics-settings.js?v=1.5.5"></script>
-    <script src="js/vehicle.js?v=1.5.5"></script>
-    <script src="js/exploration.js?v=1.5.5"></script>
-    <script src="js/app.js?v=1.5.5"></script>
-    <script src="js/firebase-sync.js?v=1.5.5"></script>
+    <script src="js/config.js?v=1.6.0"></script>
+    <script src="js/data-places.js?v=1.6.0"></script>
+    <script src="js/icons.js?v=1.6.0"></script>
+    <script src="js/state.js?v=1.6.0"></script>
+    <script src="js/ui.js?v=1.6.0"></script>
+    <script src="js/photos.js?v=1.6.0"></script>
+    <script src="js/place-photos.js?v=1.6.0"></script>
+    <script src="js/hotels.js?v=1.6.0"></script>
+    <script src="js/map-engine.js?v=1.6.0"></script>
+    <script src="js/storage.js?v=1.6.0"></script>
+    <script src="js/calculator.js?v=1.6.0"></script>
+    <script src="js/retrospective.js?v=1.6.0"></script>
+    <script src="js/graphics-settings.js?v=1.6.0"></script>
+    <script src="js/vehicle.js?v=1.6.0"></script>
+    <script src="js/exploration.js?v=1.6.0"></script>
+    <script src="js/app.js?v=1.6.0"></script>
+    <script src="js/firebase-sync.js?v=1.6.0"></script>
 </body>
 </html>
