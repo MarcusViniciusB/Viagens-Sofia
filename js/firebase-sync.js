@@ -40,7 +40,9 @@
                 signInWithRedirect,
                 getRedirectResult,
                 sendPasswordResetEmail,
-                signOut
+                signOut,
+                setPersistence,
+                inMemoryPersistence
             } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
             const {
                 getFirestore,
@@ -60,6 +62,7 @@
             const app = initializeApp(firebaseConfig);
             const auth = getAuth(app);
             auth.languageCode = "pt-BR";
+            await setPersistence(auth, inMemoryPersistence);
             const db = getFirestore(app);
             const googleProvider = new GoogleAuthProvider();
             googleProvider.setCustomParameters({ prompt: "select_account" });
