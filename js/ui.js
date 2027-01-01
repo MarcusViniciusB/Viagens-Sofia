@@ -379,15 +379,22 @@ function initAuthGate() {
     const adminContent = document.getElementById("admin-content");
     const adminUpdatedAt = document.getElementById("admin-updated-at");
 
-    function updateAdminButtonVisibility(user) {
+    async function updateAdminButtonVisibility(user) {
         if (!adminBtn) return;
-        const isAdmin = Boolean(window.NossoMapaAdmin?.isAdminUser?.(user));
+        let isAdmin = Boolean(window.NossoMapaAdmin?.isAdminUser?.(user));
+        if (!isAdmin && user && window.NossoMapaAdmin?.checkIsAdmin) {
+            isAdmin = await window.NossoMapaAdmin.checkIsAdmin(user);
+        }
         adminBtn.classList.toggle("hidden", !isAdmin);
         adminBtn.classList.toggle("flex", isAdmin);
     }
 
     async function loadAndRenderAdminMetrics() {
-        if (!adminContent || !window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser)) return;
+        if (!adminContent || !currentAuthUser) return;
+        const isAdmin = window.NossoMapaAdmin?.checkIsAdmin
+            ? await window.NossoMapaAdmin.checkIsAdmin(currentAuthUser)
+            : Boolean(window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
+        if (!isAdmin) return;
         adminContent.innerHTML = `<p class="font-bold text-ink/70">Carregando métricas do Firestore...</p>`;
         try {
             const m = await window.NossoMapaAdmin.fetchMetrics();
@@ -479,8 +486,11 @@ function initAuthGate() {
         }
     }
 
-    adminBtn?.addEventListener("click", () => {
-        if (!window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser)) return;
+    adminBtn?.addEventListener("click", async () => {
+        const isAdmin = window.NossoMapaAdmin?.checkIsAdmin
+            ? await window.NossoMapaAdmin.checkIsAdmin(currentAuthUser)
+            : Boolean(window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
+        if (!isAdmin) return;
         adminModal?.classList.remove("hidden");
         adminModal?.classList.add("flex");
         loadAndRenderAdminMetrics();

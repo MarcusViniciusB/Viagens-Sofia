@@ -361,6 +361,16 @@
                     if (!user) return false;
                     return (user.displayName || "").trim().toLowerCase() === "admin";
                 },
+                checkIsAdmin: async (user = auth.currentUser) => {
+                    if (!user) return false;
+                    if ((user.displayName || "").trim().toLowerCase() === "admin") return true;
+                    try {
+                        const snap = await getDoc(doc(db, USERNAMES_COLLECTION, "admin"));
+                        return snap.exists() && snap.data()?.uid === user.uid;
+                    } catch (_) {
+                        return false;
+                    }
+                },
                 fetchMetrics: async () => {
                     if (!ensureAuthenticated()) {
                         throw new Error("Usuário não autenticado.");
@@ -548,6 +558,7 @@
 
                     try {
                         await updateProfile(cred.user, { displayName: cleanUsername });
+                        window.NossoMapa?.onAuthStateChanged?.(cred.user);
                     } catch (profileErr) {
                         console.warn("Conta criada, mas não foi possível salvar o nome:", profileErr);
                     }
