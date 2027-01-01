@@ -401,7 +401,7 @@ function renderCityList() {
     container.innerHTML = "";
     const fragment = document.createDocumentFragment();
     list.forEach(place => {
-        const photoCount = Array.isArray(place.photos) ? place.photos.length : 0;
+        const photoCount = typeof getUserVisiblePhotos === "function" ? getUserVisiblePhotos(place).length : (Array.isArray(place.photos) ? place.photos.length : 0);
         const mapsUrl = getGoogleMapsRouteUrl(place);
         const statusChip = place.status === "visited"
             ? `<span class="px-2 py-0.5 rounded-full bg-serra/20 border border-serraDark text-[10px] font-extrabold text-serraDark">🏆 Visitado</span>`

@@ -44,10 +44,24 @@ function compressImage(file) {
     });
 }
 
+function getUserVisiblePhotos(place) {
+    const raw = Array.isArray(place?.photos) ? place.photos : [];
+    if (isTempSession) return raw;
+    if (!currentAuthUser) return [];
+    const uid = currentAuthUser.uid || "";
+    const email = (currentAuthUser.email || "").toLowerCase();
+    return raw.filter((p) => {
+        if (!p || !p.url) return false;
+        if (p.ownerUid && p.ownerUid !== uid) return false;
+        if (p.ownerEmail && email && p.ownerEmail.toLowerCase() !== email) return false;
+        return true;
+    });
+}
+
 function renderPhotos(place) {
     const grid = document.getElementById("photos-grid");
     const countLabel = document.getElementById("photos-count-label");
-    const photos = Array.isArray(place.photos) ? place.photos : [];
+    const photos = getUserVisiblePhotos(place);
     countLabel.textContent = photos.length === 0 ? "Nenhuma foto ainda" : `${photos.length} foto${photos.length > 1 ? "s" : ""}`;
     grid.innerHTML = "";
     const fragment = document.createDocumentFragment();
@@ -65,14 +79,17 @@ function renderPhotos(place) {
         card.querySelector("img").addEventListener("click", () => openLightbox(idx));
         card.querySelector(`[data-del="${idx}"]`).addEventListener("click", (e) => {
             e.stopPropagation();
-            place.photos.splice(idx, 1);
+            const realIdx = place.photos.indexOf(photo);
+            if (realIdx !== -1) {
+                place.photos.splice(realIdx, 1);
+            }
             renderPhotos(place);
             renderCityList();
             savePlaceToCloud(place);
         });
         const capInput = card.querySelector(`[data-cap="${idx}"]`);
         capInput.addEventListener("change", () => {
-            place.photos[idx].caption = capInput.value.trim();
+            photo.caption = capInput.value.trim();
             savePlaceToCloud(place);
         });
         fragment.appendChild(card);
@@ -82,6 +99,11 @@ function renderPhotos(place) {
 
 document.getElementById("photo-upload-input").addEventListener("change", async (e) => {
     if (!selectedPlaceId) return;
+    if (!isTempSession && !currentAuthUser) {
+        showToast("Faça login para adicionar fotos.");
+        e.target.value = "";
+        return;
+    }
     const place = placesMap.get(selectedPlaceId);
     if (!place) return;
     const files = Array.from(e.target.files || []);
@@ -94,7 +116,13 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
     try {
         for (const file of files) {
             const dataUrl = await compressImage(file);
-            place.photos.push({ url: dataUrl, caption: "" });
+            place.photos.push({
+                url: dataUrl,
+                caption: "",
+                ownerUid: currentAuthUser?.uid || null,
+                ownerEmail: currentAuthUser?.email || null,
+                createdAt: Date.now()
+            });
         }
         renderPhotos(place);
         renderCityList();
@@ -126,8 +154,9 @@ function openLightboxWithPhotos(photos, index, fallbackTitle = "") {
 function openLightbox(index) {
     if (!selectedPlaceId) return;
     const place = placesMap.get(selectedPlaceId);
-    if (!place || !Array.isArray(place.photos) || !place.photos.length) return;
-    openLightboxWithPhotos(place.photos, index, place.name);
+    const visiblePhotos = getUserVisiblePhotos(place);
+    if (!place || !visiblePhotos.length) return;
+    openLightboxWithPhotos(visiblePhotos, index, place.name);
 }
 
 function closeLightbox() {

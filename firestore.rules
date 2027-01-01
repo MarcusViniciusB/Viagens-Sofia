@@ -2,32 +2,17 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Função auxiliar: exige usuário autenticado no Firebase Auth.
-    // RECOMENDADO: descomente a segunda linha e coloque os e-mails autorizados
-    // para impedir que qualquer outra conta Google ou e-mail acesse os mapas.
-    function isAuthorized() {
-      return request.auth != null;
-      // && request.auth.token.email_verified == true
-      // && request.auth.token.email in [
-      //   "seu-email@gmail.com",
-      //   "email-da-sofia@gmail.com"
-      // ];
-    }
+    // Cada usuário autenticado só pode ler e escrever seus próprios mapas, cidades, fotos e orçamentos
+    match /usuarios/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
 
-    match /mapas_lista/{mapId} {
-      allow read, write: if isAuthorized();
-
-      match /cidades/{cidadeId} {
-        allow read, write: if isAuthorized();
-      }
-
-      match /orcamentos/{budgetId} {
-        allow read, write: if isAuthorized();
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
       }
     }
 
+    // Garante nomes de usuário únicos no cadastro
     match /usernames/{username} {
-      // Permite verificar disponibilidade no cadastro sem expor a lista inteira
       allow get: if true;
       allow list: if false;
       allow create: if request.auth != null
@@ -37,7 +22,7 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid;
     }
 
-    // Bloqueia qualquer outra coleção por padrão
+    // Bloqueia coleções legadas globais ou não mapeadas por padrão
     match /{document=**} {
       allow read, write: if false;
     }

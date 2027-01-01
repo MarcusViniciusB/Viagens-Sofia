@@ -194,7 +194,7 @@
 
         const poolPhotos = [];
         filtered.forEach(place => {
-            const photos = Array.isArray(place.photos) ? place.photos : [];
+            const photos = typeof getUserVisiblePhotos === "function" ? getUserVisiblePhotos(place) : (Array.isArray(place.photos) ? place.photos : []);
             photos.forEach(ph => {
                 const url = typeof ph === "string" ? ph : ph?.url;
                 if (!url) return;

@@ -2,12 +2,24 @@
 // PERSISTÊNCIA LOCAL POR MAPA, MÚLTIPLOS MAPAS E PONTE COM A NUVEM
 // =====================================================================
 
+function getUserStorageScope() {
+    return currentAuthUser?.uid ? `${currentAuthUser.uid}_` : "anon_";
+}
+
+function getScopedMapsListKey() {
+    return `${MAPS_LIST_STORAGE_KEY}_${getUserStorageScope()}`;
+}
+
+function getScopedActiveMapKey() {
+    return `${ACTIVE_MAP_STORAGE_KEY}_${getUserStorageScope()}`;
+}
+
 function getCurrentMapCacheKey(mapId = currentMapId) {
-    return MAP_CACHE_PREFIX + mapId;
+    return MAP_CACHE_PREFIX + getUserStorageScope() + mapId;
 }
 
 function getCurrentBudgetsCacheKey(mapId = currentMapId) {
-    return BUDGETS_CACHE_PREFIX + mapId;
+    return BUDGETS_CACHE_PREFIX + getUserStorageScope() + mapId;
 }
 
 function getCurrentMapMeta() {
@@ -25,7 +37,7 @@ function updateCurrentMapHeader() {
 function loadMapsListFromLocal() {
     if (isTempSession) return;
     try {
-        const raw = localStorage.getItem(MAPS_LIST_STORAGE_KEY);
+        const raw = localStorage.getItem(getScopedMapsListKey());
         const parsed = raw ? JSON.parse(raw) : null;
         if (Array.isArray(parsed) && parsed.length > 0) {
             mapsList = parsed;
@@ -36,7 +48,7 @@ function loadMapsListFromLocal() {
         mapsList = DEFAULT_MAPS.map(m => ({ ...m }));
     }
 
-    const savedActive = localStorage.getItem(ACTIVE_MAP_STORAGE_KEY);
+    const savedActive = localStorage.getItem(getScopedActiveMapKey());
     if (savedActive && mapsList.some(m => m.id === savedActive)) {
         currentMapId = savedActive;
     } else {
@@ -48,8 +60,8 @@ function loadMapsListFromLocal() {
 function saveMapsListToLocal() {
     if (isTempSession) return;
     try {
-        localStorage.setItem(MAPS_LIST_STORAGE_KEY, JSON.stringify(mapsList));
-        localStorage.setItem(ACTIVE_MAP_STORAGE_KEY, currentMapId);
+        localStorage.setItem(getScopedMapsListKey(), JSON.stringify(mapsList));
+        localStorage.setItem(getScopedActiveMapKey(), currentMapId);
     } catch (err) {
         console.warn("Não foi possível salvar lista de mapas localmente:", err);
     }
