@@ -4,7 +4,7 @@
 // =====================================================================
 
 // Versão da aplicação (XX.YY.ZZ: significativas.funcionalidades.correções)
-const APP_VERSION = "1.10.0";
+const APP_VERSION = "1.10.1";
 
 // Dimensões e limites de Zoom do mapa
 const MAP_WIDTH = 1000;

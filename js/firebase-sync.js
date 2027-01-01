@@ -603,8 +603,8 @@
             window.NossoMapaCommunity = {
                 publishPhoto: async ({ photoId, placeId, state, url, caption }) => {
                     if (!auth.currentUser) throw new Error("auth-required");
-                    const authorName = auth.currentUser.displayName
-                        || (auth.currentUser.email ? auth.currentUser.email.split("@")[0] : "Viajante");
+                    const rawName = (auth.currentUser.displayName || "").trim();
+                    const authorName = rawName && !rawName.includes("@") ? rawName : "Viajante";
                     await setDoc(doc(db, PUBLIC_PHOTOS_COLLECTION, photoId), {
                         photoId,
                         placeId,

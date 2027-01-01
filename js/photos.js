@@ -181,6 +181,12 @@ async function loadCommunityPhotos(place, forceRefresh = false) {
     }
 }
 
+function getSafeCommunityAuthorName(rawName) {
+    const clean = (rawName || "").trim();
+    if (!clean || clean.includes("@")) return "Viajante";
+    return clean;
+}
+
 function renderCommunityPhotosGrid(place, list) {
     const grid = document.getElementById("community-photos-grid");
     const statusEl = document.getElementById("community-photos-status");
@@ -197,19 +203,22 @@ function renderCommunityPhotosGrid(place, list) {
     list.forEach((photo, idx) => {
         const card = document.createElement("div");
         card.className = "bg-white border-2 border-ink/80 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform";
-        const author = photo.authorName || "Viajante";
+        const author = getSafeCommunityAuthorName(photo.authorName);
         card.innerHTML = `
             <div class="relative aspect-square bg-ink/10 overflow-hidden">
                 <img src="${photo.url}" alt="Foto da comunidade" loading="lazy" class="w-full h-full object-cover">
-                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-ink/80 text-creme text-[9px] font-extrabold max-w-[90%] truncate">@${author}</span>
+                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-ink/80 text-creme text-[9px] font-extrabold max-w-[90%] truncate">${author}</span>
             </div>
             ${photo.caption ? `<div class="px-2 py-1 text-[10px] font-bold text-ink/80 truncate">${photo.caption}</div>` : ""}
         `;
         card.addEventListener("click", () => {
-            const lbItems = list.map(item => ({
-                url: item.url,
-                caption: `${item.caption ? item.caption + " • " : ""}@${item.authorName || "Viajante"}`
-            }));
+            const lbItems = list.map(item => {
+                const safeAuthor = getSafeCommunityAuthorName(item.authorName);
+                return {
+                    url: item.url,
+                    caption: `${item.caption ? item.caption + " • " : ""}Por ${safeAuthor}`
+                };
+            });
             openLightboxWithPhotos(lbItems, idx, place.name);
         });
         fragment.appendChild(card);
