@@ -1,101 +1,82 @@
-# 🗺️ Nosso Mapa de Minas — Diário de Viagens
+# 🗺️ Nosso Mapa de Minas — Guia do Projeto & Contexto para IA
 
-Aplicação web interativa em estilo **cartoon / diorama 2.5D** desenvolvida para planejar roteiros, acompanhar o progresso de exploração e guardar memórias e fotos de viagens por **Minas Gerais**.
+> **Versão atual:** `1.7.2`  
+> **Repositório:** `MarcusViniciusB/Viagens-Sofia` (branch `main`, deploy estático via GitHub Pages)  
+> **Firebase Project:** `viagens-9fbcb` (`authDomain: viagens-9fbcb.firebaseapp.com`)
 
----
-
-## ✨ Funcionalidades Principais
-
-### 🧊 Mapa Vetorial Interativo (Visão 2.5D e 2D)
-- **Diorama 100% Vetorial (SVG):** Mapa ilustrado de Minas Gerais com extrusão 3D em terracota, relevo, rios principais (*São Francisco, Rio Grande & Lago de Furnas, Rio Doce e Jequitinhonha*), rotas turísticas pontilhadas, nuvens animadas e rosa dos ventos.
-- **Alternância 2.5D / 2D:** Botão dedicado para alternar entre a perspectiva inclinada de diorama (`Visão 2.5D`) e a vista cartográfica plana (`Visão 2D`).
-- **Zoom & Pan de Alta Nitidez:** Navegação fluida (`0.6x` a `6.0x`) redimensionando o vetor sem perda de qualidade, com suporte a:
-  - Scroll do mouse focado na posição do cursor e arraste (*drag*).
-  - Gestos *touch* em celulares e tablets (arraste com 1 dedo e pinça com 2 dedos).
-  - Controles flutuantes para aproximar (`+`), afastar (`−`) e centralizar o mapa (`🎯`).
-
-### 📍 Catálogo de Destinos & Lugares Personalizados
-- **36 Destinos Mineiros Pré-cadastrados:** Curadoria inicial distribuída pelas principais regiões turísticas (*BH e Entorno, Cidades Históricas, Estrada Real / Jequitinhonha, Capitólio e Canastra, Sul de Minas e Mantiqueira, Zona da Mata, Serra do Cipó, Triângulo e Alto Paranaíba* e *Norte de Minas*), incluindo destaques do que fazer e distância rodoviária a partir de Belo Horizonte.
-- **Adicionar Novos Lugares no Mapa:** Modo interativo que permite clicar em qualquer ponto do mapa para cadastrar um destino personalizado, com:
-  - Estimativa automática da distância em relação a BH (editável).
-  - Seletor com **10 ícones cartoon SVG** (*igreja, cânion, montanha, museu, cidade, cachoeira, águas termais, queijo, gruta/caverna e Maria Fumaça*).
-  - Definição de nome, região, status inicial e destaques turísticos.
-  - Opção de exclusão para lugares personalizados.
-
-### 🗂️ Múltiplos Mapas Independentes
-- **Vários Mapas no Mesmo App:** Crie e alterne entre diferentes mapas (ex.: *"Eu & Sofia"*, *"Família"*, *"Amigos"*).
-- **Isolamento Completo de Dados:** Cada mapa possui seu próprio emoji, nome, descrição, estatísticas de exploração, status das cidades, anotações do diário, lugares adicionados e galeria de fotos.
-- **Gerenciamento Completo:** Criação, troca rápida pelo cabeçalho, edição de nome/emoji/descrição e exclusão de mapas.
-
-### 📖 Diário de Viagens & Progresso de Exploração
-- **Status de Viagem:** Marque cada destino como **🗺️ Ainda não**, **⭐ Quero ir** (*wishlist*) ou **🏆 Visitado!**.
-- **Celebração Visual:** Ao marcar um destino como visitado, o site dispara uma animação de **confetes** em tela cheia e notificações *toast*.
-- **Painel de Estatísticas:** Cabeçalho com contador de cidades visitadas, quantidade de destinos na lista *"Quero ir"* e barra de progresso percentual da exploração.
-- **Registro de Memórias:**
-  - 📅 **Data da viagem**
-  - 💖 **Avaliação de 1 a 5 corações**
-  - ✍️ **Campo de memórias e anotações** com salvamento automático (*auto-save* com indicador `✓ Salvo!`).
-
-### 📸 Galeria de Fotos & Lightbox
-- **Upload Múltiplo com Compressão Automática:** Envio de uma ou várias fotos por destino com redimensionamento e compressão direto no navegador via `Canvas API` (máx. `800px`, JPEG `72%`), garantindo leveza e rapidez na sincronização.
-- **Legendas e Organização:** Edição individual de legendas para cada foto e remoção rápida.
-- **Visualizador Lightbox:** Modal em tela cheia para ampliar as fotos da viagem, com contador e navegação entre imagens anterior/próxima.
-
-### 📋 Lista Lateral, Busca, Filtros e Google Maps
-- **Gaveta de Lista & Distâncias:** Painel retrátil listando todas as cidades com ícones, região, badges de status, contador de fotos e distância em `km` a partir de BH.
-- **Busca e Filtros Sincronizados:**
-  - Busca em tempo real por **nome da cidade** ou **região** (filtra a lista e destaca automaticamente os pinos correspondentes no mapa).
-  - Filtros rápidos por status: *Todos*, *Visitadas*, *Quero ir* e *Ainda não*.
-  - Ordenação por: *🚗 Mais perto de BH*, *🛣️ Mais longe de BH*, *🔤 Ordem Alfabética (A-Z)* ou *🗺️ Por Região*.
-- **Rotas no Google Maps:** Botão direto na lista e no painel do destino para abrir a rota rodoviária até a cidade ou atração turística no Google Maps.
-
-### ☁️ Sincronização em Tempo Real & Modo Offline-First
-- **Cache Local Instantâneo (`localStorage`):** Todos os dados são salvos localmente por mapa, permitindo uso imediato mesmo sem conexão com a internet (**Modo Local**).
-- **Sincronização na Nuvem (`Firebase Firestore`):** Atualização automática e em tempo real entre dispositivos conectados, acompanhada por indicadores visuais de status (`🟢 Sincronizado`, `🟡 Salvando...` e `🟠 Modo Local`).
-
-### 🔐 Controle de Acesso
-- **Tela de Login:** Overlay inicial protegido por senha (com suporte a múltiplas senhas configuráveis), validação com feedback animado, sessão persistida no dispositivo e botão `🚪 Sair` para encerrar o acesso.
+Este README foi estruturado para **reduzir o custo de tokens em novos chats**. Ao iniciar uma nova conversa, peça para a IA ler apenas este arquivo antes de mexer no código.
 
 ---
 
-## 📁 Estrutura do Projeto
+## 🤖 Instruções Obrigatórias para a IA (Novo Chat)
 
-```text
-├── index.html              # Estrutura principal da interface, mapa SVG, painéis e modais
-├── css/
-│   └── styles.css          # Estilos cartoon, animações, perspectiva 2.5D e pinos do mapa
-└── js/
-    ├── tailwind-config.js  # Paleta de cores temática (creme, terracota, ouro, serra, céu) e fontes
-    ├── config.js           # Constantes globais, senhas de acesso, limites de zoom e mapas padrão
-    ├── data-places.js      # Base de dados das 36 cidades/destinos turísticos iniciais de MG
-    ├── icons.js            # Biblioteca de ícones vetoriais cartoon (SVG)
-    ├── state.js            # Estado reativo global da aplicação e referências de DOM
-    ├── storage.js          # Persistência em LocalStorage, múltiplos mapas e ponte com a nuvem
-    ├── firebase-sync.js    # Integração opcional em tempo real com Firebase Firestore
-    ├── map-engine.js       # Motor de zoom, pan, gestos touch, projeção 2.5D e renderização de pinos
-    ├── photos.js           # Upload, compressão de imagens via Canvas e modal Lightbox
-    ├── ui.js               # Login, gaveta de lista, busca/filtros, diário, modais e confetes
-    └── app.js              # Inicialização geral da aplicação
-```
+### 1. Regra de Versionamento (`XX.YY.ZZ`)
+**Toda alteração no código deve incrementar a versão** seguindo exatamente o padrão `XX.YY.ZZ`:
+- **`XX`** — Atualizações significativas / mudanças de arquitetura
+- **`YY`** — Novas funcionalidades (zera `ZZ`)
+- **`ZZ`** — Correções de bugs e pequenos ajustes
+
+**Onde atualizar a versão em toda entrega de código:**
+1. `js/config.js` → `const APP_VERSION = "XX.YY.ZZ";`
+2. `index.html` → badge `#app-version-badge` (`Versão XX.YY.ZZ`)
+3. `index.html` → query string `?v=XX.YY.ZZ` em **`styles.css`** e em **todos os `<script src="js/..."></script>`** (obrigatório para evitar cache antigo no navegador/celular).
+
+### 2. Fluxo de Git & Validação
+- Sempre validar a sintaxe dos arquivos JS alterados antes de commitar:
+  ```bash
+  node --check js/arquivo.js
+  ```
+- Sempre fazer **commit e push para `origin main`** ao concluir alterações (o usuário testa direto pelo GitHub Pages).
+- Os arquivos têm histórico com terminações mistas (`CRLF`/`LF`). Ao editar blocos grandes em `index.html`, `js/storage.js` ou `js/ui.js`, prefira edições pequenas e direcionadas.
+
+### 3. Mapa Rápido de Arquivos (evite ler arquivos desnecessários)
+| Arquivo | Responsabilidade | Onde mexer para... |
+|---|---|---|
+| `index.html` | Layout, SVG do mapa de MG, barra superior, todos os modais e login | UI de login/cadastro, modal de mapas, modal Admin, aviso de efeitos, `?v=` |
+| `css/styles.css` | Estilo cartoon, pinos, clusters, animações e regras de GPU mobile | Bugs visuais/zoom/pan no celular, estilos de pinos |
+| `js/config.js` | `APP_VERSION`, limites de zoom, `DEFAULT_MAPS = []` | Atualizar versão |
+| `js/state.js` | Variáveis globais (`placesMap`, `mapsList`, `currentMapId`, `currentAuthUser`, `isTempSession`) | Novo estado global |
+| `js/firebase-sync.js` | Firebase Auth (`inMemoryPersistence`), Firestore (`mapas`, `usuarios`, `usernames`), convites e métricas Admin | Login, cadastro, regras de nuvem, convites, métricas Admin |
+| `js/storage.js` | `localStorage` isolado por `uid`, CRUD de mapas, onboarding do 1º mapa, solicitações de entrada | Lista de mapas, chave de 6 dígitos, aceitar/negar solicitações |
+| `js/ui.js` | `initAuthGate()`, erros de Auth, pop-up de efeitos visuais, painel Admin, lista lateral, diário | Fluxo de login/cadastro, botão/modal Admin, pop-up de aviso |
+| `js/photos.js` | Upload/compressão Canvas (`800px` JPEG `0.72`), metadados de dono, lightbox | Galeria de fotos e permissões de visualização |
+| `js/map-engine.js` | Pan/zoom, projeção dos pinos em screen-space (`#pins-layer`), clusters | Performance e alinhamento de pinos/clusters no mapa |
+| `js/app.js` | Inicialização síncrona da UI (dados só carregam após Auth ou Modo Visitante) | Ordem de boot |
+| `firestore.rules` | Regras de segurança do Firestore (publicar manualmente no Firebase Console quando alterado) | Permissões de leitura/escrita |
+
+*Outros módulos independentes (só leia se a tarefa for sobre eles):* `js/data-places.js`, `js/icons.js`, `js/place-photos.js`, `js/hotels.js`, `js/calculator.js`, `js/retrospective.js`, `js/graphics-settings.js`, `js/vehicle.js`, `js/exploration.js`, `js/tailwind-config.js`.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🏗️ Arquitetura Atual & Regras Críticas
 
-- **HTML5 & SVG Vetorial** — Interface semântica e cartografia ilustrada de alta definição.
-- **Tailwind CSS (CDN) + CSS3 Customizado** — Estilização *cartoon* responsiva, transições 2.5D e animações.
-- **JavaScript (Vanilla ES6+)** — Arquitetura modular sem dependência de frameworks pesados.
-- **HTML5 Canvas API** — Compressão client-side de fotografias e animação de confetes.
-- **Web Storage API (`localStorage`)** — Funcionamento *offline-first* e persistência de sessão.
-- **Firebase Firestore** — Sincronização em nuvem em tempo real entre dispositivos.
+### 🔐 Autenticação & Sessão
+- **Firebase Authentication** (E-mail/Senha + Google + Redefinição de senha) + **Modo Visitante** (demonstração local sem salvar).
+- **Persistência em memória (`inMemoryPersistence`)**: exige login toda vez que o site é aberto ou recarregado.
+- **Nome de usuário único**: reservado na coleção `usernames/{usernameLower}` (`3–20` chars `[a-zA-Z0-9._-]`) antes de finalizar o cadastro; salvo também em `user.displayName`.
+- **Cache local isolado**: todas as chaves do `localStorage` usam o `uid` do usuário (`getUserStorageScope()` em `js/storage.js`).
+
+### 🗺️ Mapas Compartilháveis & Convites
+- **Sem mapas padrão fixos**: contas novas e Modo Visitante começam com `mapsList = []` e abrem obrigatoriamente o modal de criação/entrada no 1º mapa (`openMapsModal(true)`).
+- **Chave de 6 dígitos**: todo mapa criado gera um ID alfanumérico de 6 caracteres (ex.: `M83HA5`), salvo em `mapas/{inviteCode}`.
+- **Solicitações de entrada**:
+  - Usuário digita a chave de 6 dígitos → cria `mapas/{mapId}/solicitacoes/{uid}` (`status: "pending"`).
+  - Dono do mapa (`ownerUid`) vê notificação em tempo real com **Aceitar** (adiciona em `memberUids` e `members`) ou **Negar**.
+  - Membros aceitos podem editar o mapa, cidades, orçamentos, e **adicionar/remover fotos**.
+
+### 📊 Painel Admin
+- Exclusivo para o usuário cujo nome de usuário é **`admin`** (`usernames/admin` + `user.displayName`).
+- Botão **`📊 Admin`** na barra superior abre `#admin-modal` com contagem de usuários, mapas, cidades marcadas/visitadas, fotos (com tamanho estimado em MB) e orçamentos.
+- Protegido no servidor via função `isAdmin()` em `firestore.rules`.
+
+### 📱 Cuidados Visuais no Mobile (Chrome Android)
+- `#pan-zoom-layer` usa `will-change: transform` **sem** `backface-visibility: hidden`.
+- O `filter: drop-shadow(...)` em `#mg-3d-base` (que usa `clip-path`) é restrito a desktop (`@media (hover: hover) and (pointer: fine)`), pois no Skia/Android recorta a metade inferior do mapa verde.
+- Durante pan puro, apenas `#pins-layer` move com `translate3d(panX, panY, 0)` (sem recalcular 80+ pinos a cada frame).
+- Pop-up `#gfx-warning-modal` avisa sobre possíveis bugs de efeitos visuais na entrada (com checkbox *"Não mostrar esta mensagem novamente"* salvo em `nosso_mapa_gfx_warning_dismissed_v1`).
 
 ---
 
-## 🚀 Como Executar e Personalizar
-
-1. **Executar localmente:**
-   - Basta abrir o arquivo `index.html` em qualquer navegador moderno ou utilizar uma extensão como *Live Server* / hospedar gratuitamente via **GitHub Pages** (necessário protocolo `http://` ou `https://` caso queira a sincronização com o Firebase ativa via ES Modules).
-2. **Personalizar cidades fixas:**
-   - Edite a constante `INITIAL_PLACES` em `js/data-places.js`.
-3. **Configurar senhas ou mapas iniciais:**
-   - Ajuste `AUTH_PASSWORDS` e `DEFAULT_MAPS` em `js/config.js`.
+## 🔥 Lembrete Firebase Console
+Sempre que `firestore.rules` for modificado, copie o conteúdo para:  
+**Firebase Console → Firestore Database → Rules → Publicar**.
