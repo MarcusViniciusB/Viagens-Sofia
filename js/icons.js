@@ -117,6 +117,15 @@ const ICON_SVGS = {
         <rect x="-5" y="-11" width="10" height="7" rx="1" fill="#FDF6EC"/>
         <polygon points="-6,-11 0,-17 6,-11" fill="#C8643B"/>
         <circle cx="0" cy="-7.5" r="1.8" fill="#F4B942" class="night-glow-fill"/>
+    </g>`,
+
+    beach: `<g stroke="#2D241E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="8" cy="-16" r="4.5" fill="#F4B942" class="night-glow-fill"/>
+        <path d="M -13,2 Q -5,-3 3,2 T 14,2 L 14,6 L -13,6 Z" fill="#6CC4E8"/>
+        <path d="M -12,-1 Q -6,-4 0,-1" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+        <line x1="-4" y1="2" x2="-4" y2="-13" stroke="#8C5230" stroke-width="2.2"/>
+        <path d="M -13,-10 Q -4,-20 5,-10 Z" fill="#E04F3E"/>
+        <path d="M -9,-10 Q -4,-18 1,-10 Z" fill="#FDF6EC"/>
     </g>`
 };
 

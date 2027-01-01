@@ -710,3 +710,18 @@ body.night-mode.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .fir
     pointer-events: none;
     z-index: 120;
 }
+
+/* Seletor Mini Mapa do Brasil */
+.brazil-state-available {
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.brazil-state-available:hover {
+    filter: brightness(1.08);
+}
+
+.brazil-state-disabled {
+    cursor: default;
+    opacity: 0.65;
+}

@@ -30,7 +30,8 @@ function getQuadraticBezierTangent(p0, p1, p2, t) {
 }
 
 function buildIllustrativeRoute(place) {
-    const p0 = { x: BH_COORDS.x * 10, y: BH_COORDS.y * 8 };
+    const origin = (typeof getStateConfig === "function" && getStateConfig(place?.state)?.capitalCoords) || BH_COORDS;
+    const p0 = { x: origin.x * 10, y: origin.y * 8 };
     const p2 = { x: place.x * 10, y: place.y * 8 };
 
     const mx = (p0.x + p2.x) * 0.5;
@@ -84,8 +85,10 @@ function updateVehicleRoute() {
 
     const fxEnabled = typeof gfxState !== "undefined" ? gfxState.enabled : false;
     const place = selectedPlaceId && typeof placesMap !== "undefined" ? placesMap.get(selectedPlaceId) : null;
+    const origin = (typeof getStateConfig === "function" && getStateConfig(place?.state)?.capitalCoords) || BH_COORDS;
+    const placeDist = place ? (place.distCapital ?? place.distBH ?? 0) : 0;
 
-    if (!fxEnabled || !place || place.distBH === 0 || (Math.abs(place.x - BH_COORDS.x) < 0.2 && Math.abs(place.y - BH_COORDS.y) < 0.2)) {
+    if (!fxEnabled || !place || placeDist === 0 || (Math.abs(place.x - origin.x) < 0.2 && Math.abs(place.y - origin.y) < 0.2)) {
         stopVehicleAnimation();
         layer.classList.add("hidden");
         currentRoutePoints = null;

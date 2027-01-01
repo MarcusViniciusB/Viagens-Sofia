@@ -33,10 +33,18 @@ let pinchLastMidY = 0;
 // Estado do Lightbox de fotos
 let lightboxIndex = 0;
 
-// Estado de Múltiplos Mapas
+// Estado de Múltiplos Mapas e Multi-Estado
 let mapsList = [];
 let currentMapId = null;
 let renamingMapId = null;
+let currentStateCode = (function () {
+    try {
+        const saved = localStorage.getItem(ACTIVE_STATE_STORAGE_KEY);
+        return saved || "MG";
+    } catch (e) {
+        return "MG";
+    }
+})();
 
 // Estado da Calculadora de Gastos de Viagem
 const budgetsMap = new Map();

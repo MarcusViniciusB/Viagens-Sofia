@@ -1,6 +1,6 @@
 # 🗺️ Nosso Mapa de Minas — Guia do Projeto & Contexto para IA
 
-> **Versão atual:** `1.7.2`  
+> **Versão atual:** `1.8.0`  
 > **Repositório:** `MarcusViniciusB/Viagens-Sofia` (branch `main`, deploy estático via GitHub Pages)  
 > **Firebase Project:** `viagens-9fbcb` (`authDomain: viagens-9fbcb.firebaseapp.com`)  
 > **Visão:** A ideia é que o projeto evolua para virar um **produto**.
@@ -45,7 +45,7 @@ Este README foi estruturado para **reduzir o custo de tokens em novos chats**. A
 | `js/app.js` | Inicialização síncrona da UI (dados só carregam após Auth ou Modo Visitante) | Ordem de boot |
 | `firestore.rules` | Regras de segurança do Firestore (publicar manualmente no Firebase Console quando alterado) | Permissões de leitura/escrita |
 
-*Outros módulos independentes (só leia se a tarefa for sobre eles):* `js/data-places.js`, `js/icons.js`, `js/place-photos.js`, `js/hotels.js`, `js/calculator.js`, `js/retrospective.js`, `js/graphics-settings.js`, `js/vehicle.js`, `js/exploration.js`, `js/tailwind-config.js`.
+*Outros módulos independentes (só leia se a tarefa for sobre eles):* `js/states/registry.js`, `js/states/mg.js`, `js/states/sp.js`, `js/brazil-selector.js`, `js/data-places.js`, `js/icons.js`, `js/place-photos.js`, `js/hotels.js`, `js/calculator.js`, `js/retrospective.js`, `js/graphics-settings.js`, `js/vehicle.js`, `js/exploration.js`, `js/tailwind-config.js`.
 
 ---
 

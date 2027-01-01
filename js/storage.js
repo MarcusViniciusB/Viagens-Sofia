@@ -73,9 +73,11 @@ function saveMapsListToLocal() {
 
 function resetPlacesToDefault() {
     placesMap.clear();
-    INITIAL_PLACES.forEach(p => {
+    const initialList = typeof getAllInitialPlaces === "function" ? getAllInitialPlaces() : INITIAL_PLACES;
+    initialList.forEach(p => {
         placesMap.set(p.id, {
             ...p,
+            state: p.state || "MG",
             status: "unvisited",
             date: "",
             rating: 0,
@@ -114,6 +116,7 @@ function loadFromLocalCache() {
             } else if (data.isCustom && typeof data.x === "number" && typeof data.y === "number") {
                 placesMap.set(data.id, {
                     ...data,
+                    state: data.state || "MG",
                     photos: Array.isArray(data.photos) ? data.photos : [],
                     distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
                 });
@@ -483,6 +486,7 @@ function savePlaceToCloud(place) {
     showSaveIndicator();
     const payload = {
         id: place.id,
+        state: place.state || "MG",
         name: place.name,
         region: place.region || "Minas Gerais",
         highlights: place.highlights || "",
@@ -612,6 +616,7 @@ window.NossoMapa = {
                     placesMap.set(id, {
                         ...data,
                         id,
+                        state: data.state || "MG",
                         photos: Array.isArray(data.photos) ? data.photos : [],
                         distBH: typeof data.distBH === "number" ? data.distBH : estimateDistBH(data.x, data.y)
                     });

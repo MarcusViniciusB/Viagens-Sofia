@@ -4,7 +4,7 @@
 // =====================================================================
 
 // Versão da aplicação (XX.YY.ZZ: significativas.funcionalidades.correções)
-const APP_VERSION = "1.7.2";
+const APP_VERSION = "1.8.0";
 
 // Dimensões e limites de Zoom do mapa
 const MAP_WIDTH = 1000;
@@ -15,6 +15,7 @@ const MAX_ZOOM = 6.0;
 // Chaves de Cache Local e Múltiplos Mapas
 const MAPS_LIST_STORAGE_KEY = "nosso_mapa_de_minas_lista_v1";
 const ACTIVE_MAP_STORAGE_KEY = "nosso_mapa_de_minas_ativo_v1";
+const ACTIVE_STATE_STORAGE_KEY = "nosso_mapa_estado_ativo_v1";
 const MAP_CACHE_PREFIX = "nosso_mapa_de_minas_dados_v1_";
 const BUDGETS_CACHE_PREFIX = "nosso_mapa_de_minas_orcamentos_v1_";
 

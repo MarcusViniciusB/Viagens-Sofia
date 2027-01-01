@@ -583,8 +583,10 @@ function initAuthGate() {
 
 // Monta URL oficial de rotas do Google Maps com a cidade como destino
 function getGoogleMapsRouteUrl(place) {
+    const stateCfg = typeof getStateConfig === "function" ? getStateConfig(place.state || "MG") : null;
+    const stateName = stateCfg?.name || "Minas Gerais";
     const destination = place.mapsQuery
-        || `${place.name.replace(/\s*\/\s*/g, ", ")}, Minas Gerais, Brasil`;
+        || `${place.name.replace(/\s*\/\s*/g, ", ")}, ${stateName}, Brasil`;
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=driving`;
 }
 
@@ -595,8 +597,10 @@ function renderCityList() {
 
     let list = Array.from(placesMap.values()).filter(matchesFilterAndSearch);
     list.sort((a, b) => {
-        if (currentSort === "distance-asc") return (a.distBH ?? 0) - (b.distBH ?? 0);
-        if (currentSort === "distance-desc") return (b.distBH ?? 0) - (a.distBH ?? 0);
+        const dA = a.distCapital ?? a.distBH ?? 0;
+        const dB = b.distCapital ?? b.distBH ?? 0;
+        if (currentSort === "distance-asc") return dA - dB;
+        if (currentSort === "distance-desc") return dB - dA;
         if (currentSort === "region") return (a.region || "").localeCompare(b.region || "") || a.name.localeCompare(b.name);
         return a.name.localeCompare(b.name);
     });
@@ -651,9 +655,10 @@ function renderCityList() {
     container.appendChild(fragment);
 }
 
-// Estatísticas da barra superior
+// Estatísticas da barra superior (por estado ativo)
 function updateStats() {
-    const all = Array.from(placesMap.values());
+    const activeCode = typeof currentStateCode !== "undefined" ? currentStateCode : "MG";
+    const all = Array.from(placesMap.values()).filter(p => (p.state || "MG") === activeCode);
     const total = all.length;
     const visited = all.filter(p => p.status === "visited").length;
     const wishlist = all.filter(p => p.status === "wishlist").length;
@@ -663,6 +668,10 @@ function updateStats() {
     document.getElementById("wishlist-count").textContent = `⭐ ${wishlist} quero ir`;
     document.getElementById("progress-percent").textContent = `${pct}%`;
     document.getElementById("progress-bar").style.width = `${pct}%`;
+
+    if (typeof updateBrazilSelectorUI === "function") {
+        updateBrazilSelectorUI();
+    }
 }
 
 // Painel direito: Detalhes da cidade e diário
@@ -682,10 +691,14 @@ function closePanel() {
 }
 
 function syncPanelWithPlace(place) {
+    const stateCfg = typeof getStateConfig === "function" ? getStateConfig(place.state || "MG") : null;
+    const capShort = stateCfg?.capitalShort || "BH";
+    const placeDist = place.distCapital ?? place.distBH ?? 0;
+
     document.getElementById("panel-icon").innerHTML = `<svg viewBox="-18 -30 36 38" class="w-10 h-10">${getIconSvg(place.icon)}</svg>`;
-    document.getElementById("panel-region").textContent = place.region || "Minas Gerais";
+    document.getElementById("panel-region").textContent = place.region || stateCfg?.defaultRegion || "Minas Gerais";
     document.getElementById("panel-name").textContent = place.name;
-    document.getElementById("panel-distance").textContent = place.distBH === 0 ? "📍 Ponto de partida (BH)" : `🚗 ${place.distBH} km de BH`;
+    document.getElementById("panel-distance").textContent = placeDist === 0 ? `📍 Ponto de partida (${capShort})` : `🚗 ${placeDist} km de ${capShort}`;
     document.getElementById("btn-google-maps").href = getGoogleMapsRouteUrl(place);
     document.getElementById("panel-highlights").textContent = place.highlights || "";
     document.getElementById("diary-date").value = place.date || "";
@@ -979,7 +992,11 @@ document.getElementById("add-place-form").addEventListener("submit", (e) => {
     const name = document.getElementById("new-place-name").value.trim();
     if (!name) return;
 
-    const region = document.getElementById("new-place-region").value.trim() || "Minas Gerais";
+    const activeCode = typeof currentStateCode !== "undefined" ? currentStateCode : "MG";
+    const stateCfg = typeof getStateConfig === "function" ? getStateConfig(activeCode) : null;
+    const capShort = stateCfg?.capitalShort || "BH";
+
+    const region = document.getElementById("new-place-region").value.trim() || stateCfg?.defaultRegion || "Minas Gerais";
     const parsedDist = parseInt(document.getElementById("new-place-distance").value, 10);
     const distBH = Number.isFinite(parsedDist) && parsedDist >= 0
         ? parsedDist
@@ -989,9 +1006,11 @@ document.getElementById("add-place-form").addEventListener("submit", (e) => {
 
     const newPlace = {
         id: "custom-" + Date.now(),
+        state: activeCode,
         name,
         region,
         distBH,
+        distCapital: distBH,
         highlights,
         icon: selectedNewIcon,
         x: pendingCoords.x,
@@ -1014,7 +1033,7 @@ document.getElementById("add-place-form").addEventListener("submit", (e) => {
     openPanel(newPlace.id);
 
     if (status === "visited") launchConfetti();
-    showToast(`📍 ${name} (${distBH} km de BH) adicionado!`);
+    showToast(`📍 ${name} (${distBH} km de ${capShort}) adicionado!`);
 });
 
 // Feedback visual (Toast, Salvo e Confetes)

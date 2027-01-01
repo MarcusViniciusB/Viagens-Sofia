@@ -21,10 +21,12 @@ function updateExplorationFog() {
     let signature = "";
     const visitedPlaces = [];
     if (typeof placesMap !== "undefined") {
+        const activeCode = typeof currentStateCode !== "undefined" ? currentStateCode : "MG";
         placesMap.forEach((place) => {
+            if ((place.state || "MG") !== activeCode) return;
             if (place.status !== "visited") return;
             visitedPlaces.push(place);
-            signature += place.id + "|";
+            signature += activeCode + ":" + place.id + "|";
         });
     }
 

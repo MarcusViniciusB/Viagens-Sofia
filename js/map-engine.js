@@ -30,8 +30,9 @@ function refreshViewportSize() {
 }
 
 function estimateDistBH(x, y) {
-    const dx = (x - BH_COORDS.x) * 12.2;
-    const dy = (y - BH_COORDS.y) * 9.8;
+    const coords = (typeof getStateConfig === "function" && getStateConfig()?.capitalCoords) || BH_COORDS;
+    const dx = (x - coords.x) * 12.2;
+    const dy = (y - coords.y) * 9.8;
     return Math.max(5, Math.round(Math.hypot(dx, dy)));
 }
 
@@ -559,6 +560,8 @@ window.addEventListener("resize", () => { refreshViewportSize(); scheduleTransfo
 
 // Filtro e busca compartilhados entre pinos e lista
 function matchesFilterAndSearch(place) {
+    const activeCode = typeof currentStateCode !== "undefined" ? currentStateCode : "MG";
+    if ((place.state || "MG") !== activeCode) return false;
     if (activeFilter !== "all" && place.status !== activeFilter) return false;
     if (searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
@@ -581,8 +584,9 @@ function updatePinStates() {
         const entry = cachedPinEntries[i];
         const place = entry.place;
         const isSelected = place.id === selectedPlaceId;
-        const isBH = place.id === "belo-horizonte" || place.distBH === 0;
-        const hiddenByRoute = routeFocus && !isSelected && !isBH;
+        const placeDist = place.distCapital ?? place.distBH ?? 0;
+        const isCapital = place.id === "belo-horizonte" || place.id === "sp-sao-paulo" || placeDist === 0;
+        const hiddenByRoute = routeFocus && !isSelected && !isCapital;
         const visible = !hiddenByRoute && matchesFilterAndSearch(place);
         const hasStatus = place.status === "visited" || place.status === "wishlist";
         const isVisitedHighlight = explorationActive && place.status === "visited";
@@ -611,12 +615,17 @@ function renderMarkers() {
     const explorationActive = typeof gfxState !== "undefined" && Boolean(gfxState.explorationMode);
     const markersAnimActive = typeof isFeatureActive === "function" && isFeatureActive("markers");
     const routeFocus = isIllustrativeRouteFocusActive();
+    const activeCode = typeof currentStateCode !== "undefined" ? currentStateCode : "MG";
+    const stateCfg = typeof getStateConfig === "function" ? getStateConfig(activeCode) : null;
+    const capShort = stateCfg?.capitalShort || "BH";
 
     placesMap.forEach((place) => {
+        if ((place.state || "MG") !== activeCode) return;
         const pin = document.createElement("div");
         const isSelected = place.id === selectedPlaceId;
-        const isBH = place.id === "belo-horizonte" || place.distBH === 0;
-        const hiddenByRoute = routeFocus && !isSelected && !isBH;
+        const placeDist = place.distCapital ?? place.distBH ?? 0;
+        const isCapital = place.id === "belo-horizonte" || place.id === "sp-sao-paulo" || placeDist === 0;
+        const hiddenByRoute = routeFocus && !isSelected && !isCapital;
         const visible = !hiddenByRoute && matchesFilterAndSearch(place);
         const hasStatus = place.status === "visited" || place.status === "wishlist";
         const isVisitedHighlight = explorationActive && place.status === "visited";
@@ -634,7 +643,7 @@ function renderMarkers() {
             ? `<span class="visited-flag" aria-hidden="true"><svg viewBox="0 0 14 16" class="w-3.5 h-4"><line x1="2" y1="15" x2="2" y2="2" stroke="#2D241E" stroke-width="1.8" stroke-linecap="round"/><path class="visited-flag-cloth" d="M 3,2.5 Q 8,1 12.5,3.5 Q 8,6 12,8 Q 7.5,7.5 3,9 Z" fill="#E04F3E" stroke="#2D241E" stroke-width="1.1" stroke-linejoin="round"/></svg></span>`
             : "";
 
-        const distLabel = place.distBH === 0 ? "Ponto de partida" : `${place.distBH} km de BH`;
+        const distLabel = placeDist === 0 ? "Ponto de partida" : `${placeDist} km de ${capShort}`;
 
         pin.innerHTML = `
             <div class="city-pin-body">

@@ -120,3 +120,19 @@ const INITIAL_PLACES = [
     { id: "governador-valadares", name: "Governador Valadares", region: "Vale do Rio Doce", distBH: 320, icon: "mountain", priority: true, x: 73.6, y: 44.0, highlights: "Pico da Ibituruna, voo livre e paisagens do Rio Doce." },
     { id: "sao-domingos-do-prata", name: "São Domingos do Prata", region: "Vale do Rio Doce", distBH: 145, icon: "waterfall", x: 63.6, y: 56.9, highlights: "Cachoeiras, trilhas e paisagens rurais das montanhas mineiras." }
 ];
+
+function getAllInitialPlaces() {
+    const all = INITIAL_PLACES.map(p => ({ state: "MG", ...p }));
+    if (window.STATES_REGISTRY) {
+        Object.keys(window.STATES_REGISTRY).forEach(code => {
+            if (code === "MG") return;
+            const mod = window.STATES_REGISTRY[code];
+            if (Array.isArray(mod?.places)) {
+                mod.places.forEach(p => {
+                    all.push({ state: code, ...p });
+                });
+            }
+        });
+    }
+    return all;
+}
