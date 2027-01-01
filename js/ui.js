@@ -10,6 +10,10 @@ function getFirebaseAuthErrorMessage(err) {
         case "auth/wrong-password":
         case "auth/user-not-found":
             return "E-mail ou senha incorretos. Tente novamente.";
+        case "auth/email-already-in-use":
+            return "Este e-mail já está cadastrado. Tente entrar ou recuperar a senha.";
+        case "auth/weak-password":
+            return "A senha deve ter pelo menos 6 caracteres.";
         case "auth/invalid-email":
             return "Digite um endereço de e-mail válido.";
         case "auth/user-disabled":
@@ -26,11 +30,11 @@ function getFirebaseAuthErrorMessage(err) {
         case "auth/unauthorized-domain":
             return "Este domínio ainda não está autorizado no Firebase Auth.";
         default:
-            return "Não foi possível entrar. Verifique seus dados e tente novamente.";
+            return "Não foi possível concluir. Verifique seus dados e tente novamente.";
     }
 }
 
-// Lógica de Login com Firebase Authentication + Modo Visitante
+// Lógica de Login e Cadastro com Firebase Authentication + Modo Visitante
 function initAuthGate() {
     // Limpa chave antiga do login temporário inseguro, se existir
     try { localStorage.removeItem("mapa_minas_auth"); } catch (_) {}
@@ -39,6 +43,12 @@ function initAuthGate() {
     const card = document.getElementById("login-card");
     const checkingEl = document.getElementById("login-auth-checking");
     const formContainer = document.getElementById("login-form-container");
+    const tabLoginBtn = document.getElementById("tab-login");
+    const tabRegisterBtn = document.getElementById("tab-register");
+    const registerNameGroup = document.getElementById("register-name-group");
+    const registerNameInput = document.getElementById("register-name");
+    const registerConfirmGroup = document.getElementById("register-confirm-group");
+    const registerConfirmInput = document.getElementById("register-password-confirm");
     const form = document.getElementById("login-form");
     const emailInput = document.getElementById("login-email");
     const passwordInput = document.getElementById("login-password");
@@ -53,6 +63,7 @@ function initAuthGate() {
 
     let hasLoadedAuthenticatedSession = false;
     let isExplicitLoginAction = false;
+    let authMode = "login"; // "login" | "register"
 
     function showAuthError(message) {
         successEl.classList.add("hidden");
@@ -74,13 +85,40 @@ function initAuthGate() {
         successEl.classList.add("hidden");
     }
 
+    function setAuthMode(mode) {
+        authMode = mode;
+        const isRegister = mode === "register";
+        clearAuthMessages();
+
+        tabLoginBtn.className = isRegister
+            ? "py-1.5 px-2 rounded-lg text-xs font-extrabold text-ink/70 hover:text-ink transition"
+            : "py-1.5 px-2 rounded-lg text-xs font-extrabold bg-terracota text-white shadow-[0_2px_0_#2D241E] transition";
+        tabRegisterBtn.className = isRegister
+            ? "py-1.5 px-2 rounded-lg text-xs font-extrabold bg-terracota text-white shadow-[0_2px_0_#2D241E] transition"
+            : "py-1.5 px-2 rounded-lg text-xs font-extrabold text-ink/70 hover:text-ink transition";
+
+        registerNameGroup.classList.toggle("hidden", !isRegister);
+        registerConfirmGroup.classList.toggle("hidden", !isRegister);
+        forgotBtn.classList.toggle("hidden", isRegister);
+        registerConfirmInput.required = isRegister;
+        passwordInput.autocomplete = isRegister ? "new-password" : "current-password";
+        passwordInput.placeholder = isRegister ? "Crie uma senha (mín. 6 caracteres)" : "Digite sua senha...";
+        submitBtn.textContent = isRegister ? "Criar Conta e Entrar ✨" : "Entrar no Mapa 🗺️";
+    }
+
     function setLoadingState(loading, label) {
         submitBtn.disabled = loading;
         googleBtn.disabled = loading;
         tempBtn.disabled = loading;
+        tabLoginBtn.disabled = loading;
+        tabRegisterBtn.disabled = loading;
         submitBtn.classList.toggle("opacity-60", loading);
         googleBtn.classList.toggle("opacity-60", loading);
-        submitBtn.textContent = loading ? (label || "Entrando...") : "Entrar no Mapa 🗺️";
+        if (loading) {
+            submitBtn.textContent = label || "Aguarde...";
+        } else {
+            submitBtn.textContent = authMode === "register" ? "Criar Conta e Entrar ✨" : "Entrar no Mapa 🗺️";
+        }
     }
 
     function showLoginForm() {
@@ -125,6 +163,9 @@ function initAuthGate() {
         userBadge.classList.add("sm:inline-flex");
     }
 
+    tabLoginBtn.addEventListener("click", () => setAuthMode("login"));
+    tabRegisterBtn.addEventListener("click", () => setAuthMode("register"));
+
     togglePassBtn.addEventListener("click", () => {
         const isHidden = passwordInput.type === "password";
         passwordInput.type = isHidden ? "text" : "password";
@@ -140,14 +181,31 @@ function initAuthGate() {
             showAuthError("Preencha seu e-mail e senha.");
             return;
         }
+        if (authMode === "register") {
+            if (password.length < 6) {
+                showAuthError("A senha deve ter pelo menos 6 caracteres.");
+                passwordInput.focus();
+                return;
+            }
+            if (password !== registerConfirmInput.value) {
+                showAuthError("As senhas não coincidem. Verifique e tente novamente.");
+                registerConfirmInput.focus();
+                return;
+            }
+        }
         if (!window.NossoMapaAuth?.isReady?.()) {
             showAuthError("Serviço de autenticação ainda carregando. Tente novamente em instantes.");
             return;
         }
         try {
             isExplicitLoginAction = true;
-            setLoadingState(true, "Entrando...");
-            await window.NossoMapaAuth.loginWithEmail(email, password);
+            if (authMode === "register") {
+                setLoadingState(true, "Criando conta...");
+                await window.NossoMapaAuth.registerWithEmail(email, password, registerNameInput.value);
+            } else {
+                setLoadingState(true, "Entrando...");
+                await window.NossoMapaAuth.loginWithEmail(email, password);
+            }
         } catch (err) {
             isExplicitLoginAction = false;
             showAuthError(getFirebaseAuthErrorMessage(err));

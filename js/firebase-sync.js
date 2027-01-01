@@ -21,6 +21,8 @@
                 getAuth,
                 onAuthStateChanged,
                 signInWithEmailAndPassword,
+                createUserWithEmailAndPassword,
+                updateProfile,
                 GoogleAuthProvider,
                 signInWithPopup,
                 signInWithRedirect,
@@ -227,6 +229,18 @@
                 isReady: () => true,
                 getCurrentUser: () => auth.currentUser,
                 loginWithEmail: (email, password) => signInWithEmailAndPassword(auth, email, password),
+                registerWithEmail: async (email, password, displayName) => {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    const cleanName = (displayName || "").trim();
+                    if (cleanName && cred?.user) {
+                        try {
+                            await updateProfile(cred.user, { displayName: cleanName });
+                        } catch (profileErr) {
+                            console.warn("Conta criada, mas não foi possível salvar o nome:", profileErr);
+                        }
+                    }
+                    return cred;
+                },
                 loginWithGoogle: async () => {
                     try {
                         return await signInWithPopup(auth, googleProvider);
