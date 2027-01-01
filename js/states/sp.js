@@ -131,7 +131,7 @@
                     <ellipse cx="705" cy="450" rx="165" ry="125" fill="url(#spSerraGrad)"/>
 
                     <!-- Faixa de Areia do Litoral -->
-                    <path d="M 520,680 Q 600,610 690,555 Q 785,505 895,435" fill="none" stroke="#FDE68A" stroke-width="14" stroke-linecap="round" opacity="0.72"/>
+                    <path d="M 516,688 Q 612,608 712,554 Q 815,502 908,440" fill="none" stroke="#FDE68A" stroke-width="14" stroke-linecap="round" opacity="0.78"/>
 
                     <!-- Rios Principais (Tietê, Paranapanema, Paraíba do Sul) -->
                     <path class="map-river-main" d="M 675,495 Q 570,455 470,395 T 275,280 T 145,235" fill="none" stroke="#38BDF8" stroke-width="7.5" stroke-linecap="round" opacity="0.82"/>
@@ -213,19 +213,19 @@
         { id: "sp-sao-roque", state: "SP", name: "São Roque", mapsQuery: "Roteiro do Vinho, São Roque, SP, Brasil", region: "Capital e Grande SP", distBH: 65, distCapital: 65, icon: "cheese", x: 60.2, y: 52.2, highlights: "Roteiro do Vinho, vinícolas, alcachofras e Ski Mountain Park." },
 
         // Litoral Norte
-        { id: "sp-ubatuba", state: "SP", name: "Ubatuba", mapsQuery: "Ubatuba, SP, Brasil", region: "Litoral Norte", distBH: 224, distCapital: 224, icon: "beach", priority: true, x: 85.2, y: 53.0, highlights: "Mais de 100 praias, Ilha Anchieta, Projeto Tamar e Mata Atlântica." },
-        { id: "sp-ilhabela", state: "SP", name: "Ilhabela", mapsQuery: "Ilhabela, SP, Brasil", region: "Litoral Norte", distBH: 210, distCapital: 210, icon: "beach", priority: true, x: 82.0, y: 56.0, highlights: "Praia de Castelhanos, cachoeiras, vela e centro histórico." },
-        { id: "sp-sao-sebastiao", state: "SP", name: "São Sebastião / Maresias", mapsQuery: "Maresias, São Sebastião, SP, Brasil", region: "Litoral Norte", distBH: 195, distCapital: 195, icon: "beach", priority: true, x: 78.6, y: 57.5, highlights: "Maresias, Juquehy, Barra do Sahy e surf." },
-        { id: "sp-caraguatatuba", state: "SP", name: "Caraguatatuba", mapsQuery: "Caraguatatuba, SP, Brasil", region: "Litoral Norte", distBH: 175, distCapital: 175, icon: "beach", x: 80.5, y: 54.8, highlights: "Mirante do Camaroeiro, Praia Martim de Sá e orla." },
-        { id: "sp-bertioga", state: "SP", name: "Bertioga / Riviera", mapsQuery: "Riviera de São Lourenço, Bertioga, SP, Brasil", region: "Litoral Norte", distBH: 115, distCapital: 115, icon: "beach", x: 73.6, y: 59.5, highlights: "Riviera de São Lourenço, Forte São João e trilhas." },
+        { id: "sp-ubatuba", state: "SP", name: "Ubatuba", mapsQuery: "Ubatuba, SP, Brasil", region: "Litoral Norte", distBH: 224, distCapital: 224, icon: "beach", priority: true, x: 86.0, y: 58.2, highlights: "Mais de 100 praias, Ilha Anchieta, Projeto Tamar e Mata Atlântica." },
+        { id: "sp-ilhabela", state: "SP", name: "Ilhabela", mapsQuery: "Ilhabela, SP, Brasil", region: "Litoral Norte", distBH: 210, distCapital: 210, icon: "beach", priority: true, x: 83.2, y: 60.8, highlights: "Praia de Castelhanos, cachoeiras, vela e centro histórico." },
+        { id: "sp-sao-sebastiao", state: "SP", name: "São Sebastião / Maresias", mapsQuery: "Maresias, São Sebastião, SP, Brasil", region: "Litoral Norte", distBH: 195, distCapital: 195, icon: "beach", priority: true, x: 78.8, y: 63.6, highlights: "Maresias, Juquehy, Barra do Sahy e surf." },
+        { id: "sp-caraguatatuba", state: "SP", name: "Caraguatatuba", mapsQuery: "Caraguatatuba, SP, Brasil", region: "Litoral Norte", distBH: 175, distCapital: 175, icon: "beach", x: 81.2, y: 61.8, highlights: "Mirante do Camaroeiro, Praia Martim de Sá e orla." },
+        { id: "sp-bertioga", state: "SP", name: "Bertioga / Riviera", mapsQuery: "Riviera de São Lourenço, Bertioga, SP, Brasil", region: "Litoral Norte", distBH: 115, distCapital: 115, icon: "beach", x: 74.2, y: 66.8, highlights: "Riviera de São Lourenço, Forte São João e trilhas." },
 
         // Baixada Santista & Litoral Sul
-        { id: "sp-santos", state: "SP", name: "Santos", mapsQuery: "Santos, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 78, distCapital: 78, icon: "beach", priority: true, x: 69.2, y: 62.5, highlights: "Maior jardim de orla do mundo, Museu do Café e bondinho histórico." },
-        { id: "sp-guaruja", state: "SP", name: "Guarujá", mapsQuery: "Guarujá, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 95, distCapital: 95, icon: "beach", x: 71.4, y: 61.2, highlights: "Praia da Enseada, Pernambuco, Pitangueiras e mirantes." },
-        { id: "sp-itanhaem", state: "SP", name: "Itanhaém", mapsQuery: "Itanhaém, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 110, distCapital: 110, icon: "beach", x: 64.2, y: 65.5, highlights: "Cama de Anchieta, Convento Nossa Senhora da Conceição e praias." },
-        { id: "sp-peruibe", state: "SP", name: "Peruíbe", mapsQuery: "Peruíbe, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 138, distCapital: 138, icon: "beach", x: 61.2, y: 68.0, highlights: "Estação Ecológica Juréia-Itatins, Praia do Guaraú e cachoeiras." },
-        { id: "sp-ilha-comprida", state: "SP", name: "Ilha Comprida / Iguape", mapsQuery: "Ilha Comprida, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 205, distCapital: 205, icon: "beach", x: 56.2, y: 74.5, highlights: "Dunas, 74 km de praias preservadas e centro histórico de Iguape." },
-        { id: "sp-cananeia", state: "SP", name: "Cananéia / Ilha do Cardoso", mapsQuery: "Cananéia, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 265, distCapital: 265, icon: "beach", priority: true, x: 52.0, y: 79.0, highlights: "Parque Estadual da Ilha do Cardoso, golfinhos e manguezais." },
+        { id: "sp-santos", state: "SP", name: "Santos", mapsQuery: "Santos, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 78, distCapital: 78, icon: "beach", priority: true, x: 69.0, y: 70.0, highlights: "Maior jardim de orla do mundo, Museu do Café e bondinho histórico." },
+        { id: "sp-guaruja", state: "SP", name: "Guarujá", mapsQuery: "Guarujá, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 95, distCapital: 95, icon: "beach", x: 71.5, y: 68.6, highlights: "Praia da Enseada, Pernambuco, Pitangueiras e mirantes." },
+        { id: "sp-itanhaem", state: "SP", name: "Itanhaém", mapsQuery: "Itanhaém, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 110, distCapital: 110, icon: "beach", x: 64.2, y: 73.5, highlights: "Cama de Anchieta, Convento Nossa Senhora da Conceição e praias." },
+        { id: "sp-peruibe", state: "SP", name: "Peruíbe", mapsQuery: "Peruíbe, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 138, distCapital: 138, icon: "beach", x: 61.2, y: 76.6, highlights: "Estação Ecológica Juréia-Itatins, Praia do Guaraú e cachoeiras." },
+        { id: "sp-ilha-comprida", state: "SP", name: "Ilha Comprida / Iguape", mapsQuery: "Ilha Comprida, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 205, distCapital: 205, icon: "beach", x: 56.4, y: 82.2, highlights: "Dunas, 74 km de praias preservadas e centro histórico de Iguape." },
+        { id: "sp-cananeia", state: "SP", name: "Cananéia / Ilha do Cardoso", mapsQuery: "Cananéia, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 265, distCapital: 265, icon: "beach", priority: true, x: 52.2, y: 84.8, highlights: "Parque Estadual da Ilha do Cardoso, golfinhos e manguezais." },
 
         // Serra da Mantiqueira & Vale do Paraíba
         { id: "sp-campos-do-jordao", state: "SP", name: "Campos do Jordão", mapsQuery: "Campos do Jordão, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 173, distCapital: 173, icon: "mountain", priority: true, x: 75.5, y: 45.8, highlights: "Vila Capivari, Horto Florestal, Morro do Elefante e arquitetura alpina." },
