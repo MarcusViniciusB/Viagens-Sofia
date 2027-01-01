@@ -735,3 +735,117 @@ body.night-mode.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .fir
         overscroll-behavior: none;
     }
 }
+
+/* =====================================================================
+   MODO NOTURNO COMPLETO NA UI/UX (ESTILO CARTOON DARK)
+   ===================================================================== */
+body.night-mode {
+    background: radial-gradient(circle at 50% 42%, #1E293B 0%, #0F172A 60%, #070B14 100%) !important;
+    color: #F1F5F9;
+}
+
+body.night-mode .cartoon-card {
+    background-color: #1E293B;
+    border-color: #475569;
+    box-shadow: 0 5px 0 #020617;
+    color: #F1F5F9;
+}
+
+body.night-mode .cartoon-btn,
+body.night-mode .cartoon-btn-sm {
+    border-color: #475569;
+    box-shadow: 0 2.5px 0 #020617;
+}
+
+body.night-mode .bg-creme,
+body.night-mode .bg-creme\/95,
+body.night-mode .bg-creme\/80,
+body.night-mode .bg-white,
+body.night-mode .bg-white\/95,
+body.night-mode .bg-white\/90,
+body.night-mode .bg-white\/80,
+body.night-mode .bg-white\/75 {
+    background-color: #273449 !important;
+    color: #F1F5F9 !important;
+}
+
+body.night-mode .bg-ouro,
+body.night-mode .bg-ouro\/85,
+body.night-mode .bg-ouro\/40,
+body.night-mode .bg-ouro\/35,
+body.night-mode .bg-ouro\/30,
+body.night-mode .bg-ouro\/25 {
+    color: #2D241E !important;
+}
+
+body.night-mode .bg-ouro *,
+body.night-mode .bg-ceu,
+body.night-mode .bg-ceu * {
+    color: #2D241E;
+}
+
+body.night-mode .text-ink {
+    color: #F1F5F9 !important;
+}
+
+body.night-mode .text-ink\/90,
+body.night-mode .text-ink\/80,
+body.night-mode .text-ink\/75,
+body.night-mode .text-ink\/70,
+body.night-mode .text-ink\/65,
+body.night-mode .text-ink\/60,
+body.night-mode .text-ink\/55,
+body.night-mode .text-ink\/50,
+body.night-mode .text-ink\/45 {
+    color: #94A3B8 !important;
+}
+
+body.night-mode .bg-ouro .text-ink,
+body.night-mode .bg-ouro .text-ink\/80,
+body.night-mode .bg-ouro .text-ink\/75,
+body.night-mode .bg-ouro .text-ink\/60,
+body.night-mode .bg-ceu .text-ink {
+    color: #2D241E !important;
+}
+
+body.night-mode input,
+body.night-mode textarea,
+body.night-mode select {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+    border-color: #475569 !important;
+}
+
+body.night-mode input::placeholder,
+body.night-mode textarea::placeholder {
+    color: #64748B !important;
+}
+
+body.night-mode #mobile-bottom-nav,
+body.night-mode #mobile-more-sheet > div {
+    background-color: #1E293B !important;
+    border-color: #475569 !important;
+    color: #F1F5F9 !important;
+}
+
+body.night-mode #mobile-bottom-nav [data-nav-tab].bg-ouro {
+    background-color: #F4B942 !important;
+    border-color: #0F172A !important;
+    color: #2D241E !important;
+}
+
+body.night-mode #mobile-bottom-nav [data-nav-tab].bg-ouro span {
+    color: #2D241E !important;
+}
+
+body.night-mode .cluster-badge {
+    background-color: #1E293B !important;
+    color: #FDE68A !important;
+    border-color: #F4B942 !important;
+}
+
+body.night-mode #toast {
+    background-color: #F4B942 !important;
+    color: #2D241E !important;
+    border: 2px solid #0F172A;
+}
