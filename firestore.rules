@@ -26,6 +26,17 @@ service cloud.firestore {
       }
     }
 
+    match /usernames/{username} {
+      // Permite verificar disponibilidade no cadastro sem expor a lista inteira
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && !exists(/databases/$(database)/documents/usernames/$(username))
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
+
     // Bloqueia qualquer outra coleção por padrão
     match /{document=**} {
       allow read, write: if false;

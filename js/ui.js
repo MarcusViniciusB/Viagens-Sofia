@@ -6,6 +6,12 @@
 function getFirebaseAuthErrorMessage(err) {
     const code = err?.code || "";
     switch (code) {
+        case "app/invalid-username":
+            return "Nome de usuário inválido. Use 3 a 20 caracteres (letras, números, ponto, _ ou -, sem espaços).";
+        case "app/username-taken":
+            return "Este nome de usuário já está em uso. Escolha outro.";
+        case "app/username-rules-missing":
+            return "Regras do Firestore ainda não configuradas para verificar nomes de usuário.";
         case "auth/invalid-credential":
         case "auth/wrong-password":
         case "auth/user-not-found":
@@ -106,6 +112,7 @@ function initAuthGate() {
         registerNameGroup.classList.toggle("hidden", !isRegister);
         registerConfirmGroup.classList.toggle("hidden", !isRegister);
         forgotBtn.classList.toggle("hidden", isRegister);
+        registerNameInput.required = isRegister;
         registerConfirmInput.required = isRegister;
         passwordInput.autocomplete = isRegister ? "new-password" : "current-password";
         passwordInput.placeholder = isRegister ? "Crie uma senha (mín. 6 caracteres)" : "Digite sua senha...";
@@ -196,6 +203,12 @@ function initAuthGate() {
             return;
         }
         if (authMode === "register") {
+            const username = registerNameInput.value.trim();
+            if (!/^[a-zA-Z0-9._-]{3,20}$/.test(username)) {
+                showAuthError("Nome de usuário inválido. Use 3 a 20 caracteres (letras, números, ponto, _ ou -, sem espaços).");
+                registerNameInput.focus();
+                return;
+            }
             if (password.length < 6) {
                 showAuthError("A senha deve ter pelo menos 6 caracteres.");
                 passwordInput.focus();

@@ -13,6 +13,7 @@
         measurementId: "G-QYPF7719N7"
     };
     const MAPS_COLLECTION = "mapas_lista";
+    const USERNAMES_COLLECTION = "usernames";
 
     async function initFirebase() {
         try {
@@ -23,6 +24,7 @@
                 signInWithEmailAndPassword,
                 createUserWithEmailAndPassword,
                 updateProfile,
+                deleteUser,
                 GoogleAuthProvider,
                 signInWithPopup,
                 signInWithRedirect,
@@ -34,9 +36,11 @@
                 getFirestore,
                 collection,
                 doc,
+                getDoc,
                 setDoc,
                 deleteDoc,
-                onSnapshot
+                onSnapshot,
+                serverTimestamp
             } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
             const app = initializeApp(firebaseConfig);
@@ -229,15 +233,56 @@
                 isReady: () => true,
                 getCurrentUser: () => auth.currentUser,
                 loginWithEmail: (email, password) => signInWithEmailAndPassword(auth, email, password),
-                registerWithEmail: async (email, password, displayName) => {
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    const cleanName = (displayName || "").trim();
-                    if (cleanName && cred?.user) {
-                        try {
-                            await updateProfile(cred.user, { displayName: cleanName });
-                        } catch (profileErr) {
-                            console.warn("Conta criada, mas não foi possível salvar o nome:", profileErr);
+                registerWithEmail: async (email, password, username) => {
+                    const cleanUsername = (username || "").trim();
+                    const usernameLower = cleanUsername.toLowerCase();
+                    if (!/^[a-zA-Z0-9._-]{3,20}$/.test(cleanUsername)) {
+                        const err = new Error("Nome de usuário inválido.");
+                        err.code = "app/invalid-username";
+                        throw err;
+                    }
+
+                    const usernameRef = doc(db, USERNAMES_COLLECTION, usernameLower);
+                    try {
+                        const existing = await getDoc(usernameRef);
+                        if (existing.exists()) {
+                            const err = new Error("Este nome de usuário já está em uso.");
+                            err.code = "app/username-taken";
+                            throw err;
                         }
+                    } catch (checkErr) {
+                        if (checkErr?.code === "app/username-taken") throw checkErr;
+                        if (checkErr?.code === "permission-denied") {
+                            const err = new Error("Permissão negada ao verificar nome de usuário.");
+                            err.code = "app/username-rules-missing";
+                            throw err;
+                        }
+                        throw checkErr;
+                    }
+
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    try {
+                        await setDoc(usernameRef, {
+                            uid: cred.user.uid,
+                            username: cleanUsername,
+                            usernameLower,
+                            createdAt: serverTimestamp()
+                        });
+                    } catch (reserveErr) {
+                        try {
+                            await deleteUser(cred.user);
+                        } catch (_) {}
+                        const err = new Error("Este nome de usuário já está em uso.");
+                        err.code = reserveErr?.code === "permission-denied"
+                            ? "app/username-taken"
+                            : (reserveErr?.code || "app/username-taken");
+                        throw err;
+                    }
+
+                    try {
+                        await updateProfile(cred.user, { displayName: cleanUsername });
+                    } catch (profileErr) {
+                        console.warn("Conta criada, mas não foi possível salvar o nome:", profileErr);
                     }
                     return cred;
                 },
