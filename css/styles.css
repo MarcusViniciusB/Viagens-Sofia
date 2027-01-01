@@ -719,3 +719,19 @@ body.night-mode.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .fir
     cursor: default;
     opacity: 0.65;
 }
+
+/* Navegação Mobile Bottom Bar & Safe Areas (iOS / Android) */
+.mobile-bottom-nav {
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+.header-safe-top {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+@media (max-width: 767px) {
+    html, body {
+        overflow-x: hidden;
+        overscroll-behavior: none;
+    }
+}

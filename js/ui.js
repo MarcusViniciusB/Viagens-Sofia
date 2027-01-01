@@ -387,6 +387,9 @@ function initAuthGate() {
         }
         adminBtn.classList.toggle("hidden", !isAdmin);
         adminBtn.classList.toggle("flex", isAdmin);
+        if (typeof syncMobileMoreAdminVisibility === "function") {
+            syncMobileMoreAdminVisibility();
+        }
     }
 
     async function loadAndRenderAdminMetrics() {
@@ -716,6 +719,9 @@ function updateStats() {
 function openPanel(id) {
     const place = placesMap.get(id);
     if (!place) return;
+    if (window.innerWidth < 768 && typeof closeListDrawer === "function") {
+        closeListDrawer();
+    }
     selectedPlaceId = id;
     syncPanelWithPlace(place);
     document.getElementById("city-panel").classList.remove("translate-x-[120%]");
@@ -870,6 +876,9 @@ function setSyncBadge(state) {
 
 // Abertura e fechamento do drawer esquerdo
 function openListDrawer() {
+    if (window.innerWidth < 768 && typeof closePanel === "function") {
+        closePanel();
+    }
     document.getElementById("list-drawer").classList.remove("-translate-x-[120%]");
     renderCityList();
 }
@@ -1020,8 +1029,17 @@ document.getElementById("btn-delete-custom").addEventListener("click", () => {
 function setAddMode(active) {
     isAddMode = active;
     viewport.classList.toggle("adding-mode", active);
-    document.getElementById("add-mode-banner").classList.toggle("hidden", !active);
+    const banner = document.getElementById("add-mode-banner");
+    const bannerText = document.getElementById("add-mode-banner-text");
+    if (bannerText) {
+        const stateCfg = typeof getStateConfig === "function" ? getStateConfig(currentStateCode) : null;
+        bannerText.textContent = `📍 Toque no mapa de ${stateCfg?.name || "destinos"} para cadastrar um novo lugar!`;
+    }
+    banner.classList.toggle("hidden", !active);
     if (active) closePanel();
+    if (typeof setMobileNavActive === "function") {
+        setMobileNavActive(active ? "adicionar" : "mapa");
+    }
 }
 
 document.getElementById("btn-add-mode").addEventListener("click", () => setAddMode(!isAddMode));

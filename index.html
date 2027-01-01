@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Mappins — Diário de Viagens</title>
 
     <!-- Tailwind CSS & Configuração -->
@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.12.5">
+    <link rel="stylesheet" href="css/styles.css?v=1.13.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.12.5</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.13.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -172,12 +172,12 @@
     <canvas id="confetti-canvas"></canvas>
 
     <!-- BARRA SUPERIOR -->
-    <header class="fixed top-0 left-0 right-0 z-30 px-3 pt-3 pointer-events-none flex flex-col gap-2">
-        <div id="header-main-bar" class="max-w-7xl w-full mx-auto cartoon-card px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2.5 pointer-events-auto">
+    <header class="fixed top-0 left-0 right-0 z-30 px-2.5 sm:px-3 header-safe-top pointer-events-none flex flex-col gap-1.5">
+        <div id="header-main-bar" class="max-w-7xl w-full mx-auto cartoon-card px-3 py-2 md:px-4 flex items-center justify-between gap-2 pointer-events-auto relative">
             <!-- Logo, Seletor de Mapas & Progresso -->
-            <div class="flex items-center gap-2.5">
-                <div id="header-brand-icon" class="w-10 h-10 rounded-xl bg-ouro border-2 border-ink flex items-center justify-center shadow-[0_2px_0_#2D241E] shrink-0" title="Mappins">
-                    <svg viewBox="0 0 36 36" class="w-7 h-7" aria-hidden="true">
+            <div class="flex items-center gap-2 min-w-0">
+                <div id="header-brand-icon" class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-ouro border-2 border-ink flex items-center justify-center shadow-[0_2px_0_#2D241E] shrink-0" title="Mappins">
+                    <svg viewBox="0 0 36 36" class="w-6 h-6 md:w-7 md:h-7" aria-hidden="true">
                         <polygon points="4,9 13,6 23,9 32,6 32,27 23,30 13,27 4,30" fill="#FDF6EC" stroke="#2D241E" stroke-width="2" stroke-linejoin="round"/>
                         <polygon points="13,6 23,9 23,30 13,27" fill="#7EC965" opacity="0.55"/>
                         <line x1="13" y1="6" x2="13" y2="27" stroke="#2D241E" stroke-width="1.6"/>
@@ -187,17 +187,17 @@
                         <circle cx="22" cy="13" r="1.8" fill="#FDF6EC"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-bold leading-tight text-ink">Mappins</h1>
-                        <button id="btn-open-maps-modal" title="Trocar, criar ou entrar em um mapa" class="cartoon-btn-sm bg-white hover:bg-ouro/25 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-ink flex items-center gap-1">
-                            <span id="current-map-emoji">🗺️</span>
-                            <span id="current-map-name">Criar mapa</span>
-                            <span id="maps-requests-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black leading-tight">0</span>
-                            <span class="text-[10px] text-ink/60">▾</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm sm:text-base md:text-lg font-bold leading-tight text-ink shrink-0">Mappins</h1>
+                        <button id="btn-open-maps-modal" title="Trocar, criar ou entrar em um mapa" class="cartoon-btn-sm bg-white hover:bg-ouro/25 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold text-ink flex items-center gap-1 max-w-[140px] sm:max-w-[190px]">
+                            <span id="current-map-emoji" class="shrink-0">🗺️</span>
+                            <span id="current-map-name" class="truncate">Criar mapa</span>
+                            <span id="maps-requests-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black leading-tight shrink-0">0</span>
+                            <span class="text-[10px] text-ink/60 shrink-0">▾</span>
                         </button>
                     </div>
-                    <div class="flex items-center gap-2 text-xs font-bold text-ink/75 mt-0.5">
+                    <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-ink/75 mt-0.5">
                         <span id="progress-text">0 / 36 visitadas</span>
                         <span class="text-terracota">•</span>
                         <span id="wishlist-count" class="text-amber-600">⭐ 0 quero ir</span>
@@ -205,87 +205,100 @@
                 </div>
             </div>
 
-            <!-- Barra de Progresso -->
-            <div class="hidden lg:flex flex-col w-40">
-                <div class="flex justify-between text-[11px] font-extrabold text-ink/70 mb-1">
+            <!-- Barra de Progresso (Desktop) -->
+            <div class="hidden xl:flex flex-col w-36 shrink-0">
+                <div class="flex justify-between text-[10px] font-extrabold text-ink/70 mb-0.5">
                     <span>EXPLORAÇÃO</span>
                     <span id="progress-percent">0%</span>
                 </div>
-                <div class="w-full h-3 bg-white border-2 border-ink rounded-full overflow-hidden p-0.5">
+                <div class="w-full h-2.5 bg-white border-2 border-ink rounded-full overflow-hidden p-0.5">
                     <div id="progress-bar" class="h-full bg-gradient-to-r from-serra to-ouro rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
             </div>
 
-            <!-- Ações Principais -->
-            <div class="flex flex-wrap items-center gap-2 justify-end">
-                <span id="header-sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border-2 border-ink text-[11px] font-extrabold text-ink shadow-[0_2px_0_#2D241E]">
+            <!-- Ações Principais (Desktop md+) -->
+            <div class="hidden md:flex flex-wrap items-center gap-1.5 justify-end">
+                <span id="header-sync-badge" class="hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border-2 border-ink text-[11px] font-extrabold text-ink shadow-[0_2px_0_#2D241E]">
                     <span>🟡</span>
                     <span>Conectando...</span>
                 </span>
 
-                <button id="btn-open-list" class="cartoon-btn-sm bg-creme text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <button id="btn-open-list" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
                     <span>📋</span>
-                    <span>Lista &amp; Distâncias</span>
+                    <span>Destinos</span>
                 </button>
 
-                <button id="btn-open-calculator" class="cartoon-btn-sm bg-serra text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <button id="btn-open-calculator" class="cartoon-btn-sm bg-serra text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
                     <span>🧮</span>
-                    <span>Calculadora</span>
+                    <span>Gastos</span>
                 </button>
 
-                <button id="btn-open-retrospective" class="cartoon-btn-sm bg-white text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <button id="btn-open-retrospective" class="cartoon-btn-sm bg-white text-ink px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
                     <span>✨</span>
-                    <span>Retrospectiva</span>
+                    <span class="hidden lg:inline">Retrospectiva</span>
                 </button>
 
-                <button id="btn-toggle-view" class="cartoon-btn-sm bg-ouro text-ink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <button id="btn-toggle-view" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="Alternar visão 2.5D / 2D">
                     <span id="view-icon">🧊</span>
                     <span id="view-label">Visão 2.5D</span>
                 </button>
 
-                <button id="btn-add-mode" class="cartoon-btn-sm bg-terracota text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
-                    <span class="text-base leading-none">+</span>
-                    <span>Adicionar Lugar</span>
+                <button id="btn-add-mode" class="cartoon-btn-sm bg-terracota text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+                    <span class="text-sm leading-none">+</span>
+                    <span>Lugar</span>
                 </button>
 
-                <button id="btn-open-admin" type="button" title="Painel de métricas (Admin)" class="hidden cartoon-btn-sm bg-ink text-creme px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold items-center gap-1">
+                <div class="relative">
+                    <button id="btn-appearance-menu" type="button" title="Efeitos visuais, modo noturno e exploração" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                        <span>🎨</span>
+                        <span class="hidden lg:inline">Visual</span>
+                        <span class="text-[10px] text-ink/60">▾</span>
+                    </button>
+
+                    <!-- Popover de Aparência & Efeitos (Desktop & Mobile) -->
+                    <div id="appearance-popover" class="hidden absolute right-0 top-11 w-60 cartoon-card p-3 space-y-2 z-50 animate-pop">
+                        <p class="text-[10px] font-extrabold uppercase text-ink/55 px-1">Aparência do Mapa</p>
+                        <button id="btn-visual-effects" type="button" class="cartoon-btn-sm w-full bg-ouro text-ink px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2">
+                            <span class="flex items-center gap-1.5"><span id="fx-status-dot" class="w-2 h-2 rounded-full bg-serra"></span><span>✨ Efeitos visuais</span></span>
+                        </button>
+                        <button id="btn-night-mode" type="button" class="cartoon-btn-sm w-full bg-creme text-ink px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                            <span data-night-icon>☀️</span>
+                            <span>Modo Noturno</span>
+                        </button>
+                        <button id="btn-exploration-mode" type="button" class="cartoon-btn-sm w-full bg-creme text-ink px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                            <span>🧭</span>
+                            <span>Modo Exploração</span>
+                        </button>
+                        <button id="btn-gfx-settings" type="button" class="cartoon-btn-sm w-full bg-white text-ink px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                            <span>⚙️</span>
+                            <span>Desempenho &amp; Gráficos</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="btn-open-admin" type="button" title="Painel de métricas (Admin)" class="hidden cartoon-btn-sm bg-ink text-creme px-2.5 py-1.5 rounded-xl text-xs font-extrabold items-center gap-1">
                     <span>📊</span>
                     <span>Admin</span>
                 </button>
-                <span id="auth-user-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-creme border-2 border-ink/20 text-[11px] font-extrabold text-ink/75 max-w-[140px] truncate" title="Usuário conectado"></span>
-                <button id="btn-logout" title="Encerrar sessão e voltar ao login" class="cartoon-btn-sm bg-white text-ink/80 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
+                <span id="auth-user-badge" class="hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-creme border-2 border-ink/20 text-[11px] font-extrabold text-ink/75 max-w-[120px] truncate" title="Usuário conectado"></span>
+                <button id="btn-logout" title="Encerrar sessão e voltar ao login" class="cartoon-btn-sm bg-white text-ink/80 hover:bg-rose-50 hover:text-rose-700 px-2 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
                     <span>🚪</span>
-                    <span class="hidden md:inline">Sair</span>
+                    <span class="hidden xl:inline">Sair</span>
                 </button>
             </div>
         </div>
 
-        <!-- CONTROLES FLUTUANTES DE EFEITOS, NOTURNO & EXPLORAÇÃO (ABAIXO DO HEADER) -->
-        <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto self-start sm:ml-1">
-            <button id="btn-toggle-header" type="button" aria-expanded="true" aria-controls="header-main-bar" title="Minimizar barra superior" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+        <!-- BOTÃO DISCRETO DE TELA CHEIA / MINIMIZAR BARRA (DESKTOP) -->
+        <div class="hidden md:flex items-center gap-1.5 pointer-events-auto self-start ml-1">
+            <button id="btn-toggle-header" type="button" aria-expanded="true" aria-controls="header-main-bar" title="Minimizar barra superior" class="cartoon-btn-sm bg-creme/95 text-ink px-2.5 py-1 rounded-xl text-[11px] font-extrabold flex items-center gap-1">
                 <span id="header-toggle-icon">▲</span>
-                <span id="header-toggle-label" class="hidden sm:inline">Minimizar</span>
-            </button>
-            <button id="btn-visual-effects" type="button" title="Ativar ou desativar melhorias visuais opcionais" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
-                <span id="fx-status-dot" class="w-2 h-2 rounded-full bg-serra"></span>
-                <span>✨ Efeitos visuais</span>
-            </button>
-            <button id="btn-gfx-settings" type="button" title="Configurações gráficas e desempenho" class="cartoon-btn-sm bg-creme text-ink w-8 h-8 rounded-xl text-sm font-bold flex items-center justify-center">
-                ⚙️
-            </button>
-            <button id="btn-night-mode" type="button" title="Alternar modo noturno" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
-                <span data-night-icon>☀️</span>
-                <span class="hidden sm:inline">Noturno</span>
-            </button>
-            <button id="btn-exploration-mode" type="button" title="Destacar cidades visitadas e neblina de exploração" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
-                <span>🧭</span>
-                <span class="hidden sm:inline">Exploração</span>
+                <span id="header-toggle-label">Minimizar</span>
             </button>
         </div>
 
         <!-- BANNER MODO ADICIONAR -->
         <div id="add-mode-banner" class="hidden mx-auto px-4 py-2 bg-ouro border-2 border-ink rounded-full shadow-[0_3px_0_#2D241E] text-xs sm:text-sm font-extrabold flex items-center gap-3 animate-pop pointer-events-auto">
-            <span>📍 Clique em qualquer ponto do mapa de Minas para cadastrar um novo destino!</span>
+            <span id="add-mode-banner-text">📍 Toque no mapa para cadastrar um novo destino!</span>
             <button id="btn-cancel-add" class="bg-white border-2 border-ink px-2.5 py-0.5 rounded-full text-xs hover:bg-rose-100">Cancelar</button>
         </div>
     </header>
@@ -309,7 +322,7 @@
         </div>
 
         <!-- BOTÃO MINI MAPA DO BRASIL (SELETOR DE ESTADOS) -->
-        <button id="btn-brazil-selector" type="button" title="Escolher estado no mapa do Brasil" class="fixed bottom-4 left-3 sm:bottom-14 sm:left-4 z-30 cartoon-btn-sm bg-creme px-2.5 py-2 rounded-2xl flex items-center gap-2 shadow-[0_3px_0_#2D241E]">
+        <button id="btn-brazil-selector" type="button" title="Escolher estado no mapa do Brasil" class="fixed bottom-[76px] left-3 md:bottom-14 md:left-4 z-30 cartoon-btn-sm bg-creme px-2.5 py-2 rounded-2xl flex items-center gap-2 shadow-[0_3px_0_#2D241E]">
             <div id="brazil-mini-svg-wrap" class="w-9 h-9 shrink-0"></div>
             <div class="text-left leading-tight">
                 <div id="brazil-mini-code" class="text-xs font-black text-ink">MG</div>
@@ -318,14 +331,14 @@
         </button>
 
         <!-- CONTROLES FLUTUANTES DE ZOOM (CANTO INFERIOR DIREITO) -->
-        <div class="fixed bottom-4 right-4 z-30 flex flex-col gap-2">
+        <div class="fixed bottom-[76px] right-3 md:bottom-4 md:right-4 z-30 flex flex-col gap-2">
             <button id="btn-zoom-in" title="Aproximar" class="cartoon-btn-sm bg-creme w-11 h-11 rounded-xl font-black text-xl flex items-center justify-center">+</button>
             <button id="btn-zoom-out" title="Afastar" class="cartoon-btn-sm bg-creme w-11 h-11 rounded-xl font-black text-xl flex items-center justify-center">−</button>
             <button id="btn-zoom-reset" title="Centralizar mapa" class="cartoon-btn-sm bg-ouro w-11 h-11 rounded-xl font-bold text-lg flex items-center justify-center">🎯</button>
         </div>
 
         <!-- STATUS DE SINCRONIZAÇÃO & DICA DE ZOOM (CANTO INFERIOR ESQUERDO) -->
-        <div class="fixed bottom-4 left-4 z-30 hidden sm:flex items-center gap-2 bg-creme/95 border-2 border-ink rounded-full px-3 py-1.5 text-xs font-bold shadow-[0_2px_0_#2D241E]">
+        <div class="fixed bottom-4 left-4 z-30 hidden md:flex items-center gap-2 bg-creme/95 border-2 border-ink rounded-full px-3 py-1.5 text-xs font-bold shadow-[0_2px_0_#2D241E]">
             <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-serra"></span>
             <span id="sync-text">Pronto</span>
             <span class="text-ink/30">|</span>
@@ -333,7 +346,7 @@
         </div>
 
         <!-- PAINEL LATERAL ESQUERDO: LISTA & DISTÂNCIAS DE BH -->
-        <aside id="list-drawer" class="fixed top-20 left-3 bottom-3 sm:left-4 w-[calc(100vw-1.5rem)] sm:w-96 z-40 cartoon-card flex flex-col overflow-hidden transform -translate-x-[120%] transition-transform duration-300 ease-out">
+        <aside id="list-drawer" class="fixed top-[74px] md:top-20 left-3 bottom-[74px] md:bottom-3 sm:left-4 w-[calc(100vw-1.5rem)] sm:w-96 z-40 cartoon-card flex flex-col overflow-hidden transform -translate-x-[120%] transition-transform duration-300 ease-out">
             <div class="bg-gradient-to-r from-serra/25 to-ouro/25 p-4 border-b-2 border-ink flex items-center justify-between gap-2">
                 <div>
                     <h2 id="drawer-title" class="text-lg font-bold text-ink leading-tight">📋 Destinos de MG</h2>
@@ -376,7 +389,7 @@
         </aside>
 
         <!-- PAINEL LATERAL DIREITO: DETALHES DA CIDADE E DIÁRIO DO CASAL -->
-        <aside id="city-panel" class="fixed top-20 right-3 bottom-3 sm:right-4 w-[calc(100vw-1.5rem)] sm:w-96 z-40 cartoon-card flex flex-col overflow-hidden transform translate-x-[120%] transition-transform duration-300 ease-out">
+        <aside id="city-panel" class="fixed top-[74px] md:top-20 right-3 bottom-[74px] md:bottom-3 sm:right-4 w-[calc(100vw-1.5rem)] sm:w-96 z-40 cartoon-card flex flex-col overflow-hidden transform translate-x-[120%] transition-transform duration-300 ease-out">
             <div class="bg-gradient-to-r from-ouro/30 to-terracota/20 p-4 border-b-2 border-ink flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div id="panel-icon" class="w-14 h-14 rounded-2xl bg-white border-2 border-ink shadow-[0_3px_0_#2D241E] flex items-center justify-center shrink-0"></div>
@@ -1209,32 +1222,97 @@
         </div>
     </div>
 
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR (MOBILE < md) -->
+    <nav id="mobile-bottom-nav" aria-label="Navegação principal" class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-creme border-t-[3px] border-ink shadow-[0_-3px_0_rgba(45,36,30,0.12)] mobile-bottom-nav px-2 pt-1.5">
+        <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+            <button id="nav-tab-mapa" data-nav-tab="mapa" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
+                <span class="text-base leading-none">🗺️</span>
+                <span>Mapa</span>
+            </button>
+            <button id="nav-tab-destinos" data-nav-tab="destinos" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
+                <span class="text-base leading-none">📋</span>
+                <span>Destinos</span>
+            </button>
+            <button id="nav-tab-adicionar" data-nav-tab="adicionar" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
+                <span class="text-base leading-none">➕</span>
+                <span>Lugar</span>
+            </button>
+            <button id="nav-tab-gastos" data-nav-tab="gastos" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
+                <span class="text-base leading-none">🧮</span>
+                <span>Gastos</span>
+            </button>
+            <button id="nav-tab-mais" data-nav-tab="mais" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
+                <span class="text-base leading-none">☰</span>
+                <span>Mais</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MENU COMPLEMENTAR MOBILE ("MAIS") -->
+    <div id="mobile-more-sheet" class="md:hidden fixed inset-0 z-50 hidden items-end justify-center bg-ink/50 backdrop-blur-[2px]">
+        <div class="w-full max-w-md bg-creme border-t-[3px] border-x-[3px] border-ink rounded-t-3xl p-4 pb-6 space-y-3 shadow-[0_-6px_0_rgba(45,36,30,0.18)] animate-pop">
+            <div class="flex items-center justify-between gap-2 pb-1 border-b-2 border-ink/15">
+                <div>
+                    <h3 class="text-base font-bold text-ink">✨ Mais opções</h3>
+                    <p id="mobile-more-user" class="text-[11px] font-extrabold text-ink/60">Conta conectada</p>
+                </div>
+                <button id="btn-close-mobile-more" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btn-mobile-retro" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                    <span>✨</span><span>Retrospectiva</span>
+                </button>
+                <button id="btn-mobile-view" type="button" class="cartoon-btn-sm bg-ouro text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                    <span>🧊</span><span id="mobile-view-label">Visão 2.5D</span>
+                </button>
+                <button id="btn-mobile-night" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                    <span id="mobile-night-icon">☀️</span><span>Modo Noturno</span>
+                </button>
+                <button id="btn-mobile-explore" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                    <span>🧭</span><span>Exploração</span>
+                </button>
+                <button id="btn-mobile-gfx" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center gap-2 col-span-2">
+                    <span>⚙️</span><span>Efeitos Visuais &amp; Desempenho</span>
+                </button>
+                <button id="btn-mobile-admin" type="button" class="hidden cartoon-btn-sm bg-ink text-creme py-2.5 px-3 rounded-xl text-xs font-extrabold items-center gap-2 col-span-2">
+                    <span>📊</span><span>Painel Admin</span>
+                </button>
+            </div>
+
+            <button id="btn-mobile-logout" type="button" class="w-full py-2.5 rounded-xl border-2 border-rose-700 bg-rose-50 text-rose-700 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                <span>🚪</span><span>Sair da conta</span>
+            </button>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.12.5"></script>
-    <script src="js/states/registry.js?v=1.12.5"></script>
-    <script src="js/states/mg.js?v=1.12.5"></script>
-    <script src="js/states/sp.js?v=1.12.5"></script>
-    <script src="js/states/rj.js?v=1.12.5"></script>
-    <script src="js/states/es.js?v=1.12.5"></script>
-    <script src="js/data-places.js?v=1.12.5"></script>
-    <script src="js/icons.js?v=1.12.5"></script>
-    <script src="js/state.js?v=1.12.5"></script>
-    <script src="js/brazil-selector.js?v=1.12.5"></script>
-    <script src="js/ui.js?v=1.12.5"></script>
-    <script src="js/photos.js?v=1.12.5"></script>
-    <script src="js/place-photos.js?v=1.12.5"></script>
-    <script src="js/hotels.js?v=1.12.5"></script>
-    <script src="js/map-engine.js?v=1.12.5"></script>
-    <script src="js/storage.js?v=1.12.5"></script>
-    <script src="js/calculator.js?v=1.12.5"></script>
-    <script src="js/retrospective.js?v=1.12.5"></script>
-    <script src="js/graphics-settings.js?v=1.12.5"></script>
-    <script src="js/vehicle.js?v=1.12.5"></script>
-    <script src="js/exploration.js?v=1.12.5"></script>
-    <script src="js/app.js?v=1.12.5"></script>
-    <script src="js/firebase-sync.js?v=1.12.5"></script>
+    <script src="js/config.js?v=1.13.0"></script>
+    <script src="js/states/registry.js?v=1.13.0"></script>
+    <script src="js/states/mg.js?v=1.13.0"></script>
+    <script src="js/states/sp.js?v=1.13.0"></script>
+    <script src="js/states/rj.js?v=1.13.0"></script>
+    <script src="js/states/es.js?v=1.13.0"></script>
+    <script src="js/data-places.js?v=1.13.0"></script>
+    <script src="js/icons.js?v=1.13.0"></script>
+    <script src="js/state.js?v=1.13.0"></script>
+    <script src="js/brazil-selector.js?v=1.13.0"></script>
+    <script src="js/ui.js?v=1.13.0"></script>
+    <script src="js/photos.js?v=1.13.0"></script>
+    <script src="js/place-photos.js?v=1.13.0"></script>
+    <script src="js/hotels.js?v=1.13.0"></script>
+    <script src="js/map-engine.js?v=1.13.0"></script>
+    <script src="js/storage.js?v=1.13.0"></script>
+    <script src="js/calculator.js?v=1.13.0"></script>
+    <script src="js/retrospective.js?v=1.13.0"></script>
+    <script src="js/graphics-settings.js?v=1.13.0"></script>
+    <script src="js/vehicle.js?v=1.13.0"></script>
+    <script src="js/exploration.js?v=1.13.0"></script>
+    <script src="js/navigation.js?v=1.13.0"></script>
+    <script src="js/app.js?v=1.13.0"></script>
+    <script src="js/firebase-sync.js?v=1.13.0"></script>
 </body>
 </html>
