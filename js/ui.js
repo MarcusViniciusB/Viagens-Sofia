@@ -161,17 +161,27 @@ function initAuthGate() {
             reqBadge.textContent = "0";
             reqBadge.classList.add("hidden");
         }
+        const adminBtn = document.getElementById("btn-open-admin");
+        if (adminBtn) {
+            adminBtn.classList.add("hidden");
+            adminBtn.classList.remove("flex");
+        }
     }
 
     function closeAllModalsOnAuthChange() {
         closePanel();
         closeListDrawer();
-        closeMapsModal();
+        closeMapsModal(true);
         if (typeof closeCalculatorModal === "function") closeCalculatorModal();
         const retroModal = document.getElementById("retrospective-modal");
         if (retroModal) {
             retroModal.classList.add("hidden");
             retroModal.classList.remove("flex");
+        }
+        const adminModal = document.getElementById("admin-modal");
+        if (adminModal) {
+            adminModal.classList.add("hidden");
+            adminModal.classList.remove("flex");
         }
     }
 
@@ -364,6 +374,123 @@ function initAuthGate() {
         }
     });
 
+    const adminBtn = document.getElementById("btn-open-admin");
+    const adminModal = document.getElementById("admin-modal");
+    const adminContent = document.getElementById("admin-content");
+    const adminUpdatedAt = document.getElementById("admin-updated-at");
+
+    function updateAdminButtonVisibility(user) {
+        if (!adminBtn) return;
+        const isAdmin = Boolean(window.NossoMapaAdmin?.isAdminUser?.(user));
+        adminBtn.classList.toggle("hidden", !isAdmin);
+        adminBtn.classList.toggle("flex", isAdmin);
+    }
+
+    async function loadAndRenderAdminMetrics() {
+        if (!adminContent || !window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser)) return;
+        adminContent.innerHTML = `<p class="font-bold text-ink/70">Carregando métricas do Firestore...</p>`;
+        try {
+            const m = await window.NossoMapaAdmin.fetchMetrics();
+            if (adminUpdatedAt) {
+                adminUpdatedAt.textContent = `Atualizado em ${new Date().toLocaleTimeString("pt-BR")}`;
+            }
+            const usersHtml = m.users.length
+                ? m.users.map((u) => `
+                    <tr class="border-t border-ink/15">
+                        <td class="py-1.5 pr-2 font-bold">${(u.displayName || "—")}</td>
+                        <td class="py-1.5 pr-2">${(u.email || "—")}</td>
+                        <td class="py-1.5 text-[10px] font-mono text-ink/60">${u.id}</td>
+                    </tr>
+                `).join("")
+                : `<tr><td colspan="3" class="py-2 text-ink/60">Nenhum usuário registrado.</td></tr>`;
+
+            const mapsHtml = m.maps.length
+                ? m.maps.map((mp) => `
+                    <tr class="border-t border-ink/15">
+                        <td class="py-1.5 pr-2 font-bold">${mp.emoji} ${mp.name}</td>
+                        <td class="py-1.5 pr-2 font-mono font-bold">${mp.inviteCode}</td>
+                        <td class="py-1.5 pr-2">${mp.ownerUsername}</td>
+                        <td class="py-1.5 pr-2 text-center">${mp.membersCount}</td>
+                        <td class="py-1.5 pr-2 text-center">${mp.visitedCount}/${mp.citiesCount}</td>
+                        <td class="py-1.5 pr-2 text-center">${mp.photosCount}</td>
+                        <td class="py-1.5 text-center">${mp.budgetsCount}</td>
+                    </tr>
+                `).join("")
+                : `<tr><td colspan="7" class="py-2 text-ink/60">Nenhum mapa criado.</td></tr>`;
+
+            adminContent.innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="p-3 bg-creme border border-ink rounded-xl">
+                        <p class="text-[10px] font-extrabold text-ink/60 uppercase">Usuários</p>
+                        <p class="text-xl font-black">${m.usersCount}</p>
+                        <p class="text-[10px] font-bold text-ink/60">${m.usernamesCount} usernames</p>
+                    </div>
+                    <div class="p-3 bg-creme border border-ink rounded-xl">
+                        <p class="text-[10px] font-extrabold text-ink/60 uppercase">Mapas</p>
+                        <p class="text-xl font-black">${m.mapsCount}</p>
+                    </div>
+                    <div class="p-3 bg-creme border border-ink rounded-xl">
+                        <p class="text-[10px] font-extrabold text-ink/60 uppercase">Cidades Marcadas</p>
+                        <p class="text-xl font-black">${m.totalCitiesMarked}</p>
+                        <p class="text-[10px] font-bold text-ink/60">${m.totalVisited} visitadas • ${m.totalWishlist} quero ir</p>
+                    </div>
+                    <div class="p-3 bg-creme border border-ink rounded-xl">
+                        <p class="text-[10px] font-extrabold text-ink/60 uppercase">Fotos / Orçamentos</p>
+                        <p class="text-xl font-black">${m.totalPhotos}</p>
+                        <p class="text-[10px] font-bold text-ink/60">~${m.totalPhotoMB} MB • ${m.totalBudgets} orç.</p>
+                    </div>
+                </div>
+
+                <div class="border border-ink/30 rounded-xl p-3 overflow-x-auto">
+                    <h3 class="font-extrabold text-sm mb-2">🗺️ Mapas (${m.mapsCount})</h3>
+                    <table class="w-full text-left border-collapse text-[11px]">
+                        <thead>
+                            <tr class="text-ink/65">
+                                <th class="pb-1 pr-2">Nome</th>
+                                <th class="pb-1 pr-2">Chave</th>
+                                <th class="pb-1 pr-2">Dono</th>
+                                <th class="pb-1 pr-2 text-center">Membros</th>
+                                <th class="pb-1 pr-2 text-center">Visit./Marc.</th>
+                                <th class="pb-1 pr-2 text-center">Fotos</th>
+                                <th class="pb-1 text-center">Orç.</th>
+                            </tr>
+                        </thead>
+                        <tbody>${mapsHtml}</tbody>
+                    </table>
+                </div>
+
+                <div class="border border-ink/30 rounded-xl p-3 overflow-x-auto">
+                    <h3 class="font-extrabold text-sm mb-2">👥 Usuários (${m.usersCount})</h3>
+                    <table class="w-full text-left border-collapse text-[11px]">
+                        <thead>
+                            <tr class="text-ink/65">
+                                <th class="pb-1 pr-2">Nome</th>
+                                <th class="pb-1 pr-2">E-mail</th>
+                                <th class="pb-1">UID</th>
+                            </tr>
+                        </thead>
+                        <tbody>${usersHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        } catch (err) {
+            console.error("Erro ao carregar métricas admin:", err);
+            adminContent.innerHTML = `<p class="font-bold text-rose-700">Erro ao carregar métricas (${err?.code || err?.message || "desconhecido"}). Verifique se as regras do Firestore estão atualizadas e se o usuário "admin" está registrado.</p>`;
+        }
+    }
+
+    adminBtn?.addEventListener("click", () => {
+        if (!window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser)) return;
+        adminModal?.classList.remove("hidden");
+        adminModal?.classList.add("flex");
+        loadAndRenderAdminMetrics();
+    });
+    document.getElementById("btn-close-admin")?.addEventListener("click", () => {
+        adminModal?.classList.add("hidden");
+        adminModal?.classList.remove("flex");
+    });
+    document.getElementById("btn-refresh-admin")?.addEventListener("click", loadAndRenderAdminMetrics);
+
     // Hooks chamados pelo js/firebase-sync.js quando o estado do Firebase Auth muda
     window.NossoMapa = window.NossoMapa || {};
     window.NossoMapa.onAuthStateChanged = (user) => {
@@ -386,6 +513,7 @@ function initAuthGate() {
             }
             const label = user.displayName ? user.displayName.split(" ")[0] : (user.email || "Conectado");
             updateUserBadge(`👤 ${label}`, user.email || label);
+            updateAdminButtonVisibility(user);
             clearAuthMessages();
             passwordInput.value = "";
             overlay.classList.add("hidden");
@@ -398,6 +526,7 @@ function initAuthGate() {
                 showToast("🔓 Bem-vindo ao Nosso Mapa de Minas!");
             }
         } else {
+            updateAdminButtonVisibility(null);
             if (!isTempSession) {
                 hasShownGfxWarningThisSession = false;
                 closeGfxWarningModal(false);

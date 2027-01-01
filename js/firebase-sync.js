@@ -49,6 +49,7 @@
                 collection,
                 doc,
                 getDoc,
+                getDocs,
                 setDoc,
                 updateDoc,
                 deleteDoc,
@@ -352,6 +353,90 @@
                 rejectJoinRequest: async (mapId, requesterUid) => {
                     if (!ensureAuthenticated()) return;
                     await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "solicitacoes", requesterUid));
+                }
+            };
+
+            window.NossoMapaAdmin = {
+                isAdminUser: (user = auth.currentUser) => {
+                    if (!user) return false;
+                    return (user.displayName || "").trim().toLowerCase() === "admin";
+                },
+                fetchMetrics: async () => {
+                    if (!ensureAuthenticated()) {
+                        throw new Error("Usuário não autenticado.");
+                    }
+                    const [usersSnap, usernamesSnap, mapsSnap] = await Promise.all([
+                        getDocs(collection(db, USERS_COLLECTION)),
+                        getDocs(collection(db, USERNAMES_COLLECTION)),
+                        getDocs(collection(db, MAPS_COLLECTION))
+                    ]);
+
+                    const users = usersSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                    const usernames = usernamesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                    const mapsRaw = mapsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+                    let totalCitiesMarked = 0;
+                    let totalVisited = 0;
+                    let totalWishlist = 0;
+                    let totalPhotos = 0;
+                    let totalPhotoBytes = 0;
+                    let totalBudgets = 0;
+
+                    const maps = await Promise.all(mapsRaw.map(async (m) => {
+                        const [citiesSnap, budgetsSnap] = await Promise.all([
+                            getDocs(collection(db, MAPS_COLLECTION, m.id, "cidades")),
+                            getDocs(collection(db, MAPS_COLLECTION, m.id, "orcamentos"))
+                        ]);
+
+                        let mapVisited = 0;
+                        let mapWishlist = 0;
+                        let mapPhotos = 0;
+                        citiesSnap.docs.forEach((cd) => {
+                            const c = cd.data() || {};
+                            if (c.status === "visited") mapVisited++;
+                            else if (c.status === "wishlist") mapWishlist++;
+                            if (Array.isArray(c.photos)) {
+                                mapPhotos += c.photos.length;
+                                c.photos.forEach((p) => {
+                                    if (typeof p?.url === "string") totalPhotoBytes += p.url.length;
+                                });
+                            }
+                        });
+
+                        totalCitiesMarked += citiesSnap.size;
+                        totalVisited += mapVisited;
+                        totalWishlist += mapWishlist;
+                        totalPhotos += mapPhotos;
+                        totalBudgets += budgetsSnap.size;
+
+                        return {
+                            id: m.id,
+                            inviteCode: m.inviteCode || m.id,
+                            name: m.name || m.id,
+                            emoji: m.emoji || "🗺️",
+                            ownerUsername: m.ownerUsername || "—",
+                            membersCount: Array.isArray(m.memberUids) ? m.memberUids.length : 0,
+                            citiesCount: citiesSnap.size,
+                            visitedCount: mapVisited,
+                            photosCount: mapPhotos,
+                            budgetsCount: budgetsSnap.size
+                        };
+                    }));
+
+                    return {
+                        usersCount: users.length,
+                        usernamesCount: usernames.length,
+                        mapsCount: maps.length,
+                        totalCitiesMarked,
+                        totalVisited,
+                        totalWishlist,
+                        totalPhotos,
+                        totalPhotoMB: Number((totalPhotoBytes / (1024 * 1024)).toFixed(2)),
+                        totalBudgets,
+                        users,
+                        usernames,
+                        maps
+                    };
                 }
             };
 
