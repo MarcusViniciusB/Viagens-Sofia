@@ -37,6 +37,8 @@ function getFirebaseAuthErrorMessage(err) {
             return "Login com Google cancelado.";
         case "auth/operation-not-allowed":
             return "Login/cadastro por E-mail e Senha ainda não está ativado no Firebase Console.";
+        case "auth/configuration-not-found":
+            return "O Firebase Authentication ainda não foi ativado neste projeto (clique em Começar em Authentication no Firebase Console).";
         case "auth/unauthorized-domain":
             return "Este domínio ainda não está autorizado no Firebase Auth.";
         default:
