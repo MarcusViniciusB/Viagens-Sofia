@@ -203,7 +203,7 @@ function updatePinPositions(force = false) {
 
     const routeFocus = isIllustrativeRouteFocusActive();
     const shouldCluster = !routeFocus && zoom < CLUSTER_MAX_ZOOM && !searchQuery.trim();
-    const zoomBucket = shouldCluster ? Math.round(zoom * 14) : -1;
+    const zoomBucket = shouldCluster ? Math.round(zoom * 4) : -1;
 
     if (zoomBucket !== lastClusterZoomBucket) {
         lastClusterZoomBucket = zoomBucket;
