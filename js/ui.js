@@ -575,7 +575,7 @@ function initAuthGate() {
             maybeShowGfxWarningPopup();
             if (isExplicitLoginAction) {
                 isExplicitLoginAction = false;
-                showToast("🔓 Bem-vindo ao Nosso Mapa!");
+                showToast("🔓 Bem-vindo ao Mappins!");
             }
         } else {
             if (typeof isCurrentUserPremium !== "undefined") {

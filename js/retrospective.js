@@ -257,7 +257,7 @@
 
         const theme = THEMES[retroState.theme] || THEMES.classic;
         const period = getPeriodTitle();
-        const meta = typeof getCurrentMapMeta === "function" ? getCurrentMapMeta() : { emoji: "🗺️", name: "Nosso Mapa" };
+        const meta = typeof getCurrentMapMeta === "function" ? getCurrentMapMeta() : { emoji: "🗺️", name: "Mappins" };
         const card = getEl("retro-story-card");
         if (!card) return;
 
@@ -353,7 +353,7 @@
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-2 text-[10px] font-extrabold"
                          style="background: ${theme.cardBg}; border-color: ${theme.border}; color: ${theme.ink};">
                         <span>${escapeHtml(meta.emoji || "🗺️")}</span>
-                        <span>${escapeHtml(meta.name || "Nosso Mapa")}</span>
+                        <span>${escapeHtml(meta.name || "Mappins")}</span>
                     </div>
                     <div class="text-[10px] font-extrabold tracking-widest uppercase pt-0.5" style="color: ${theme.accent};">
                         ${escapeHtml(period.eyebrow)}
@@ -403,7 +403,7 @@
 
                 <!-- Rodapé -->
                 <div class="text-center text-[10px] font-extrabold tracking-wide shrink-0" style="color: ${theme.muted};">
-                    Nosso Mapa • 9:16 Story
+                    Mappins • 9:16 Story
                 </div>
             </div>
         `;
@@ -457,7 +457,7 @@
         const theme = THEMES[retroState.theme] || THEMES.classic;
         const data = getFilteredData();
         const period = getPeriodTitle();
-        const meta = typeof getCurrentMapMeta === "function" ? getCurrentMapMeta() : { emoji: "🗺️", name: "Nosso Mapa" };
+        const meta = typeof getCurrentMapMeta === "function" ? getCurrentMapMeta() : { emoji: "🗺️", name: "Mappins" };
 
         // Fundo degradê 9:16
         const grad = ctx.createLinearGradient(0, 0, W * 0.3, H);
@@ -473,7 +473,7 @@
         ctx.stroke();
 
         // Badge do mapa
-        const badgeText = `${meta.emoji || "🗺️"} ${meta.name || "Nosso Mapa"}`;
+        const badgeText = `${meta.emoji || "🗺️"} ${meta.name || "Mappins"}`;
         ctx.font = "800 30px Nunito, sans-serif";
         const badgeW = Math.min(720, ctx.measureText(badgeText).width + 64);
         ctx.fillStyle = theme.cardBg;
@@ -708,7 +708,7 @@
         ctx.textAlign = "center";
         ctx.fillStyle = theme.muted;
         ctx.font = "800 24px Nunito, sans-serif";
-        ctx.fillText("Nosso Mapa • Retrospectiva 9:16", W / 2, 1852);
+        ctx.fillText("Mappins • Retrospectiva 9:16", W / 2, 1852);
 
         return new Promise((resolve) => {
             canvas.toBlob((blob) => resolve({ blob, fileSlug: period.fileSlug }), "image/png");
@@ -753,7 +753,7 @@
                 await navigator.share({
                     files: [file],
                     title: "Minha Retrospectiva de Viagens",
-                    text: "Confira minha retrospectiva de viagens pelo Nosso Mapa!"
+                    text: "Confira minha retrospectiva de viagens pelo Mappins!"
                 });
             } else {
                 await downloadRetrospectiveImage();
