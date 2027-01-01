@@ -56,6 +56,8 @@
                 onSnapshot,
                 query,
                 where,
+                limit,
+                runTransaction,
                 arrayUnion,
                 serverTimestamp
             } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
@@ -592,6 +594,123 @@
                 logout: async () => {
                     stopCloudSync();
                     await signOut(auth);
+                }
+            };
+
+            const PUBLIC_PHOTOS_COLLECTION = "fotos_publicas";
+            const CITY_RATINGS_COLLECTION = "avaliacoes_cidades";
+
+            window.NossoMapaCommunity = {
+                publishPhoto: async ({ photoId, placeId, state, url, caption }) => {
+                    if (!auth.currentUser) throw new Error("auth-required");
+                    const authorName = auth.currentUser.displayName
+                        || (auth.currentUser.email ? auth.currentUser.email.split("@")[0] : "Viajante");
+                    await setDoc(doc(db, PUBLIC_PHOTOS_COLLECTION, photoId), {
+                        photoId,
+                        placeId,
+                        state: state || "MG",
+                        url,
+                        caption: (caption || "").trim(),
+                        authorUid: auth.currentUser.uid,
+                        authorName,
+                        createdAt: serverTimestamp()
+                    });
+                    return true;
+                },
+                unpublishPhoto: async (photoId) => {
+                    if (!auth.currentUser) throw new Error("auth-required");
+                    await deleteDoc(doc(db, PUBLIC_PHOTOS_COLLECTION, photoId));
+                    return true;
+                },
+                updatePublicPhotoCaption: async (photoId, caption) => {
+                    if (!auth.currentUser) return false;
+                    try {
+                        await updateDoc(doc(db, PUBLIC_PHOTOS_COLLECTION, photoId), {
+                            caption: (caption || "").trim()
+                        });
+                        return true;
+                    } catch (_) {
+                        return false;
+                    }
+                },
+                fetchPublicPhotos: async (placeId) => {
+                    if (!auth.currentUser || !placeId) return [];
+                    const q = query(
+                        collection(db, PUBLIC_PHOTOS_COLLECTION),
+                        where("placeId", "==", placeId),
+                        limit(30)
+                    );
+                    const snap = await getDocs(q);
+                    const list = [];
+                    snap.forEach((d) => {
+                        const data = d.data();
+                        if (data && data.url) {
+                            const createdMs = typeof data.createdAt?.toMillis === "function"
+                                ? data.createdAt.toMillis()
+                                : (data.createdAt || 0);
+                            list.push({
+                                id: d.id,
+                                ...data,
+                                createdMs
+                            });
+                        }
+                    });
+                    list.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+                    return list;
+                },
+                submitCityRating: async (placeId, newRating) => {
+                    if (!auth.currentUser || !placeId) return null;
+                    const uid = auth.currentUser.uid;
+                    const summaryRef = doc(db, CITY_RATINGS_COLLECTION, placeId);
+                    const voteRef = doc(db, CITY_RATINGS_COLLECTION, placeId, "votos", uid);
+
+                    return await runTransaction(db, async (tx) => {
+                        const [summarySnap, voteSnap] = await Promise.all([
+                            tx.get(summaryRef),
+                            tx.get(voteRef)
+                        ]);
+
+                        const prevSum = summarySnap.exists() ? Number(summarySnap.data().sum || 0) : 0;
+                        const prevCount = summarySnap.exists() ? Number(summarySnap.data().count || 0) : 0;
+                        const prevVote = voteSnap.exists() ? Number(voteSnap.data().rating || 0) : 0;
+
+                        let nextSum = prevSum - prevVote;
+                        let nextCount = prevCount - (prevVote > 0 ? 1 : 0);
+
+                        if (newRating > 0) {
+                            nextSum += newRating;
+                            nextCount += 1;
+                            tx.set(voteRef, {
+                                rating: newRating,
+                                updatedAt: serverTimestamp()
+                            });
+                        } else if (voteSnap.exists()) {
+                            tx.delete(voteRef);
+                        }
+
+                        nextSum = Math.max(0, nextSum);
+                        nextCount = Math.max(0, nextCount);
+                        const avg = nextCount > 0 ? Number((nextSum / nextCount).toFixed(2)) : 0;
+
+                        tx.set(summaryRef, {
+                            sum: nextSum,
+                            count: nextCount,
+                            avg,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+
+                        return { avg, count: nextCount, myRating: newRating };
+                    });
+                },
+                fetchCityRating: async (placeId) => {
+                    if (!auth.currentUser || !placeId) return { avg: 0, count: 0 };
+                    const snap = await getDoc(doc(db, CITY_RATINGS_COLLECTION, placeId));
+                    if (!snap.exists()) return { avg: 0, count: 0 };
+                    const d = snap.data();
+                    return {
+                        avg: Number(d.avg || 0),
+                        count: Number(d.count || 0)
+                    };
                 }
             };
 

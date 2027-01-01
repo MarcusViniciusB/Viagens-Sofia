@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.9.0">
+    <link rel="stylesheet" href="css/styles.css?v=1.10.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -31,7 +31,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Nosso Mapa de Minas</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.9.0</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.10.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -419,6 +419,7 @@
                     <div>
                         <label class="block text-xs font-extrabold text-ink/70 mb-1">💖 Nota do casal</label>
                         <div id="rating-container" class="flex items-center gap-1.5"></div>
+                        <p id="community-rating-badge" class="mt-1.5 text-[11px] font-extrabold text-ink/70 bg-ouro/25 border border-ink/20 rounded-lg px-2.5 py-1 inline-block">⭐ Carregando média...</p>
                     </div>
 
                     <div>
@@ -442,6 +443,14 @@
                     </div>
                     <p id="photo-compress-status" class="hidden text-[11px] font-extrabold text-terracota">Comprimindo foto(s)...</p>
                     <div id="photos-grid" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
+                <!-- FOTOS PÚBLICAS DA COMUNIDADE -->
+                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-ink">🌍 Fotos da Comunidade</h3>
+                        <p id="community-photos-status" class="text-[11px] font-bold text-ink/60">Carregando fotos públicas...</p>
+                    </div>
+                    <div id="community-photos-grid" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <div id="delete-custom-wrapper" class="hidden pt-1">
@@ -1105,28 +1114,28 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.9.0"></script>
-    <script src="js/states/registry.js?v=1.9.0"></script>
-    <script src="js/states/mg.js?v=1.9.0"></script>
-    <script src="js/states/sp.js?v=1.9.0"></script>
-    <script src="js/states/rj.js?v=1.9.0"></script>
-    <script src="js/states/es.js?v=1.9.0"></script>
-    <script src="js/data-places.js?v=1.9.0"></script>
-    <script src="js/icons.js?v=1.9.0"></script>
-    <script src="js/state.js?v=1.9.0"></script>
-    <script src="js/brazil-selector.js?v=1.9.0"></script>
-    <script src="js/ui.js?v=1.9.0"></script>
-    <script src="js/photos.js?v=1.9.0"></script>
-    <script src="js/place-photos.js?v=1.9.0"></script>
-    <script src="js/hotels.js?v=1.9.0"></script>
-    <script src="js/map-engine.js?v=1.9.0"></script>
-    <script src="js/storage.js?v=1.9.0"></script>
-    <script src="js/calculator.js?v=1.9.0"></script>
-    <script src="js/retrospective.js?v=1.9.0"></script>
-    <script src="js/graphics-settings.js?v=1.9.0"></script>
-    <script src="js/vehicle.js?v=1.9.0"></script>
-    <script src="js/exploration.js?v=1.9.0"></script>
-    <script src="js/app.js?v=1.9.0"></script>
-    <script src="js/firebase-sync.js?v=1.9.0"></script>
+    <script src="js/config.js?v=1.10.0"></script>
+    <script src="js/states/registry.js?v=1.10.0"></script>
+    <script src="js/states/mg.js?v=1.10.0"></script>
+    <script src="js/states/sp.js?v=1.10.0"></script>
+    <script src="js/states/rj.js?v=1.10.0"></script>
+    <script src="js/states/es.js?v=1.10.0"></script>
+    <script src="js/data-places.js?v=1.10.0"></script>
+    <script src="js/icons.js?v=1.10.0"></script>
+    <script src="js/state.js?v=1.10.0"></script>
+    <script src="js/brazil-selector.js?v=1.10.0"></script>
+    <script src="js/ui.js?v=1.10.0"></script>
+    <script src="js/photos.js?v=1.10.0"></script>
+    <script src="js/place-photos.js?v=1.10.0"></script>
+    <script src="js/hotels.js?v=1.10.0"></script>
+    <script src="js/map-engine.js?v=1.10.0"></script>
+    <script src="js/storage.js?v=1.10.0"></script>
+    <script src="js/calculator.js?v=1.10.0"></script>
+    <script src="js/retrospective.js?v=1.10.0"></script>
+    <script src="js/graphics-settings.js?v=1.10.0"></script>
+    <script src="js/vehicle.js?v=1.10.0"></script>
+    <script src="js/exploration.js?v=1.10.0"></script>
+    <script src="js/app.js?v=1.10.0"></script>
+    <script src="js/firebase-sync.js?v=1.10.0"></script>
 </body>
 </html>

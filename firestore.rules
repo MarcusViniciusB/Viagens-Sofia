@@ -82,6 +82,36 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid;
     }
 
+    // Fotos públicas da comunidade (mini rede social)
+    match /fotos_publicas/{photoId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.url is string
+        && request.resource.data.placeId is string;
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && resource.data.authorUid == request.auth.uid
+            && request.resource.data.authorUid == resource.data.authorUid);
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.authorUid == request.auth.uid);
+    }
+
+    // Avaliações agregadas e votos por usuário nas cidades
+    match /avaliacoes_cidades/{placeId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && request.resource.data.count is int
+        && request.resource.data.sum is number
+        && request.resource.data.count >= 0
+        && request.resource.data.sum >= 0;
+
+      match /votos/{uid} {
+        allow read: if isSignedIn();
+        allow create, update, delete: if isSignedIn() && request.auth.uid == uid;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

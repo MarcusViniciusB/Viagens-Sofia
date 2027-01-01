@@ -50,6 +50,16 @@ function getUserVisiblePhotos(place) {
     return raw.filter((p) => Boolean(p && p.url));
 }
 
+const communityPhotosCache = new Map();
+
+function ensurePhotoId(photo) {
+    if (!photo.id) {
+        const uid = currentAuthUser?.uid || "local";
+        photo.id = `ph_${uid}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+    return photo.id;
+}
+
 function renderPhotos(place) {
     const grid = document.getElementById("photos-grid");
     const countLabel = document.getElementById("photos-count-label");
@@ -59,18 +69,62 @@ function renderPhotos(place) {
     const fragment = document.createDocumentFragment();
 
     photos.forEach((photo, idx) => {
+        const isPublic = Boolean(photo.isPublic);
         const card = document.createElement("div");
         card.className = "bg-creme border-2 border-ink rounded-xl overflow-hidden flex flex-col";
         card.innerHTML = `
             <div class="relative aspect-square bg-ink/10 cursor-pointer overflow-hidden">
                 <img src="${photo.url}" alt="Foto" loading="lazy" class="w-full h-full object-cover">
+                <button type="button" data-pub="${idx}" title="${isPublic ? "Foto pública (clique para tornar privada)" : "Foto privada (clique para publicar na comunidade)"}" class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full border border-ink text-[10px] font-black flex items-center gap-0.5 shadow ${isPublic ? "bg-serra text-white" : "bg-white/95 text-ink"}">
+                    <span>${isPublic ? "🌍" : "🔒"}</span>
+                    <span>${isPublic ? "Pública" : "Privada"}</span>
+                </button>
                 <button type="button" data-del="${idx}" title="Excluir foto" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>
             </div>
             <input type="text" data-cap="${idx}" value="${(photo.caption || "").replace(/"/g, "&quot;")}" placeholder="Legenda..." class="w-full px-2 py-1 text-[11px] font-bold bg-white border-t border-ink/20 focus:outline-none">
         `;
         card.querySelector("img").addEventListener("click", () => openLightbox(idx));
-        card.querySelector(`[data-del="${idx}"]`).addEventListener("click", (e) => {
+        card.querySelector(`[data-pub="${idx}"]`).addEventListener("click", async (e) => {
             e.stopPropagation();
+            if (isTempSession || !currentAuthUser || !window.NossoMapaCommunity) {
+                showToast("Faça login para publicar fotos na comunidade.");
+                return;
+            }
+            const photoId = ensurePhotoId(photo);
+            const nextPublic = !Boolean(photo.isPublic);
+            try {
+                if (nextPublic) {
+                    await window.NossoMapaCommunity.publishPhoto({
+                        photoId,
+                        placeId: place.id,
+                        state: place.state || "MG",
+                        url: photo.url,
+                        caption: photo.caption || ""
+                    });
+                    photo.isPublic = true;
+                    showToast("🌍 Foto publicada na comunidade!");
+                } else {
+                    await window.NossoMapaCommunity.unpublishPhoto(photoId);
+                    photo.isPublic = false;
+                    showToast("🔒 Foto voltou para o privado.");
+                }
+                communityPhotosCache.delete(place.id);
+                renderPhotos(place);
+                savePlaceToCloud(place);
+                loadCommunityPhotos(place, true);
+            } catch (err) {
+                console.warn("Erro ao alterar visibilidade da foto:", err);
+                showToast("Não foi possível atualizar a foto na nuvem.");
+            }
+        });
+        card.querySelector(`[data-del="${idx}"]`).addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (photo.isPublic && photo.id && window.NossoMapaCommunity && currentAuthUser) {
+                try {
+                    await window.NossoMapaCommunity.unpublishPhoto(photo.id);
+                    communityPhotosCache.delete(place.id);
+                } catch (_) {}
+            }
             const realIdx = place.photos.indexOf(photo);
             if (realIdx !== -1) {
                 place.photos.splice(realIdx, 1);
@@ -78,11 +132,85 @@ function renderPhotos(place) {
             renderPhotos(place);
             renderCityList();
             savePlaceToCloud(place);
+            loadCommunityPhotos(place, true);
         });
         const capInput = card.querySelector(`[data-cap="${idx}"]`);
         capInput.addEventListener("change", () => {
             photo.caption = capInput.value.trim();
             savePlaceToCloud(place);
+            if (photo.isPublic && photo.id && window.NossoMapaCommunity && currentAuthUser) {
+                window.NossoMapaCommunity.updatePublicPhotoCaption(photo.id, photo.caption);
+                communityPhotosCache.delete(place.id);
+                loadCommunityPhotos(place, true);
+            }
+        });
+        fragment.appendChild(card);
+    });
+    grid.appendChild(fragment);
+}
+
+async function loadCommunityPhotos(place, forceRefresh = false) {
+    const grid = document.getElementById("community-photos-grid");
+    const statusEl = document.getElementById("community-photos-status");
+    if (!grid || !statusEl || !place) return;
+
+    if (isTempSession || !currentAuthUser || !window.NossoMapaCommunity?.fetchPublicPhotos) {
+        grid.innerHTML = "";
+        statusEl.textContent = "Entre na sua conta para ver fotos públicas de outros viajantes.";
+        return;
+    }
+
+    if (!forceRefresh && communityPhotosCache.has(place.id)) {
+        renderCommunityPhotosGrid(place, communityPhotosCache.get(place.id));
+        return;
+    }
+
+    statusEl.textContent = "Carregando fotos da comunidade...";
+    grid.innerHTML = "";
+    try {
+        const list = await window.NossoMapaCommunity.fetchPublicPhotos(place.id);
+        communityPhotosCache.set(place.id, list);
+        if (selectedPlaceId === place.id) {
+            renderCommunityPhotosGrid(place, list);
+        }
+    } catch (err) {
+        console.warn("Erro ao carregar fotos públicas:", err);
+        if (selectedPlaceId === place.id) {
+            statusEl.textContent = "Não foi possível carregar fotos da comunidade.";
+        }
+    }
+}
+
+function renderCommunityPhotosGrid(place, list) {
+    const grid = document.getElementById("community-photos-grid");
+    const statusEl = document.getElementById("community-photos-status");
+    if (!grid || !statusEl) return;
+
+    grid.innerHTML = "";
+    if (!Array.isArray(list) || list.length === 0) {
+        statusEl.textContent = "Nenhuma foto pública ainda. Seja o primeiro!";
+        return;
+    }
+
+    statusEl.textContent = `${list.length} foto${list.length > 1 ? "s" : ""} pública${list.length > 1 ? "s" : ""}`;
+    const fragment = document.createDocumentFragment();
+    list.forEach((photo, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-white border-2 border-ink/80 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform";
+        const author = photo.authorName || "Viajante";
+        card.innerHTML = `
+            <div class="relative aspect-square bg-ink/10 overflow-hidden">
+                <img src="${photo.url}" alt="Foto da comunidade" loading="lazy" class="w-full h-full object-cover">
+                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-ink/80 text-creme text-[9px] font-extrabold max-w-[90%] truncate">@${author}</span>
+            </div>
+            ${photo.caption ? `<div class="px-2 py-1 text-[10px] font-bold text-ink/80 truncate">${photo.caption}</div>` : ""}
+        `;
+        card.addEventListener("click", () => {
+            const lbItems = list.map(item => ({
+                url: item.url,
+                caption: `${item.caption ? item.caption + " • " : ""}@${item.authorName || "Viajante"}`
+            }));
+            openLightboxWithPhotos(lbItems, idx, place.name);
         });
         fragment.appendChild(card);
     });
@@ -109,8 +237,10 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
         for (const file of files) {
             const dataUrl = await compressImage(file);
             place.photos.push({
+                id: `ph_${currentAuthUser?.uid || "local"}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 url: dataUrl,
                 caption: "",
+                isPublic: false,
                 ownerUid: currentAuthUser?.uid || null,
                 ownerEmail: currentAuthUser?.email || null,
                 createdAt: Date.now()

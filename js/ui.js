@@ -716,11 +716,55 @@ function syncPanelWithPlace(place) {
 
     renderRating(place.rating || 0);
     renderPhotos(place);
+    if (typeof loadCommunityRating === "function") {
+        loadCommunityRating(place);
+    }
+    if (typeof loadCommunityPhotos === "function") {
+        loadCommunityPhotos(place);
+    }
     if (typeof loadPlaceDestinationPhotos === "function") {
         loadPlaceDestinationPhotos(place);
     }
     if (typeof renderPlaceHotelPrices === "function") {
         renderPlaceHotelPrices(place);
+    }
+}
+
+const communityRatingsCache = new Map();
+
+function updateCommunityRatingBadge(data) {
+    const badge = document.getElementById("community-rating-badge");
+    if (!badge) return;
+    if (!data || !data.count) {
+        badge.textContent = "⭐ Sem avaliações da comunidade ainda";
+        return;
+    }
+    const avgStr = Number(data.avg || 0).toFixed(1).replace(".", ",");
+    badge.textContent = `⭐ ${avgStr} (${data.count} avaliação${data.count > 1 ? "ões" : ""})`;
+}
+
+async function loadCommunityRating(place, forceRefresh = false) {
+    const badge = document.getElementById("community-rating-badge");
+    if (!badge || !place) return;
+    if (isTempSession || !currentAuthUser || !window.NossoMapaCommunity?.fetchCityRating) {
+        badge.textContent = "⭐ Entre para ver a média dos viajantes";
+        return;
+    }
+    if (!forceRefresh && communityRatingsCache.has(place.id)) {
+        updateCommunityRatingBadge(communityRatingsCache.get(place.id));
+        return;
+    }
+    badge.textContent = "⭐ Carregando média...";
+    try {
+        const res = await window.NossoMapaCommunity.fetchCityRating(place.id);
+        communityRatingsCache.set(place.id, res);
+        if (selectedPlaceId === place.id) {
+            updateCommunityRatingBadge(res);
+        }
+    } catch (_) {
+        if (selectedPlaceId === place.id) {
+            badge.textContent = "⭐ Média indisponível no momento";
+        }
     }
 }
 
@@ -732,13 +776,27 @@ function renderRating(currentRating) {
         btn.type = "button";
         btn.className = "text-2xl transition-transform hover:scale-125 focus:outline-none";
         btn.textContent = i <= currentRating ? "💖" : "🤍";
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
             if (!selectedPlaceId) return;
             const place = placesMap.get(selectedPlaceId);
             if (!place) return;
             place.rating = place.rating === i ? 0 : i;
             renderRating(place.rating);
             savePlaceToCloud(place);
+
+            if (!isTempSession && currentAuthUser && window.NossoMapaCommunity?.submitCityRating) {
+                try {
+                    const updated = await window.NossoMapaCommunity.submitCityRating(place.id, place.rating);
+                    if (updated) {
+                        communityRatingsCache.set(place.id, updated);
+                        if (selectedPlaceId === place.id) {
+                            updateCommunityRatingBadge(updated);
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Erro ao registrar nota na comunidade:", err);
+                }
+            }
         });
         container.appendChild(btn);
     }
