@@ -3,6 +3,9 @@
 // Autenticação gerenciada pelo Firebase Authentication (js/firebase-sync.js)
 // =====================================================================
 
+// Versão da aplicação (XX.YY.ZZ: significativas.funcionalidades.correções)
+const APP_VERSION = "1.1.1";
+
 // Dimensões e limites de Zoom do mapa
 const MAP_WIDTH = 1000;
 const MAP_HEIGHT = 800;
