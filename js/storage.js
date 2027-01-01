@@ -169,7 +169,7 @@ function switchMap(mapId) {
 
 function openMapsModal(requireFirstMap = false) {
     renderMapsModalList();
-    const isOnboarding = requireFirstMap || mapsList.length === 0;
+    const isOnboarding = (requireFirstMap === true) || mapsList.length === 0;
     const modal = document.getElementById("maps-modal");
     const closeBtn = document.getElementById("btn-close-maps-modal");
     const banner = document.getElementById("maps-onboarding-banner");
@@ -368,7 +368,7 @@ function closeRenameMapModal() {
     modal.classList.remove("flex");
 }
 
-document.getElementById("btn-open-maps-modal").addEventListener("click", openMapsModal);
+document.getElementById("btn-open-maps-modal").addEventListener("click", () => openMapsModal(false));
 document.getElementById("btn-close-maps-modal").addEventListener("click", () => closeMapsModal());
 document.getElementById("btn-close-rename-modal").addEventListener("click", closeRenameMapModal);
 document.getElementById("btn-cancel-rename").addEventListener("click", closeRenameMapModal);
