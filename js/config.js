@@ -1,11 +1,7 @@
 // =====================================================================
-// CONFIGURAÇÕES GERAIS, LOGIN E CONSTANTES DO MAPA
-// Você pode alterar facilmente as duas senhas abaixo quando quiser!
+// CONFIGURAÇÕES GERAIS E CONSTANTES DO MAPA
+// Autenticação gerenciada pelo Firebase Authentication (js/firebase-sync.js)
 // =====================================================================
-
-const AUTH_PASSWORDS = ['maffbia', 'sofia','leticia'];
-const AUTH_STORAGE_KEY = 'mapa_minas_auth';
-const TEMP_AUTH_PASSWORD = 'temp';
 
 // Dimensões e limites de Zoom do mapa
 const MAP_WIDTH = 1000;

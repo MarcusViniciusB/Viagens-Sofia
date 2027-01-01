@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Função auxiliar: exige usuário autenticado no Firebase Auth.
+    // RECOMENDADO: descomente a segunda linha e coloque os e-mails autorizados
+    // para impedir que qualquer outra conta Google ou e-mail acesse os mapas.
+    function isAuthorized() {
+      return request.auth != null;
+      // && request.auth.token.email_verified == true
+      // && request.auth.token.email in [
+      //   "seu-email@gmail.com",
+      //   "email-da-sofia@gmail.com"
+      // ];
+    }
+
+    match /mapas_lista/{mapId} {
+      allow read, write: if isAuthorized();
+
+      match /cidades/{cidadeId} {
+        allow read, write: if isAuthorized();
+      }
+
+      match /orcamentos/{budgetId} {
+        allow read, write: if isAuthorized();
+      }
+    }
+
+    // Bloqueia qualquer outra coleção por padrão
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

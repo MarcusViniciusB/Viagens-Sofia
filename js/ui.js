@@ -2,72 +2,287 @@
 // INTERFACE: LOGIN, LISTA, PAINEL DE DIÁRIO, ADICIONAR LUGAR E FEEDBACK
 // =====================================================================
 
-// Lógica de Login com duas senhas
+// Mapeia códigos de erro do Firebase Auth para mensagens amigáveis em português
+function getFirebaseAuthErrorMessage(err) {
+    const code = err?.code || "";
+    switch (code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+            return "E-mail ou senha incorretos. Tente novamente.";
+        case "auth/invalid-email":
+            return "Digite um endereço de e-mail válido.";
+        case "auth/user-disabled":
+            return "Esta conta foi desativada.";
+        case "auth/too-many-requests":
+            return "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.";
+        case "auth/network-request-failed":
+            return "Sem conexão com a internet. Verifique sua rede.";
+        case "auth/popup-closed-by-user":
+        case "auth/cancelled-popup-request":
+            return "Login com Google cancelado.";
+        case "auth/operation-not-allowed":
+            return "Este método de login ainda não está ativado no Firebase Console.";
+        case "auth/unauthorized-domain":
+            return "Este domínio ainda não está autorizado no Firebase Auth.";
+        default:
+            return "Não foi possível entrar. Verifique seus dados e tente novamente.";
+    }
+}
+
+// Lógica de Login com Firebase Authentication + Modo Visitante
 function initAuthGate() {
+    // Limpa chave antiga do login temporário inseguro, se existir
+    try { localStorage.removeItem("mapa_minas_auth"); } catch (_) {}
+
     const overlay = document.getElementById("login-overlay");
     const card = document.getElementById("login-card");
+    const checkingEl = document.getElementById("login-auth-checking");
+    const formContainer = document.getElementById("login-form-container");
     const form = document.getElementById("login-form");
-    const input = document.getElementById("login-password");
+    const emailInput = document.getElementById("login-email");
+    const passwordInput = document.getElementById("login-password");
+    const togglePassBtn = document.getElementById("btn-toggle-password");
+    const forgotBtn = document.getElementById("btn-forgot-password");
+    const submitBtn = document.getElementById("btn-login-submit");
+    const googleBtn = document.getElementById("btn-login-google");
+    const tempBtn = document.getElementById("btn-login-temp");
     const errEl = document.getElementById("login-error");
+    const successEl = document.getElementById("login-success");
+    const userBadge = document.getElementById("auth-user-badge");
 
-    const isAuthed = localStorage.getItem(AUTH_STORAGE_KEY) === "true";
-    if (isAuthed) {
-        overlay.classList.add("hidden");
-    } else {
-        overlay.classList.remove("hidden");
-        setTimeout(() => input.focus(), 120);
+    let hasLoadedAuthenticatedSession = false;
+    let isExplicitLoginAction = false;
+
+    function showAuthError(message) {
+        successEl.classList.add("hidden");
+        errEl.textContent = message;
+        errEl.classList.remove("hidden");
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake");
     }
 
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const typed = input.value.trim();
-        if (typed === TEMP_AUTH_PASSWORD) {
-            localStorage.removeItem(AUTH_STORAGE_KEY);
-            if (typeof enterTempMode === "function") enterTempMode();
-            errEl.classList.add("hidden");
-            overlay.classList.add("hidden");
-            input.value = "";
-            showToast("👀 Modo temporário ativado — nada será salvo!");
-        } else if (AUTH_PASSWORDS.includes(typed)) {
-            if (isTempSession && typeof exitTempMode === "function") {
-                exitTempMode();
-            } else {
-                isTempSession = false;
-            }
-            localStorage.setItem(AUTH_STORAGE_KEY, "true");
-            errEl.classList.add("hidden");
-            overlay.classList.add("hidden");
-            input.value = "";
-            showToast("🔓 Bem-vindos de volta ao Nosso Mapa de Minas!");
-        } else {
-            errEl.classList.remove("hidden");
-            card.classList.remove("animate-shake");
-            void card.offsetWidth;
-            card.classList.add("animate-shake");
-            input.select();
-        }
-    });
+    function showAuthSuccess(message) {
+        errEl.classList.add("hidden");
+        successEl.textContent = message;
+        successEl.classList.remove("hidden");
+    }
 
-    document.getElementById("btn-logout").addEventListener("click", () => {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
+    function clearAuthMessages() {
+        errEl.classList.add("hidden");
+        successEl.classList.add("hidden");
+    }
+
+    function setLoadingState(loading, label) {
+        submitBtn.disabled = loading;
+        googleBtn.disabled = loading;
+        tempBtn.disabled = loading;
+        submitBtn.classList.toggle("opacity-60", loading);
+        googleBtn.classList.toggle("opacity-60", loading);
+        submitBtn.textContent = loading ? (label || "Entrando...") : "Entrar no Mapa 🗺️";
+    }
+
+    function showLoginForm() {
+        checkingEl.classList.add("hidden");
+        formContainer.classList.remove("hidden");
+    }
+
+    function clearSessionDataFromMemory() {
+        hasLoadedAuthenticatedSession = false;
+        currentAuthUser = null;
+        placesMap.clear();
+        budgetsMap.clear();
+        mapsList = [];
+        selectedPlaceId = null;
+        renderMarkers();
+        renderCityList();
+        updateStats();
+        if (userBadge) {
+            userBadge.textContent = "";
+            userBadge.classList.add("hidden");
+            userBadge.classList.remove("sm:inline-flex");
+        }
+    }
+
+    function closeAllModalsOnAuthChange() {
         closePanel();
         closeListDrawer();
         closeMapsModal();
         if (typeof closeCalculatorModal === "function") closeCalculatorModal();
-        if (isTempSession) {
-            isTempSession = false;
-            if (typeof exitTempMode === "function") exitTempMode();
-        }
         const retroModal = document.getElementById("retrospective-modal");
         if (retroModal) {
             retroModal.classList.add("hidden");
             retroModal.classList.remove("flex");
         }
-        overlay.classList.remove("hidden");
-        input.value = "";
-        errEl.classList.add("hidden");
-        setTimeout(() => input.focus(), 120);
+    }
+
+    function updateUserBadge(label, title) {
+        if (!userBadge) return;
+        userBadge.textContent = label;
+        userBadge.title = title || label;
+        userBadge.classList.remove("hidden");
+        userBadge.classList.add("sm:inline-flex");
+    }
+
+    togglePassBtn.addEventListener("click", () => {
+        const isHidden = passwordInput.type === "password";
+        passwordInput.type = isHidden ? "text" : "password";
+        togglePassBtn.textContent = isHidden ? "🙈" : "👁️";
     });
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAuthMessages();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        if (!email || !password) {
+            showAuthError("Preencha seu e-mail e senha.");
+            return;
+        }
+        if (!window.NossoMapaAuth?.isReady?.()) {
+            showAuthError("Serviço de autenticação ainda carregando. Tente novamente em instantes.");
+            return;
+        }
+        try {
+            isExplicitLoginAction = true;
+            setLoadingState(true, "Entrando...");
+            await window.NossoMapaAuth.loginWithEmail(email, password);
+        } catch (err) {
+            isExplicitLoginAction = false;
+            showAuthError(getFirebaseAuthErrorMessage(err));
+            passwordInput.select();
+        } finally {
+            setLoadingState(false);
+        }
+    });
+
+    googleBtn.addEventListener("click", async () => {
+        clearAuthMessages();
+        if (!window.NossoMapaAuth?.isReady?.()) {
+            showAuthError("Serviço de autenticação ainda carregando. Tente novamente em instantes.");
+            return;
+        }
+        try {
+            isExplicitLoginAction = true;
+            setLoadingState(true, "Conectando com Google...");
+            await window.NossoMapaAuth.loginWithGoogle();
+        } catch (err) {
+            isExplicitLoginAction = false;
+            showAuthError(getFirebaseAuthErrorMessage(err));
+        } finally {
+            setLoadingState(false);
+        }
+    });
+
+    forgotBtn.addEventListener("click", async () => {
+        clearAuthMessages();
+        const email = emailInput.value.trim();
+        if (!email) {
+            showAuthError("Digite seu e-mail acima para receber o link de redefinição.");
+            emailInput.focus();
+            return;
+        }
+        if (!window.NossoMapaAuth?.isReady?.()) {
+            showAuthError("Serviço de autenticação indisponível no momento.");
+            return;
+        }
+        try {
+            setLoadingState(true, "Enviando e-mail...");
+            await window.NossoMapaAuth.resetPassword(email);
+            showAuthSuccess("Enviamos um e-mail de redefinição de senha! Verifique sua caixa de entrada e spam.");
+        } catch (err) {
+            showAuthError(getFirebaseAuthErrorMessage(err));
+        } finally {
+            setLoadingState(false);
+        }
+    });
+
+    tempBtn.addEventListener("click", () => {
+        clearAuthMessages();
+        if (typeof enterTempMode === "function") enterTempMode();
+        overlay.classList.add("hidden");
+        passwordInput.value = "";
+        updateUserBadge("👀 Visitante", "Modo visitante (demonstração)");
+        showToast("👀 Modo visitante ativado — nada será salvo!");
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+        closeAllModalsOnAuthChange();
+        if (isTempSession) {
+            isTempSession = false;
+            clearSessionDataFromMemory();
+            showLoginForm();
+            overlay.classList.remove("hidden");
+            clearAuthMessages();
+            setTimeout(() => emailInput.focus(), 120);
+            return;
+        }
+        if (window.NossoMapaAuth?.logout) {
+            await window.NossoMapaAuth.logout();
+        } else {
+            clearSessionDataFromMemory();
+            showLoginForm();
+            overlay.classList.remove("hidden");
+        }
+    });
+
+    // Hooks chamados pelo js/firebase-sync.js quando o estado do Firebase Auth muda
+    window.NossoMapa = window.NossoMapa || {};
+    window.NossoMapa.onAuthStateChanged = (user) => {
+        showLoginForm();
+        if (user) {
+            currentAuthUser = user;
+            if (isTempSession) {
+                isTempSession = false;
+            }
+            if (!hasLoadedAuthenticatedSession) {
+                hasLoadedAuthenticatedSession = true;
+                loadMapsListFromLocal();
+                initDefaultPlaces();
+                loadBudgetsFromLocalCache();
+                renderMarkers();
+                renderCityList();
+                updateStats();
+                if (typeof renderMapsModalList === "function") renderMapsModalList();
+                if (typeof onMapSwitchedCalculator === "function") onMapSwitchedCalculator();
+            }
+            const label = user.displayName ? user.displayName.split(" ")[0] : (user.email || "Conectado");
+            updateUserBadge(`👤 ${label}`, user.email || label);
+            clearAuthMessages();
+            passwordInput.value = "";
+            overlay.classList.add("hidden");
+            if (isExplicitLoginAction) {
+                isExplicitLoginAction = false;
+                showToast("🔓 Bem-vindos de volta ao Nosso Mapa de Minas!");
+            }
+        } else {
+            if (!isTempSession) {
+                closeAllModalsOnAuthChange();
+                clearSessionDataFromMemory();
+                overlay.classList.remove("hidden");
+                setTimeout(() => emailInput.focus(), 120);
+            }
+        }
+    };
+
+    window.NossoMapa.onAuthError = (err) => {
+        showLoginForm();
+        showAuthError(getFirebaseAuthErrorMessage(err));
+    };
+
+    window.NossoMapa.onAuthUnavailable = () => {
+        showLoginForm();
+        showAuthError("Não foi possível conectar ao Firebase Auth. Você ainda pode usar o Modo Visitante.");
+    };
+
+    window.NossoMapa.onCloudPermissionDenied = async () => {
+        showLoginForm();
+        showAuthError("Esta conta não tem permissão para acessar os mapas na nuvem.");
+        if (window.NossoMapaAuth?.logout) {
+            await window.NossoMapaAuth.logout();
+        }
+    };
 }
 
 // Monta URL oficial de rotas do Google Maps com a cidade como destino

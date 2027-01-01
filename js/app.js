@@ -1,16 +1,10 @@
 // =====================================================================
-// INICIALIZAÇÃO IMEDIATA E SÍNCRONA DA APLICAÇÃO
+// INICIALIZAÇÃO IMEDIATA DA APLICAÇÃO (DADOS CARREGADOS APÓS AUTENTICAÇÃO)
 // =====================================================================
 
 initAuthGate();
-loadMapsListFromLocal();
-initDefaultPlaces();
-loadBudgetsFromLocalCache();
 initIconPicker();
 initCalculator();
 if (typeof initGraphicsSettings === "function") initGraphicsSettings();
 zoom = computeInitialZoom();
 applyTransform(false);
-renderMarkers();
-renderCityList();
-updateStats();

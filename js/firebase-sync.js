@@ -1,5 +1,5 @@
 // =====================================================================
-// SINCRONIZAÇÃO EM TEMPO REAL COM FIREBASE FIRESTORE (OPCIONAL)
+// AUTENTICAÇÃO (FIREBASE AUTH) E SINCRONIZAÇÃO EM TEMPO REAL (FIRESTORE)
 // =====================================================================
 
 (() => {
@@ -17,15 +17,63 @@
     async function initFirebase() {
         try {
             const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-            const { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+            const {
+                getAuth,
+                onAuthStateChanged,
+                signInWithEmailAndPassword,
+                GoogleAuthProvider,
+                signInWithPopup,
+                signInWithRedirect,
+                getRedirectResult,
+                sendPasswordResetEmail,
+                signOut
+            } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+            const {
+                getFirestore,
+                collection,
+                doc,
+                setDoc,
+                deleteDoc,
+                onSnapshot
+            } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
             const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            auth.languageCode = "pt-BR";
             const db = getFirestore(app);
+            const googleProvider = new GoogleAuthProvider();
+            googleProvider.setCustomParameters({ prompt: "select_account" });
+
+            let unsubscribeMapsList = null;
             let unsubscribeCidades = null;
             let unsubscribeOrcamentos = null;
+            let latestCloudMapsList = null;
+            let cloudSyncStarted = false;
+
+            function stopCloudSync() {
+                cloudSyncStarted = false;
+                latestCloudMapsList = null;
+                if (typeof unsubscribeMapsList === "function") {
+                    unsubscribeMapsList();
+                    unsubscribeMapsList = null;
+                }
+                if (typeof unsubscribeCidades === "function") {
+                    unsubscribeCidades();
+                    unsubscribeCidades = null;
+                }
+                if (typeof unsubscribeOrcamentos === "function") {
+                    unsubscribeOrcamentos();
+                    unsubscribeOrcamentos = null;
+                }
+            }
+
+            function ensureAuthenticated() {
+                return Boolean(auth.currentUser);
+            }
 
             // Garante que os metadados dos mapas sejam sincronizados
             window.NossoMapaSalvarMapaMetaNuvem = async (meta) => {
+                if (!ensureAuthenticated()) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
                     await setDoc(doc(db, MAPS_COLLECTION, meta.id), meta, { merge: true });
@@ -37,6 +85,7 @@
             };
 
             window.NossoMapaExcluirMapaNuvem = async (mapId) => {
+                if (!ensureAuthenticated()) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
                     await deleteDoc(doc(db, MAPS_COLLECTION, mapId));
@@ -48,6 +97,7 @@
             };
 
             window.NossoMapaSalvarNuvem = async (mapId, cidadeId, dados) => {
+                if (!ensureAuthenticated()) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
                     await setDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId), dados, { merge: true });
@@ -59,6 +109,7 @@
             };
 
             window.NossoMapaExcluirNuvem = async (mapId, cidadeId) => {
+                if (!ensureAuthenticated()) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
                     await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId));
@@ -70,6 +121,7 @@
             };
 
             window.NossoMapaSalvarOrcamentoNuvem = async (mapId, budgetId, dados) => {
+                if (!ensureAuthenticated()) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
                     await setDoc(doc(db, MAPS_COLLECTION, mapId, "orcamentos", budgetId), dados, { merge: true });
@@ -81,6 +133,7 @@
             };
 
             window.NossoMapaExcluirOrcamentoNuvem = async (mapId, budgetId) => {
+                if (!ensureAuthenticated()) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
                     await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "orcamentos", budgetId));
@@ -92,6 +145,7 @@
             };
 
             window.NossoMapaAssinarMapa = (mapId) => {
+                if (!ensureAuthenticated()) return;
                 if (typeof unsubscribeCidades === "function") {
                     unsubscribeCidades();
                 }
@@ -127,26 +181,41 @@
                 });
             };
 
-            let latestCloudMapsList = null;
-            // Ouve a lista de mapas em tempo real
-            onSnapshot(collection(db, MAPS_COLLECTION), (snapshot) => {
-                if (snapshot.empty) {
-                    // Sobe os mapas padrão iniciais se a coleção estiver vazia
-                    const defaults = window.NossoMapa?.getMapsList() || [];
-                    defaults.forEach(m => window.NossoMapaSalvarMapaMetaNuvem(m));
-                } else {
-                    const lista = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    lista.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-                    latestCloudMapsList = lista;
-                    window.NossoMapa?.aplicarListaMapasNuvem(lista);
+            function startCloudSync() {
+                if (!ensureAuthenticated() || cloudSyncStarted) return;
+                cloudSyncStarted = true;
+
+                unsubscribeMapsList = onSnapshot(collection(db, MAPS_COLLECTION), (snapshot) => {
+                    if (snapshot.empty) {
+                        const defaults = window.NossoMapa?.getMapsList() || [];
+                        defaults.forEach(m => window.NossoMapaSalvarMapaMetaNuvem(m));
+                    } else {
+                        const lista = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                        lista.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        latestCloudMapsList = lista;
+                        window.NossoMapa?.aplicarListaMapasNuvem(lista);
+                    }
+                    window.NossoMapa?.setSyncBadge("synced");
+                }, (err) => {
+                    console.warn("Firestore offline/bloqueado ao ler mapas_lista:", err);
+                    window.NossoMapa?.setSyncBadge("local");
+                    if (err?.code === "permission-denied") {
+                        window.NossoMapa?.onCloudPermissionDenied?.();
+                    }
+                });
+
+                const activeId = window.NossoMapa?.getCurrentMapId();
+                if (activeId) {
+                    window.NossoMapaAssinarMapa(activeId);
                 }
-                window.NossoMapa?.setSyncBadge("synced");
-            }, (err) => {
-                console.warn("Firestore offline/bloqueado ao ler mapas_lista:", err);
-                window.NossoMapa?.setSyncBadge("local");
-            });
+            }
 
             window.NossoMapaSincronizarTudo = () => {
+                if (!ensureAuthenticated()) return;
+                if (!cloudSyncStarted) {
+                    startCloudSync();
+                    return;
+                }
                 if (latestCloudMapsList) {
                     window.NossoMapa?.aplicarListaMapasNuvem(latestCloudMapsList);
                 }
@@ -154,14 +223,47 @@
                 if (id) window.NossoMapaAssinarMapa(id);
             };
 
-            // Assina imediatamente o mapa ativo
-            const activeId = window.NossoMapa?.getCurrentMapId();
-            if (activeId) {
-                window.NossoMapaAssinarMapa(activeId);
-            }
+            window.NossoMapaAuth = {
+                isReady: () => true,
+                getCurrentUser: () => auth.currentUser,
+                loginWithEmail: (email, password) => signInWithEmailAndPassword(auth, email, password),
+                loginWithGoogle: async () => {
+                    try {
+                        return await signInWithPopup(auth, googleProvider);
+                    } catch (err) {
+                        if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
+                            return signInWithRedirect(auth, googleProvider);
+                        }
+                        throw err;
+                    }
+                },
+                resetPassword: (email) => sendPasswordResetEmail(auth, email),
+                logout: async () => {
+                    stopCloudSync();
+                    await signOut(auth);
+                }
+            };
+
+            // Trata retorno de login via redirect (mobile/popup bloqueado)
+            getRedirectResult(auth).catch((err) => {
+                console.warn("Erro no retorno do login Google:", err);
+                window.NossoMapa?.onAuthError?.(err);
+            });
+
+            // Observa mudanças reais de sessão do Firebase Auth
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    window.NossoMapa?.onAuthStateChanged?.(user);
+                    startCloudSync();
+                } else {
+                    stopCloudSync();
+                    window.NossoMapa?.onAuthStateChanged?.(null);
+                }
+            });
         } catch (err) {
-            console.warn("Firebase indisponível, operando em modo local:", err);
+            console.warn("Firebase indisponível, operando em modo offline:", err);
             window.NossoMapa?.setSyncBadge("local");
+            window.NossoMapa?.onAuthUnavailable?.(err);
         }
     }
 
