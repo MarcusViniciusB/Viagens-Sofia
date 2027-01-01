@@ -19,12 +19,7 @@
                 <stop offset="0%" stop-color="#8A3E22"/>
                 <stop offset="100%" stop-color="#692D17"/>
             </linearGradient>
-            <linearGradient id="spOceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.55"/>
-                <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#0284C7" stop-opacity="0.35"/>
-            </linearGradient>
-            <path id="sp-outline-path" d="M 148,225 C 185,178 245,148 315,135 C 378,124 445,126 510,140 C 556,150 582,188 598,236 C 612,276 616,322 652,350 C 690,378 738,376 785,374 C 835,372 882,380 904,404 C 918,420 896,448 866,466 C 834,485 802,502 764,522 C 728,542 702,554 674,568 C 638,586 604,614 574,648 C 548,676 526,696 502,684 C 476,670 462,638 432,616 C 398,592 356,574 316,544 C 272,512 222,522 164,524 C 118,526 84,514 88,484 C 94,444 128,402 146,354 C 162,310 120,262 148,225 Z"/>
+            <path id="sp-outline-path" d="M 140,210 C 185,165 250,138 320,126 C 385,115 452,118 518,132 C 564,142 595,180 612,226 C 626,264 635,305 675,326 C 720,348 770,340 820,336 C 865,332 908,348 925,380 C 938,404 912,438 880,462 C 848,486 812,506 774,528 C 736,548 706,562 676,578 C 640,596 606,622 576,654 C 550,682 528,700 502,688 C 474,674 460,640 430,618 C 396,594 354,576 314,546 C 270,514 220,524 162,526 C 116,528 82,516 86,484 C 92,442 126,398 144,348 C 160,302 114,250 140,210 Z"/>
             <clipPath id="sp-clip">
                 <use href="#sp-outline-path"/>
             </clipPath>
@@ -101,16 +96,6 @@
             </symbol>
         </defs>
 
-        <!-- Oceano Atlântico estilizado no Litoral Paulista -->
-        <g pointer-events="none" aria-hidden="true">
-            <path d="M 520,730 Q 620,660 725,595 Q 825,535 955,445 L 970,745 Z" fill="url(#spOceanGrad)" stroke="#38BDF8" stroke-width="2" stroke-dasharray="10 6" opacity="0.85"/>
-            <path d="M 650,655 Q 675,643 700,655 T 750,655" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
-            <path d="M 745,590 Q 770,578 795,590 T 845,590" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.68"/>
-            <path d="M 575,700 Q 600,688 625,700 T 675,700" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
-            <use href="#sym-sailboat" x="780" y="618"/>
-            <use href="#sym-sailboat" x="885" y="520" transform="scale(0.85)"/>
-        </g>
-
         <!-- Nuvens Flutuantes -->
         <g id="ambient-clouds" pointer-events="none" aria-hidden="true">
             <g class="cloud-1" transform="translate(150, 96)">
@@ -121,42 +106,53 @@
             </g>
         </g>
 
-        <!-- BASE 2.5D DO ESTADO DE SÃO PAULO -->
+        <!-- BASE 2.5D DO ESTADO DE SÃO PAULO (COM HALO COSTEIRO HARMONIZADO) -->
         <g id="mg-3d-base">
-            <ellipse cx="485" cy="445" rx="390" ry="270" fill="#2D241E" opacity="0.16"/>
-            <use href="#sp-outline-path" transform="translate(0, 22)" fill="url(#mgDeepBase)" stroke="#2D241E" stroke-width="6" stroke-linejoin="round"/>
-            <use href="#sp-outline-path" transform="translate(0, 12)" fill="url(#mgExtrusion)" stroke="#2D241E" stroke-width="5.5" stroke-linejoin="round"/>
+            <!-- Halo de água suave ao redor da ilha (idêntico ao padrão de MG) -->
+            <use href="#sp-outline-path" transform="translate(0, 22)" fill="none" stroke="#8CE9FA" stroke-width="76" stroke-linejoin="round" opacity="0.38"/>
+            <use href="#sp-outline-path" transform="translate(0, 22)" fill="none" stroke="#B7F4FF" stroke-width="40" stroke-linejoin="round" opacity="0.52"/>
+            <use href="#sp-outline-path" transform="translate(0, 24)" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-dasharray="28 18" stroke-linecap="round" stroke-linejoin="round" class="sea-foam-ring" opacity="0.78"/>
+
+            <!-- Barquinhos proporcionais no litoral paulista -->
+            <use href="#sym-sailboat" x="782" y="578" width="28" height="24"/>
+            <use href="#sym-sailboat" x="888" y="492" width="24" height="21"/>
+            <use href="#sym-sailboat" x="625" y="665" width="24" height="21"/>
+
+            <!-- Sombra e extrusão 2.5D -->
+            <use href="#sp-outline-path" transform="translate(10, 44)" fill="rgba(45, 36, 30, 0.10)"/>
+            <use href="#sp-outline-path" transform="translate(0, 26)" fill="url(#mgDeepBase)" stroke="#2D241E" stroke-width="4.5" stroke-linejoin="round"/>
+            <use href="#sp-outline-path" transform="translate(0, 14)" fill="url(#mgExtrusion)" stroke="#2D241E" stroke-width="4.5" stroke-linejoin="round"/>
 
             <g id="mg-surface-group">
-                <use href="#sp-outline-path" fill="url(#mgSurface)" stroke="#2D241E" stroke-width="6" stroke-linejoin="round"/>
+                <use href="#sp-outline-path" fill="url(#mgSurface)" stroke="#2D241E" stroke-width="5.5" stroke-linejoin="round"/>
                 <g clip-path="url(#sp-clip)">
                     <rect x="0" y="0" width="1000" height="800" fill="url(#sp-terrain-grain)" opacity="0.9"/>
                     <ellipse cx="260" cy="360" rx="170" ry="150" fill="url(#spOesteGrad)"/>
                     <ellipse cx="705" cy="450" rx="165" ry="125" fill="url(#spSerraGrad)"/>
 
-                    <!-- Litoral Arenoso -->
-                    <path d="M 520,680 Q 600,610 690,555 Q 785,505 885,435" fill="none" stroke="#FDE68A" stroke-width="14" stroke-linecap="round" opacity="0.72"/>
+                    <!-- Faixa de Areia do Litoral -->
+                    <path d="M 520,680 Q 600,610 690,555 Q 785,505 895,435" fill="none" stroke="#FDE68A" stroke-width="14" stroke-linecap="round" opacity="0.72"/>
 
                     <!-- Rios Principais (Tietê, Paranapanema, Paraíba do Sul) -->
                     <path class="map-river-main" d="M 675,495 Q 570,455 470,395 T 275,280 T 145,235" fill="none" stroke="#38BDF8" stroke-width="7.5" stroke-linecap="round" opacity="0.82"/>
                     <path class="map-river-shine" d="M 675,495 Q 570,455 470,395 T 275,280 T 145,235" fill="none" stroke="#E0F2FE" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
                     <path class="map-river-sec" d="M 435,605 Q 320,535 205,515 T 95,500" fill="none" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round" opacity="0.72"/>
-                    <path class="map-river-sec" d="M 685,470 Q 755,435 820,405 T 895,395" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+                    <path class="map-river-sec" d="M 685,465 Q 755,425 825,395 T 900,380" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
 
-                    <!-- Serras, Florestas e Café -->
-                    <use href="#sym-mtn-twin" x="720" y="398"/>
-                    <use href="#sym-mtn-green" x="645" y="370"/>
-                    <use href="#sym-mtn-green" x="590" y="545"/>
-                    <use href="#sym-tree-araucaria" x="755" y="422"/>
-                    <use href="#sym-tree-araucaria" x="705" y="410"/>
-                    <use href="#sym-tree-lush" x="455" y="615"/>
-                    <use href="#sym-tree-lush" x="515" y="635"/>
-                    <use href="#sym-tree-palm" x="835" y="472"/>
-                    <use href="#sym-tree-palm" x="715" y="535"/>
-                    <use href="#sym-tree-palm" x="560" y="635"/>
-                    <use href="#sym-coffee-row" x="495" y="215"/>
-                    <use href="#sym-coffee-row" x="545" y="265"/>
-                    <use href="#sym-coffee-row" x="395" y="275"/>
+                    <!-- Serras, Florestas e Café (com width/height explícitos!) -->
+                    <use href="#sym-mtn-twin" x="705" y="370" width="52" height="28"/>
+                    <use href="#sym-mtn-green" x="635" y="352" width="40" height="26"/>
+                    <use href="#sym-mtn-green" x="580" y="535" width="38" height="25"/>
+                    <use href="#sym-tree-araucaria" x="752" y="395" width="22" height="26"/>
+                    <use href="#sym-tree-araucaria" x="702" y="388" width="20" height="24"/>
+                    <use href="#sym-tree-lush" x="450" y="600" width="24" height="24"/>
+                    <use href="#sym-tree-lush" x="505" y="625" width="24" height="24"/>
+                    <use href="#sym-tree-palm" x="832" y="452" width="20" height="24"/>
+                    <use href="#sym-tree-palm" x="712" y="522" width="20" height="24"/>
+                    <use href="#sym-tree-palm" x="556" y="624" width="20" height="24"/>
+                    <use href="#sym-coffee-row" x="485" y="210" width="32" height="14"/>
+                    <use href="#sym-coffee-row" x="540" y="255" width="32" height="14"/>
+                    <use href="#sym-coffee-row" x="390" y="268" width="32" height="14"/>
                 </g>
 
                 <!-- Neblina do Modo Exploração -->
@@ -188,7 +184,7 @@
         <!-- Pássaros & Rosa dos Ventos -->
         <g id="ambient-birds" pointer-events="none" aria-hidden="true">
             <g class="ambient-bird bird-1" stroke="#2D241E" stroke-width="1.8" fill="none" stroke-linecap="round">
-                <path d="M 790,340 Q 795,334 800,340 Q 805,334 810,340"/>
+                <path d="M 790,310 Q 795,304 800,310 Q 805,304 810,310"/>
             </g>
             <g class="ambient-bird bird-2" stroke="#2D241E" stroke-width="1.7" fill="none" stroke-linecap="round">
                 <path d="M 250,180 Q 255,174 260,180 Q 265,174 270,180"/>
@@ -209,55 +205,56 @@
 
     const SP_PLACES = [
         // Capital e Grande SP
-        { id: "sp-sao-paulo", state: "SP", name: "São Paulo", mapsQuery: "São Paulo, SP, Brasil", region: "Capital e Grande SP", distBH: 0, distCapital: 0, icon: "city", priority: true, x: 65.8, y: 50.5, highlights: "Avenida Paulista, Parque Ibirapuera, MASP, Pinacoteca e gastronomia mundial." },
-        { id: "sp-embu-das-artes", state: "SP", name: "Embu das Artes", mapsQuery: "Embu das Artes, SP, Brasil", region: "Capital e Grande SP", distBH: 30, distCapital: 30, icon: "museum", x: 62.2, y: 52.0, highlights: "Feira de artes e artesanato, centro histórico e gastronomia." },
-        { id: "sp-paranapiacaba", state: "SP", name: "Paranapiacaba", mapsQuery: "Paranapiacaba, Santo André, SP, Brasil", region: "Capital e Grande SP", distBH: 52, distCapital: 52, icon: "train", priority: true, x: 68.5, y: 53.0, highlights: "Vila ferroviária inglesa, neblina da Serra do Mar e trilhas." },
-        { id: "sp-atibaia", state: "SP", name: "Atibaia", mapsQuery: "Atibaia, SP, Brasil", region: "Capital e Grande SP", distBH: 67, distCapital: 67, icon: "mountain", x: 66.0, y: 45.2, highlights: "Pedra Grande, Festa das Flores e Morango e clima de serra." },
-        { id: "sp-sao-roque", state: "SP", name: "São Roque", mapsQuery: "Roteiro do Vinho, São Roque, SP, Brasil", region: "Capital e Grande SP", distBH: 65, distCapital: 65, icon: "cheese", x: 60.2, y: 50.2, highlights: "Roteiro do Vinho, vinícolas, alcachofras e Ski Mountain Park." },
+        { id: "sp-sao-paulo", state: "SP", name: "São Paulo", mapsQuery: "São Paulo, SP, Brasil", region: "Capital e Grande SP", distBH: 0, distCapital: 0, icon: "city", priority: true, x: 65.8, y: 53.0, highlights: "Avenida Paulista, Parque Ibirapuera, MASP, Pinacoteca e gastronomia mundial." },
+        { id: "sp-mogi-das-cruzes", state: "SP", name: "Mogi das Cruzes", mapsQuery: "Mogi das Cruzes, SP, Brasil", region: "Capital e Grande SP", distBH: 58, distCapital: 58, icon: "mountain", priority: true, x: 70.6, y: 52.8, highlights: "Serra do Itapeti, Pico do Urubu, Parque Centenário e tradição de orquídeas e caqui." },
+        { id: "sp-embu-das-artes", state: "SP", name: "Embu das Artes", mapsQuery: "Embu das Artes, SP, Brasil", region: "Capital e Grande SP", distBH: 30, distCapital: 30, icon: "museum", x: 62.2, y: 54.0, highlights: "Feira de artes e artesanato, centro histórico e gastronomia." },
+        { id: "sp-paranapiacaba", state: "SP", name: "Paranapiacaba", mapsQuery: "Paranapiacaba, Santo André, SP, Brasil", region: "Capital e Grande SP", distBH: 52, distCapital: 52, icon: "train", priority: true, x: 68.5, y: 56.2, highlights: "Vila ferroviária inglesa, neblina da Serra do Mar e trilhas." },
+        { id: "sp-atibaia", state: "SP", name: "Atibaia", mapsQuery: "Atibaia, SP, Brasil", region: "Capital e Grande SP", distBH: 67, distCapital: 67, icon: "mountain", x: 65.6, y: 47.0, highlights: "Pedra Grande, Festa das Flores e Morango e clima de serra." },
+        { id: "sp-sao-roque", state: "SP", name: "São Roque", mapsQuery: "Roteiro do Vinho, São Roque, SP, Brasil", region: "Capital e Grande SP", distBH: 65, distCapital: 65, icon: "cheese", x: 60.2, y: 52.2, highlights: "Roteiro do Vinho, vinícolas, alcachofras e Ski Mountain Park." },
 
         // Litoral Norte
-        { id: "sp-ubatuba", state: "SP", name: "Ubatuba", mapsQuery: "Ubatuba, SP, Brasil", region: "Litoral Norte", distBH: 224, distCapital: 224, icon: "beach", priority: true, x: 85.8, y: 46.8, highlights: "Mais de 100 praias, Ilha Anchieta, Projeto Tamar e Mata Atlântica." },
-        { id: "sp-ilhabela", state: "SP", name: "Ilhabela", mapsQuery: "Ilhabela, SP, Brasil", region: "Litoral Norte", distBH: 210, distCapital: 210, icon: "beach", priority: true, x: 83.8, y: 50.6, highlights: "Praia de Castelhanos, cachoeiras, vela e centro histórico." },
-        { id: "sp-sao-sebastiao", state: "SP", name: "São Sebastião / Maresias", mapsQuery: "Maresias, São Sebastião, SP, Brasil", region: "Litoral Norte", distBH: 195, distCapital: 195, icon: "beach", priority: true, x: 80.5, y: 50.0, highlights: "Maresias, Juquehy, Barra do Sahy e surf." },
-        { id: "sp-caraguatatuba", state: "SP", name: "Caraguatatuba", mapsQuery: "Caraguatatuba, SP, Brasil", region: "Litoral Norte", distBH: 175, distCapital: 175, icon: "beach", x: 82.2, y: 48.2, highlights: "Mirante do Camaroeiro, Praia Martim de Sá e orla." },
-        { id: "sp-bertioga", state: "SP", name: "Bertioga / Riviera", mapsQuery: "Riviera de São Lourenço, Bertioga, SP, Brasil", region: "Litoral Norte", distBH: 115, distCapital: 115, icon: "beach", x: 74.0, y: 53.2, highlights: "Riviera de São Lourenço, Forte São João e trilhas." },
+        { id: "sp-ubatuba", state: "SP", name: "Ubatuba", mapsQuery: "Ubatuba, SP, Brasil", region: "Litoral Norte", distBH: 224, distCapital: 224, icon: "beach", priority: true, x: 85.2, y: 53.0, highlights: "Mais de 100 praias, Ilha Anchieta, Projeto Tamar e Mata Atlântica." },
+        { id: "sp-ilhabela", state: "SP", name: "Ilhabela", mapsQuery: "Ilhabela, SP, Brasil", region: "Litoral Norte", distBH: 210, distCapital: 210, icon: "beach", priority: true, x: 82.0, y: 56.0, highlights: "Praia de Castelhanos, cachoeiras, vela e centro histórico." },
+        { id: "sp-sao-sebastiao", state: "SP", name: "São Sebastião / Maresias", mapsQuery: "Maresias, São Sebastião, SP, Brasil", region: "Litoral Norte", distBH: 195, distCapital: 195, icon: "beach", priority: true, x: 78.6, y: 57.5, highlights: "Maresias, Juquehy, Barra do Sahy e surf." },
+        { id: "sp-caraguatatuba", state: "SP", name: "Caraguatatuba", mapsQuery: "Caraguatatuba, SP, Brasil", region: "Litoral Norte", distBH: 175, distCapital: 175, icon: "beach", x: 80.5, y: 54.8, highlights: "Mirante do Camaroeiro, Praia Martim de Sá e orla." },
+        { id: "sp-bertioga", state: "SP", name: "Bertioga / Riviera", mapsQuery: "Riviera de São Lourenço, Bertioga, SP, Brasil", region: "Litoral Norte", distBH: 115, distCapital: 115, icon: "beach", x: 73.6, y: 59.5, highlights: "Riviera de São Lourenço, Forte São João e trilhas." },
 
         // Baixada Santista & Litoral Sul
-        { id: "sp-santos", state: "SP", name: "Santos", mapsQuery: "Santos, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 78, distCapital: 78, icon: "beach", priority: true, x: 69.5, y: 55.2, highlights: "Maior jardim de orla do mundo, Museu do Café e bondinho histórico." },
-        { id: "sp-guaruja", state: "SP", name: "Guarujá", mapsQuery: "Guarujá, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 95, distCapital: 95, icon: "beach", x: 71.5, y: 54.6, highlights: "Praia da Enseada, Pernambuco, Pitangueiras e mirantes." },
-        { id: "sp-itanhaem", state: "SP", name: "Itanhaém", mapsQuery: "Itanhaém, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 110, distCapital: 110, icon: "beach", x: 64.2, y: 58.6, highlights: "Cama de Anchieta, Convento Nossa Senhora da Conceição e praias." },
-        { id: "sp-peruibe", state: "SP", name: "Peruíbe", mapsQuery: "Peruíbe, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 138, distCapital: 138, icon: "beach", x: 61.5, y: 60.5, highlights: "Estação Ecológica Juréia-Itatins, Praia do Guaraú e cachoeiras." },
-        { id: "sp-ilha-comprida", state: "SP", name: "Ilha Comprida / Iguape", mapsQuery: "Ilha Comprida, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 205, distCapital: 205, icon: "beach", x: 56.2, y: 64.5, highlights: "Dunas, 74 km de praias preservadas e centro histórico de Iguape." },
-        { id: "sp-cananeia", state: "SP", name: "Cananéia / Ilha do Cardoso", mapsQuery: "Cananéia, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 265, distCapital: 265, icon: "beach", priority: true, x: 52.0, y: 67.6, highlights: "Parque Estadual da Ilha do Cardoso, golfinhos e manguezais." },
+        { id: "sp-santos", state: "SP", name: "Santos", mapsQuery: "Santos, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 78, distCapital: 78, icon: "beach", priority: true, x: 69.2, y: 62.5, highlights: "Maior jardim de orla do mundo, Museu do Café e bondinho histórico." },
+        { id: "sp-guaruja", state: "SP", name: "Guarujá", mapsQuery: "Guarujá, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 95, distCapital: 95, icon: "beach", x: 71.4, y: 61.2, highlights: "Praia da Enseada, Pernambuco, Pitangueiras e mirantes." },
+        { id: "sp-itanhaem", state: "SP", name: "Itanhaém", mapsQuery: "Itanhaém, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 110, distCapital: 110, icon: "beach", x: 64.2, y: 65.5, highlights: "Cama de Anchieta, Convento Nossa Senhora da Conceição e praias." },
+        { id: "sp-peruibe", state: "SP", name: "Peruíbe", mapsQuery: "Peruíbe, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 138, distCapital: 138, icon: "beach", x: 61.2, y: 68.0, highlights: "Estação Ecológica Juréia-Itatins, Praia do Guaraú e cachoeiras." },
+        { id: "sp-ilha-comprida", state: "SP", name: "Ilha Comprida / Iguape", mapsQuery: "Ilha Comprida, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 205, distCapital: 205, icon: "beach", x: 56.2, y: 74.5, highlights: "Dunas, 74 km de praias preservadas e centro histórico de Iguape." },
+        { id: "sp-cananeia", state: "SP", name: "Cananéia / Ilha do Cardoso", mapsQuery: "Cananéia, SP, Brasil", region: "Baixada Santista e Litoral Sul", distBH: 265, distCapital: 265, icon: "beach", priority: true, x: 52.0, y: 79.0, highlights: "Parque Estadual da Ilha do Cardoso, golfinhos e manguezais." },
 
         // Serra da Mantiqueira & Vale do Paraíba
-        { id: "sp-campos-do-jordao", state: "SP", name: "Campos do Jordão", mapsQuery: "Campos do Jordão, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 173, distCapital: 173, icon: "mountain", priority: true, x: 75.5, y: 42.2, highlights: "Vila Capivari, Horto Florestal, Morro do Elefante e arquitetura alpina." },
-        { id: "sp-santo-antonio-do-pinhal", state: "SP", name: "Santo Antônio do Pinhal", mapsQuery: "Santo Antônio do Pinhal, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 170, distCapital: 170, icon: "mirante", x: 73.2, y: 43.2, highlights: "Pico Agudo, Jardim dos Pinhais e cafés na serra." },
-        { id: "sp-sao-bento-do-sapucai", state: "SP", name: "São Bento do Sapucaí", mapsQuery: "Pedra do Baú, São Bento do Sapucaí, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 185, distCapital: 185, icon: "mountain", priority: true, x: 72.0, y: 41.0, highlights: "Complexo da Pedra do Baú, azeites artesanais e escalada." },
-        { id: "sp-aparecida", state: "SP", name: "Aparecida", mapsQuery: "Santuário Nacional de Aparecida, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 170, distCapital: 170, icon: "church", priority: true, x: 79.8, y: 42.8, highlights: "Santuário Nacional de Nossa Senhora Aparecida e bondinho." },
-        { id: "sp-cunha", state: "SP", name: "Cunha", mapsQuery: "Cunha, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 230, distCapital: 230, icon: "mountain", priority: true, x: 84.2, y: 43.6, highlights: "Lavandário, ateliês de cerâmica, Pedra da Macela e Serra do Mar." },
-        { id: "sp-sao-luis-do-paraitinga", state: "SP", name: "São Luís do Paraitinga", mapsQuery: "São Luís do Paraitinga, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 175, distCapital: 175, icon: "church", x: 80.2, y: 46.2, highlights: "Casario colonial colorido, rafting no Rio Paraibuna e cultura caipira." },
-        { id: "sp-bananal", state: "SP", name: "Bananal", mapsQuery: "Bananal, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 315, distCapital: 315, icon: "coffee", x: 88.5, y: 40.4, highlights: "Fazendas históricas do ciclo do café e Serra da Bocaina." },
-        { id: "sp-sao-jose-dos-campos", state: "SP", name: "São José dos Campos", mapsQuery: "São José dos Campos, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 94, distCapital: 94, icon: "city", x: 73.5, y: 46.5, highlights: "Parque Vicentina Aranha, Banhado e São Francisco Xavier." },
+        { id: "sp-campos-do-jordao", state: "SP", name: "Campos do Jordão", mapsQuery: "Campos do Jordão, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 173, distCapital: 173, icon: "mountain", priority: true, x: 75.5, y: 45.8, highlights: "Vila Capivari, Horto Florestal, Morro do Elefante e arquitetura alpina." },
+        { id: "sp-santo-antonio-do-pinhal", state: "SP", name: "Santo Antônio do Pinhal", mapsQuery: "Santo Antônio do Pinhal, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 170, distCapital: 170, icon: "mirante", x: 73.2, y: 47.0, highlights: "Pico Agudo, Jardim dos Pinhais e cafés na serra." },
+        { id: "sp-sao-bento-do-sapucai", state: "SP", name: "São Bento do Sapucaí", mapsQuery: "Pedra do Baú, São Bento do Sapucaí, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 185, distCapital: 185, icon: "mountain", priority: true, x: 72.0, y: 44.5, highlights: "Complexo da Pedra do Baú, azeites artesanais e escalada." },
+        { id: "sp-aparecida", state: "SP", name: "Aparecida", mapsQuery: "Santuário Nacional de Aparecida, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 170, distCapital: 170, icon: "church", priority: true, x: 80.0, y: 46.5, highlights: "Santuário Nacional de Nossa Senhora Aparecida e bondinho." },
+        { id: "sp-cunha", state: "SP", name: "Cunha", mapsQuery: "Cunha, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 230, distCapital: 230, icon: "mountain", priority: true, x: 84.5, y: 48.2, highlights: "Lavandário, ateliês de cerâmica, Pedra da Macela e Serra do Mar." },
+        { id: "sp-sao-luis-do-paraitinga", state: "SP", name: "São Luís do Paraitinga", mapsQuery: "São Luís do Paraitinga, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 175, distCapital: 175, icon: "church", x: 79.2, y: 50.8, highlights: "Casario colonial colorido, rafting no Rio Paraibuna e cultura caipira." },
+        { id: "sp-bananal", state: "SP", name: "Bananal", mapsQuery: "Bananal, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 315, distCapital: 315, icon: "coffee", x: 88.2, y: 45.8, highlights: "Fazendas históricas do ciclo do café e Serra da Bocaina." },
+        { id: "sp-sao-jose-dos-campos", state: "SP", name: "São José dos Campos", mapsQuery: "São José dos Campos, SP, Brasil", region: "Mantiqueira e Vale do Paraíba", distBH: 94, distCapital: 94, icon: "city", x: 74.2, y: 50.0, highlights: "Parque Vicentina Aranha, Banhado e São Francisco Xavier." },
 
         // Circuito das Águas & Campinas
-        { id: "sp-campinas", state: "SP", name: "Campinas", mapsQuery: "Campinas, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 95, distCapital: 95, icon: "city", priority: true, x: 60.5, y: 43.5, highlights: "Lagoa do Taquaral, Maria Fumaça e Distrito de Joaquim Egídio." },
-        { id: "sp-holambra", state: "SP", name: "Holambra", mapsQuery: "Holambra, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 135, distCapital: 135, icon: "museum", priority: true, x: 61.8, y: 39.8, highlights: "Cidade das Flores, arquitetura holandesa, Expoflora e Moinho." },
-        { id: "sp-serra-negra", state: "SP", name: "Serra Negra", mapsQuery: "Serra Negra, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 145, distCapital: 145, icon: "thermal", priority: true, x: 64.8, y: 39.2, highlights: "Fontes minerais, teleférico, cafés e malharias." },
-        { id: "sp-aguas-de-lindoia", state: "SP", name: "Águas de Lindóia", mapsQuery: "Águas de Lindóia, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 165, distCapital: 165, icon: "thermal", x: 66.2, y: 37.6, highlights: "Balneário Municipal, águas termais e Morro Pelado." },
-        { id: "sp-socorro", state: "SP", name: "Socorro", mapsQuery: "Socorro, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 135, distCapital: 135, icon: "waterfall", priority: true, x: 67.2, y: 40.6, highlights: "Capital da Aventura, rafting no Rio do Peixe, grutas e mirantes." },
-        { id: "sp-amparo", state: "SP", name: "Amparo", mapsQuery: "Amparo, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 130, distCapital: 130, icon: "coffee", x: 63.6, y: 40.6, highlights: "Fazendas históricas de café, alambiques e centro histórico." },
-        { id: "sp-itu", state: "SP", name: "Itu", mapsQuery: "Itu, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 100, distCapital: 100, icon: "monument", x: 58.2, y: 47.6, highlights: "Cidade dos Exageros, Parque do Varvito e centro histórico." },
-        { id: "sp-jundiai", state: "SP", name: "Jundiaí / Serra do Japi", mapsQuery: "Serra do Japi, Jundiaí, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 60, distCapital: 60, icon: "mountain", x: 62.6, y: 46.8, highlights: "Rota da Uva, Serra do Japi e vinícolas." },
+        { id: "sp-campinas", state: "SP", name: "Campinas", mapsQuery: "Campinas, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 95, distCapital: 95, icon: "city", priority: true, x: 59.8, y: 44.5, highlights: "Lagoa do Taquaral, Maria Fumaça e Distrito de Joaquim Egídio." },
+        { id: "sp-holambra", state: "SP", name: "Holambra", mapsQuery: "Holambra, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 135, distCapital: 135, icon: "museum", priority: true, x: 60.5, y: 40.8, highlights: "Cidade das Flores, arquitetura holandesa, Expoflora e Moinho." },
+        { id: "sp-serra-negra", state: "SP", name: "Serra Negra", mapsQuery: "Serra Negra, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 145, distCapital: 145, icon: "thermal", priority: true, x: 63.6, y: 40.5, highlights: "Fontes minerais, teleférico, cafés e malharias." },
+        { id: "sp-aguas-de-lindoia", state: "SP", name: "Águas de Lindóia", mapsQuery: "Águas de Lindóia, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 165, distCapital: 165, icon: "thermal", x: 65.0, y: 41.2, highlights: "Balneário Municipal, águas termais e Morro Pelado." },
+        { id: "sp-socorro", state: "SP", name: "Socorro", mapsQuery: "Socorro, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 135, distCapital: 135, icon: "waterfall", priority: true, x: 67.0, y: 43.5, highlights: "Capital da Aventura, rafting no Rio do Peixe, grutas e mirantes." },
+        { id: "sp-amparo", state: "SP", name: "Amparo", mapsQuery: "Amparo, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 130, distCapital: 130, icon: "coffee", x: 62.6, y: 43.0, highlights: "Fazendas históricas de café, alambiques e centro histórico." },
+        { id: "sp-itu", state: "SP", name: "Itu", mapsQuery: "Itu, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 100, distCapital: 100, icon: "monument", x: 58.2, y: 49.0, highlights: "Cidade dos Exageros, Parque do Varvito e centro histórico." },
+        { id: "sp-jundiai", state: "SP", name: "Jundiaí / Serra do Japi", mapsQuery: "Serra do Japi, Jundiaí, SP, Brasil", region: "Circuito das Águas e Campinas", distBH: 60, distCapital: 60, icon: "mountain", x: 62.6, y: 48.8, highlights: "Rota da Uva, Serra do Japi e vinícolas." },
 
         // Centro-Oeste, Cuesta & Cavernas
         { id: "sp-brotas", state: "SP", name: "Brotas", mapsQuery: "Brotas, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 245, distCapital: 245, icon: "waterfall", priority: true, x: 48.2, y: 36.8, highlights: "Cachoeiras, rafting no Rio Jacaré-Pepira e ecoturismo." },
         { id: "sp-aguas-de-sao-pedro", state: "SP", name: "Águas de São Pedro", mapsQuery: "Águas de São Pedro, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 185, distCapital: 185, icon: "thermal", x: 51.5, y: 41.2, highlights: "Estância hidromineral, Fontanário e parque aquático." },
         { id: "sp-piracicaba", state: "SP", name: "Piracicaba", mapsQuery: "Rua do Porto, Piracicaba, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 160, distCapital: 160, icon: "city", x: 54.0, y: 42.4, highlights: "Rua do Porto, Engenho Central e peixe na brasa." },
         { id: "sp-botucatu", state: "SP", name: "Botucatu", mapsQuery: "Cuesta de Botucatu, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 235, distCapital: 235, icon: "canyon", priority: true, x: 46.5, y: 45.2, highlights: "Cuesta de Botucatu, Pedra do Índio, Gigante Adormecido e cachoeiras." },
-        { id: "sp-boituva", state: "SP", name: "Boituva", mapsQuery: "Boituva, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 118, distCapital: 118, icon: "mirante", x: 54.4, y: 49.4, highlights: "Capital do Paraquedismo e passeios de balão ao amanhecer." },
-        { id: "sp-sorocaba", state: "SP", name: "Sorocaba", mapsQuery: "Sorocaba, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 100, distCapital: 100, icon: "city", x: 56.5, y: 51.5, highlights: "Zoológico Quinzinho de Barros, Jardim Botânico e parques." },
-        { id: "sp-petar-iporanga", state: "SP", name: "Iporanga / PETAR", mapsQuery: "PETAR, Iporanga, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 320, distCapital: 320, icon: "cave", priority: true, x: 45.2, y: 61.5, highlights: "Mais de 300 cavernas, Caverna do Diabo, trilhas e cachoeiras." },
+        { id: "sp-boituva", state: "SP", name: "Boituva", mapsQuery: "Boituva, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 118, distCapital: 118, icon: "mirante", x: 54.4, y: 50.8, highlights: "Capital do Paraquedismo e passeios de balão ao amanhecer." },
+        { id: "sp-sorocaba", state: "SP", name: "Sorocaba", mapsQuery: "Sorocaba, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 100, distCapital: 100, icon: "city", x: 56.5, y: 53.5, highlights: "Zoológico Quinzinho de Barros, Jardim Botânico e parques." },
+        { id: "sp-petar-iporanga", state: "SP", name: "Iporanga / PETAR", mapsQuery: "PETAR, Iporanga, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 320, distCapital: 320, icon: "cave", priority: true, x: 46.8, y: 71.5, highlights: "Mais de 300 cavernas, Caverna do Diabo, trilhas e cachoeiras." },
         { id: "sp-bauru", state: "SP", name: "Bauru", mapsQuery: "Bauru, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 325, distCapital: 325, icon: "city", x: 40.5, y: 38.8, highlights: "Jardim Botânico, Parque Vitória Régia e famoso lanche Bauru." },
         { id: "sp-sao-carlos", state: "SP", name: "São Carlos", mapsQuery: "São Carlos, SP, Brasil", region: "Centro, Cuesta e Cavernas", distBH: 235, distCapital: 235, icon: "museum", x: 48.8, y: 32.2, highlights: "Parque Ecológico, Museu da TAM e polo universitário." },
 
@@ -271,16 +268,16 @@
 
         // Oeste Paulista
         { id: "sp-marilia", state: "SP", name: "Marília", mapsQuery: "Marília, SP, Brasil", region: "Oeste Paulista", distBH: 440, distCapital: 440, icon: "city", x: 31.8, y: 41.2, highlights: "Museu de Paleontologia, vales e serras da região." },
-        { id: "sp-avare", state: "SP", name: "Avaré", mapsQuery: "Represa de Jurumirim, Avaré, SP, Brasil", region: "Oeste Paulista", distBH: 265, distCapital: 265, icon: "canyon", x: 40.5, y: 49.5, highlights: "Represa de Jurumirim, esportes náuticos e pôr do sol." },
+        { id: "sp-avare", state: "SP", name: "Avaré", mapsQuery: "Represa de Jurumirim, Avaré, SP, Brasil", region: "Oeste Paulista", distBH: 265, distCapital: 265, icon: "canyon", x: 40.5, y: 50.5, highlights: "Represa de Jurumirim, esportes náuticos e pôr do sol." },
         { id: "sp-aracatuba", state: "SP", name: "Araçatuba", mapsQuery: "Araçatuba, SP, Brasil", region: "Oeste Paulista", distBH: 520, distCapital: 520, icon: "city", x: 24.5, y: 31.0, highlights: "Rio Tietê navegável, praias de água doce e cultura regional." },
-        { id: "sp-presidente-prudente", state: "SP", name: "Presidente Prudente", mapsQuery: "Presidente Prudente, SP, Brasil", region: "Oeste Paulista", distBH: 560, distCapital: 560, icon: "city", x: 18.8, y: 45.8, highlights: "Parque do Povo, Cidade da Criança e pôr do sol do Oeste." }
+        { id: "sp-presidente-prudente", state: "SP", name: "Presidente Prudente", mapsQuery: "Presidente Prudente, SP, Brasil", region: "Oeste Paulista", distBH: 560, distCapital: 560, icon: "city", x: 18.8, y: 52.0, highlights: "Parque do Povo, Cidade da Criança e pôr do sol do Oeste." }
     ];
 
     registerStateModule("SP", {
         name: "São Paulo",
         capitalName: "São Paulo",
         capitalShort: "SP",
-        capitalCoords: { x: 65.8, y: 50.5 },
+        capitalCoords: { x: 65.8, y: 53.0 },
         defaultRegion: "São Paulo",
         svgInnerHtml: SP_SVG_INNER,
         places: SP_PLACES
