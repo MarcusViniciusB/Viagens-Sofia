@@ -85,8 +85,6 @@ h1, h2, h3, h4, .font-cartoon {
     margin-left: -500px;
     margin-top: -400px;
     transform-origin: 500px 400px;
-    will-change: transform;
-    backface-visibility: hidden;
 }
 
 #map-stage {
@@ -318,9 +316,11 @@ body.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .p-3 { animatio
 body.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .p-4 { animation-delay: 3.1s; }
 body.fx-enabled.fx-birds:not(.fx-paused):not(.fx-reduced-motion) .p-5 { animation-delay: 1.7s; }
 
-/* Sombras e efeitos de profundidade */
-body.fx-enabled.fx-shadows #mg-3d-base {
-    filter: drop-shadow(0px 12px 14px rgba(25, 18, 14, 0.25));
+/* Sombras e efeitos de profundidade (drop-shadow no SVG completo apenas em desktop para evitar clipping no Android) */
+@media (hover: hover) and (pointer: fine) {
+    body.fx-enabled.fx-shadows #mg-3d-base {
+        filter: drop-shadow(0px 12px 14px rgba(25, 18, 14, 0.25));
+    }
 }
 body.fx-enabled.fx-shadows .city-pin-visual {
     filter: drop-shadow(0px 3px 3px rgba(45, 36, 30, 0.22));
