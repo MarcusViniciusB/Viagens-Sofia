@@ -4,7 +4,7 @@
 // =====================================================================
 
 // Versão da aplicação (XX.YY.ZZ: significativas.funcionalidades.correções)
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 
 // Dimensões e limites de Zoom do mapa
 const MAP_WIDTH = 1000;
@@ -22,7 +22,4 @@ const BUDGETS_CACHE_PREFIX = "nosso_mapa_de_minas_orcamentos_v1_";
 // Se ficar vazia, o app busca fotos reais automaticamente via Wikimedia Commons (gratuito).
 const GOOGLE_MAPS_API_KEY = "";
 
-const DEFAULT_MAPS = [
-    { id: "eu-e-sofia", name: "Eu & Sofia", emoji: "❤️", description: "Nossas viagens românticas por Minas", isDefault: true },
-    { id: "familia", name: "Família", emoji: "🏡", description: "Passeios em família pelas terras mineiras", isDefault: true }
-];
+const DEFAULT_MAPS = [];

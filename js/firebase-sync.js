@@ -210,8 +210,8 @@
 
                 unsubscribeMapsList = onSnapshot(getUserMapsCollection(), (snapshot) => {
                     if (snapshot.empty) {
-                        const defaults = window.NossoMapa?.getMapsList() || [];
-                        defaults.forEach(m => window.NossoMapaSalvarMapaMetaNuvem(m));
+                        latestCloudMapsList = [];
+                        window.NossoMapa?.aplicarListaMapasNuvem([]);
                     } else {
                         const lista = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                         lista.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));

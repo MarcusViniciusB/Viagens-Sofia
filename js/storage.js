@@ -23,7 +23,7 @@ function getCurrentBudgetsCacheKey(mapId = currentMapId) {
 }
 
 function getCurrentMapMeta() {
-    return mapsList.find(m => m.id === currentMapId) || mapsList[0] || DEFAULT_MAPS[0];
+    return mapsList.find(m => m.id === currentMapId) || mapsList[0] || { id: null, name: "Criar mapa", emoji: "🗺️", description: "" };
 }
 
 function updateCurrentMapHeader() {
@@ -42,17 +42,21 @@ function loadMapsListFromLocal() {
         if (Array.isArray(parsed) && parsed.length > 0) {
             mapsList = parsed;
         } else {
-            mapsList = DEFAULT_MAPS.map(m => ({ ...m }));
+            mapsList = [];
         }
     } catch (err) {
-        mapsList = DEFAULT_MAPS.map(m => ({ ...m }));
+        mapsList = [];
     }
 
-    const savedActive = localStorage.getItem(getScopedActiveMapKey());
-    if (savedActive && mapsList.some(m => m.id === savedActive)) {
-        currentMapId = savedActive;
+    if (mapsList.length === 0) {
+        currentMapId = null;
     } else {
-        currentMapId = mapsList[0].id;
+        const savedActive = localStorage.getItem(getScopedActiveMapKey());
+        if (savedActive && mapsList.some(m => m.id === savedActive)) {
+            currentMapId = savedActive;
+        } else {
+            currentMapId = mapsList[0].id;
+        }
     }
     updateCurrentMapHeader();
 }
@@ -88,7 +92,7 @@ function initDefaultPlaces() {
 }
 
 function loadFromLocalCache() {
-    if (isTempSession) return;
+    if (isTempSession || !currentMapId) return;
     try {
         const raw = localStorage.getItem(getCurrentMapCacheKey(currentMapId));
         if (!raw) return;
@@ -121,7 +125,7 @@ function loadFromLocalCache() {
 }
 
 function saveToLocalCache() {
-    if (isTempSession) return;
+    if (isTempSession || !currentMapId) return;
     try {
         const serialized = Array.from(placesMap.values()).filter(p =>
             p.isCustom ||
@@ -163,14 +167,35 @@ function switchMap(mapId) {
     }
 }
 
-function openMapsModal() {
+function openMapsModal(requireFirstMap = false) {
     renderMapsModalList();
+    const isOnboarding = requireFirstMap || mapsList.length === 0;
     const modal = document.getElementById("maps-modal");
+    const closeBtn = document.getElementById("btn-close-maps-modal");
+    const banner = document.getElementById("maps-onboarding-banner");
+    const listEl = document.getElementById("maps-list-container");
+    const titleEl = document.getElementById("maps-modal-title");
+    const subtitleEl = document.getElementById("maps-modal-subtitle");
+
+    if (closeBtn) closeBtn.classList.toggle("hidden", isOnboarding);
+    if (banner) banner.classList.toggle("hidden", !isOnboarding);
+    if (listEl) listEl.classList.toggle("hidden", isOnboarding);
+    if (titleEl) titleEl.textContent = isOnboarding ? "🗺️ Crie seu primeiro mapa!" : "🗺️ Meus Mapas de Minas";
+    if (subtitleEl) subtitleEl.textContent = isOnboarding
+        ? "Crie um mapa personalizado para começar a explorar Minas Gerais"
+        : "Cada mapa tem suas próprias cidades, diário e fotos!";
+
     modal.classList.remove("hidden");
     modal.classList.add("flex");
+    if (isOnboarding) {
+        setTimeout(() => document.getElementById("new-map-name")?.focus(), 120);
+    }
 }
 
-function closeMapsModal() {
+function closeMapsModal(force = false) {
+    if (!force && mapsList.length === 0 && (currentAuthUser || isTempSession)) {
+        return;
+    }
     const modal = document.getElementById("maps-modal");
     modal.classList.add("hidden");
     modal.classList.remove("flex");
@@ -258,7 +283,7 @@ function closeRenameMapModal() {
 }
 
 document.getElementById("btn-open-maps-modal").addEventListener("click", openMapsModal);
-document.getElementById("btn-close-maps-modal").addEventListener("click", closeMapsModal);
+document.getElementById("btn-close-maps-modal").addEventListener("click", () => closeMapsModal());
 document.getElementById("btn-close-rename-modal").addEventListener("click", closeRenameMapModal);
 document.getElementById("btn-cancel-rename").addEventListener("click", closeRenameMapModal);
 
@@ -393,7 +418,13 @@ window.NossoMapa = {
     getMapsList: () => mapsList,
     aplicarListaMapasNuvem(listaNuvem) {
         if (isTempSession) return;
-        if (!Array.isArray(listaNuvem) || listaNuvem.length === 0) return;
+        if (!Array.isArray(listaNuvem) || listaNuvem.length === 0) {
+            if (mapsList.length === 0 && currentAuthUser) {
+                openMapsModal(true);
+            }
+            return;
+        }
+        const hadNoMaps = mapsList.length === 0;
         mapsList = listaNuvem;
         if (!mapsList.some(m => m.id === currentMapId)) {
             currentMapId = mapsList[0].id;
@@ -402,6 +433,9 @@ window.NossoMapa = {
             saveMapsListToLocal();
             updateCurrentMapHeader();
             renderMapsModalList();
+        }
+        if (hadNoMaps) {
+            closeMapsModal(true);
         }
     },
     aplicarDadosNuvem(mapId, mudancas) {
@@ -471,13 +505,8 @@ window.NossoMapa = {
 function enterTempMode() {
     isTempSession = true;
     closePanel();
-    mapsList = [{
-        id: "temp-demo",
-        name: "Modo Temporário",
-        emoji: "👀",
-        description: "Sessão de demonstração (nada é salvo)"
-    }];
-    currentMapId = "temp-demo";
+    mapsList = [];
+    currentMapId = null;
     updateCurrentMapHeader();
     resetPlacesToDefault();
     budgetsMap.clear();
@@ -492,6 +521,7 @@ function enterTempMode() {
         window.refreshRetrospectiveIfOpen();
     }
     setSyncBadge("temp");
+    openMapsModal(true);
 }
 
 function exitTempMode() {

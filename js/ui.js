@@ -340,9 +340,12 @@ function initAuthGate() {
             clearAuthMessages();
             passwordInput.value = "";
             overlay.classList.add("hidden");
+            if (mapsList.length === 0 && typeof openMapsModal === "function") {
+                openMapsModal(true);
+            }
             if (isExplicitLoginAction) {
                 isExplicitLoginAction = false;
-                showToast("🔓 Bem-vindos de volta ao Nosso Mapa de Minas!");
+                showToast("🔓 Bem-vindo ao Nosso Mapa de Minas!");
             }
         } else {
             if (!isTempSession) {

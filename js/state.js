@@ -35,7 +35,7 @@ let lightboxIndex = 0;
 
 // Estado de Múltiplos Mapas
 let mapsList = [];
-let currentMapId = "eu-e-sofia";
+let currentMapId = null;
 let renamingMapId = null;
 
 // Estado da Calculadora de Gastos de Viagem
