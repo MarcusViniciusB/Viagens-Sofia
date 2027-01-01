@@ -547,7 +547,7 @@ function initAuthGate() {
             maybeShowGfxWarningPopup();
             if (isExplicitLoginAction) {
                 isExplicitLoginAction = false;
-                showToast("🔓 Bem-vindo ao Nosso Mapa de Minas!");
+                showToast("🔓 Bem-vindo ao Nosso Mapa!");
             }
         } else {
             updateAdminButtonVisibility(null);
