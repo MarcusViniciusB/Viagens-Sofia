@@ -2,7 +2,8 @@
 
 > **Versão atual:** `1.7.2`  
 > **Repositório:** `MarcusViniciusB/Viagens-Sofia` (branch `main`, deploy estático via GitHub Pages)  
-> **Firebase Project:** `viagens-9fbcb` (`authDomain: viagens-9fbcb.firebaseapp.com`)
+> **Firebase Project:** `viagens-9fbcb` (`authDomain: viagens-9fbcb.firebaseapp.com`)  
+> **Visão:** A ideia é que o projeto evolua para virar um **produto**.
 
 Este README foi estruturado para **reduzir o custo de tokens em novos chats**. Ao iniciar uma nova conversa, peça para a IA ler apenas este arquivo antes de mexer no código.
 
