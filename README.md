@@ -1,6 +1,6 @@
 # 🗺️ Nosso Mapa — Guia do Projeto & Contexto para IA
 
-> **Versão atual:** `1.10.2`  
+> **Versão atual:** `1.10.3`  
 > **Repositório:** `MarcusViniciusB/Viagens-Sofia` (branch `main`, deploy estático via GitHub Pages)  
 > **Firebase Project:** `viagens-9fbcb` (`authDomain: viagens-9fbcb.firebaseapp.com`)  
 > **Visão:** A ideia é que o projeto evolua para virar um **produto**.

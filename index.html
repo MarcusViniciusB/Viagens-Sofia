@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.10.2">
+    <link rel="stylesheet" href="css/styles.css?v=1.10.3">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -31,7 +31,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Nosso Mapa</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.10.2</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.10.3</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -327,19 +327,99 @@
             </div>
 
             <div class="p-4 overflow-y-auto flex-1 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <a id="btn-google-maps" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm bg-ceu hover:bg-ouro/45 text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
-                        <span>🧭</span>
-                        <span>Google Maps</span>
-                        <span class="text-[11px] text-ink/65">↗</span>
-                    </a>
-                    <button id="btn-panel-calculate" type="button" class="cartoon-btn-sm bg-serra hover:bg-serraDark text-white py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
-                        <span>🧮</span>
-                        <span>Calcular gastos</span>
-                    </button>
+                <!-- 1. STATUS DA VIAGEM & AÇÕES RÁPIDAS NO TOPO -->
+                <div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-status="unvisited" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
+                            <span class="text-base">🗺️</span>
+                            <span>Ainda não</span>
+                        </button>
+                        <button data-status="wishlist" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
+                            <span class="text-base">⭐</span>
+                            <span>Quero ir</span>
+                        </button>
+                        <button data-status="visited" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
+                            <span class="text-base">🏆</span>
+                            <span>Visitado!</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- FOTOS DO DESTINO (GOOGLE MAPS / WIKIMEDIA) -->
+                <div class="grid grid-cols-3 gap-2">
+                    <a id="btn-google-maps" href="#" target="_blank" rel="noopener noreferrer" class="cartoon-btn-sm bg-ceu hover:bg-ouro/45 text-ink py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1">
+                        <span>🧭</span>
+                        <span>Maps</span>
+                    </a>
+                    <button id="btn-panel-calculate" type="button" class="cartoon-btn-sm bg-serra hover:bg-serraDark text-white py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1">
+                        <span>🧮</span>
+                        <span>Gastos</span>
+                    </button>
+                    <label for="photo-upload-input" class="cartoon-btn-sm bg-ouro hover:bg-ouro/85 text-ink py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer">
+                        <span>📸</span>
+                        <span>+ Foto</span>
+                    </label>
+                </div>
+
+                <!-- 2. DESTAQUES & MÉDIA DA COMUNIDADE -->
+                <div class="bg-white/90 border-2 border-ink/25 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="text-xs font-extrabold uppercase text-ink/60">✨ Destaques</h3>
+                        <p id="community-rating-badge" class="text-[11px] font-extrabold text-ink/80 bg-ouro/30 border border-ink/25 rounded-full px-2.5 py-0.5">⭐ Carregando média...</p>
+                    </div>
+                    <p id="panel-highlights" class="text-sm font-semibold text-ink/90 leading-relaxed"></p>
+                </div>
+
+                <!-- 3. FOTOS DA VIAGEM (SUAS FOTOS + TOGGLE PÚBLICA/PRIVADA) -->
+                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-ink">📸 Suas Fotos</h3>
+                            <p id="photos-count-label" class="text-[11px] font-bold text-ink/60">Nenhuma foto ainda</p>
+                        </div>
+                        <label for="photo-upload-input" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 cursor-pointer shrink-0">
+                            <span>+</span>
+                            <span>Adicionar</span>
+                        </label>
+                        <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden">
+                    </div>
+                    <p id="photo-compress-status" class="hidden text-[11px] font-extrabold text-terracota">Comprimindo foto(s)...</p>
+                    <div id="photos-grid" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- 4. FOTOS PÚBLICAS DA COMUNIDADE -->
+                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-ink">🌍 Fotos da Comunidade</h3>
+                        <p id="community-photos-status" class="text-[11px] font-bold text-ink/60">Carregando fotos públicas...</p>
+                    </div>
+                    <div id="community-photos-grid" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- 5. DIÁRIO DE VIAGEM & AVALIAÇÃO -->
+                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-ink">📖 Diário de Viagem</h3>
+                        <span id="save-indicator" class="text-[11px] font-extrabold text-serraDark opacity-0 transition-opacity">✓ Salvo!</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink/70 mb-1">📅 Data da viagem</label>
+                            <input id="diary-date" type="date" class="w-full px-3 py-1.5 text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-ink/70 mb-1">💖 Sua avaliação</label>
+                            <div id="rating-container" class="flex items-center gap-1.5 pt-0.5"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink/70 mb-1">✍️ Memórias e anotações</label>
+                        <textarea id="diary-notes" rows="3" placeholder="O que mais gostou? Onde comeu? Qual foi o momento inesquecível..." class="w-full px-3 py-2 text-sm font-semibold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- 6. FOTOS DO DESTINO (REFERÊNCIA) -->
                 <div id="place-photos-section" class="bg-white/90 border-2 border-ink rounded-2xl p-3 space-y-2 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
@@ -353,11 +433,11 @@
                     <div id="place-photos-strip" class="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory"></div>
                 </div>
 
-                <!-- HOSPEDAGEM: ESTIMATIVA DE DIÁRIAS + BUSCA RÁPIDA -->
+                <!-- 7. HOSPEDAGEM: ESTIMATIVA DE DIÁRIAS -->
                 <div id="hotel-prices-section" class="bg-white/90 border-2 border-ink rounded-2xl p-3 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-xs font-extrabold uppercase text-ink/70">🏨 Hospedagem (estimativa)</h3>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-ouro/35 border border-ink/25 text-ink/75">Diária casal</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-ouro/35 border border-ink/25 text-ink/75">Diária</span>
                     </div>
                     <div id="hotel-tiers-grid" class="grid grid-cols-3 gap-1.5"></div>
                     <div class="grid grid-cols-3 gap-1.5 pt-0.5">
@@ -380,77 +460,6 @@
                     <p class="text-[10px] font-bold text-ink/55 leading-snug">
                         Valores médios de referência • clique numa faixa para usar na calculadora ou abra os links para preços reais.
                     </p>
-                </div>
-
-                <div class="bg-white/80 border-2 border-ink/20 rounded-xl p-3">
-                    <h3 class="text-xs font-extrabold uppercase text-ink/60 mb-1">✨ Destaques</h3>
-                    <p id="panel-highlights" class="text-sm font-semibold text-ink/90 leading-relaxed"></p>
-                </div>
-
-                <div>
-                    <h3 class="text-xs font-extrabold uppercase text-ink/60 mb-2">🚩 Status da Viagem</h3>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button data-status="unvisited" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
-                            <span class="text-base">🗺️</span>
-                            <span>Ainda não</span>
-                        </button>
-                        <button data-status="wishlist" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
-                            <span class="text-base">⭐</span>
-                            <span>Quero ir</span>
-                        </button>
-                        <button data-status="visited" class="status-btn cartoon-btn-sm py-2 px-1 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 bg-white">
-                            <span class="text-base">🏆</span>
-                            <span>Visitado!</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-ink">📖 Diário do Casal</h3>
-                        <span id="save-indicator" class="text-[11px] font-extrabold text-serraDark opacity-0 transition-opacity">✓ Salvo!</span>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-ink/70 mb-1">📅 Data da viagem</label>
-                        <input id="diary-date" type="date" class="w-full px-3 py-1.5 text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-ink/70 mb-1">💖 Nota do casal</label>
-                        <div id="rating-container" class="flex items-center gap-1.5"></div>
-                        <p id="community-rating-badge" class="mt-1.5 text-[11px] font-extrabold text-ink/70 bg-ouro/25 border border-ink/20 rounded-lg px-2.5 py-1 inline-block">⭐ Carregando média...</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-ink/70 mb-1">✍️ Memórias e anotações</label>
-                        <textarea id="diary-notes" rows="4" placeholder="O que mais gostamos? Onde comemos? Qual foi o momento inesquecível..." class="w-full px-3 py-2 text-sm font-semibold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro resize-none"></textarea>
-                    </div>
-                </div>
-
-                <!-- GALERIA DE FOTOS DA VIAGEM -->
-                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-ink">📸 Fotos da Viagem</h3>
-                            <p id="photos-count-label" class="text-[11px] font-bold text-ink/60">Nenhuma foto ainda</p>
-                        </div>
-                        <label for="photo-upload-input" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 cursor-pointer shrink-0">
-                            <span>+</span>
-                            <span>Adicionar</span>
-                        </label>
-                        <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden">
-                    </div>
-                    <p id="photo-compress-status" class="hidden text-[11px] font-extrabold text-terracota">Comprimindo foto(s)...</p>
-                    <div id="photos-grid" class="grid grid-cols-2 gap-2.5"></div>
-                </div>
-                <!-- FOTOS PÚBLICAS DA COMUNIDADE -->
-                <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-2.5 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-ink">🌍 Fotos da Comunidade</h3>
-                        <p id="community-photos-status" class="text-[11px] font-bold text-ink/60">Carregando fotos públicas...</p>
-                    </div>
-                    <div id="community-photos-grid" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <div id="delete-custom-wrapper" class="hidden pt-1">
@@ -1114,28 +1123,28 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.10.2"></script>
-    <script src="js/states/registry.js?v=1.10.2"></script>
-    <script src="js/states/mg.js?v=1.10.2"></script>
-    <script src="js/states/sp.js?v=1.10.2"></script>
-    <script src="js/states/rj.js?v=1.10.2"></script>
-    <script src="js/states/es.js?v=1.10.2"></script>
-    <script src="js/data-places.js?v=1.10.2"></script>
-    <script src="js/icons.js?v=1.10.2"></script>
-    <script src="js/state.js?v=1.10.2"></script>
-    <script src="js/brazil-selector.js?v=1.10.2"></script>
-    <script src="js/ui.js?v=1.10.2"></script>
-    <script src="js/photos.js?v=1.10.2"></script>
-    <script src="js/place-photos.js?v=1.10.2"></script>
-    <script src="js/hotels.js?v=1.10.2"></script>
-    <script src="js/map-engine.js?v=1.10.2"></script>
-    <script src="js/storage.js?v=1.10.2"></script>
-    <script src="js/calculator.js?v=1.10.2"></script>
-    <script src="js/retrospective.js?v=1.10.2"></script>
-    <script src="js/graphics-settings.js?v=1.10.2"></script>
-    <script src="js/vehicle.js?v=1.10.2"></script>
-    <script src="js/exploration.js?v=1.10.2"></script>
-    <script src="js/app.js?v=1.10.2"></script>
-    <script src="js/firebase-sync.js?v=1.10.2"></script>
+    <script src="js/config.js?v=1.10.3"></script>
+    <script src="js/states/registry.js?v=1.10.3"></script>
+    <script src="js/states/mg.js?v=1.10.3"></script>
+    <script src="js/states/sp.js?v=1.10.3"></script>
+    <script src="js/states/rj.js?v=1.10.3"></script>
+    <script src="js/states/es.js?v=1.10.3"></script>
+    <script src="js/data-places.js?v=1.10.3"></script>
+    <script src="js/icons.js?v=1.10.3"></script>
+    <script src="js/state.js?v=1.10.3"></script>
+    <script src="js/brazil-selector.js?v=1.10.3"></script>
+    <script src="js/ui.js?v=1.10.3"></script>
+    <script src="js/photos.js?v=1.10.3"></script>
+    <script src="js/place-photos.js?v=1.10.3"></script>
+    <script src="js/hotels.js?v=1.10.3"></script>
+    <script src="js/map-engine.js?v=1.10.3"></script>
+    <script src="js/storage.js?v=1.10.3"></script>
+    <script src="js/calculator.js?v=1.10.3"></script>
+    <script src="js/retrospective.js?v=1.10.3"></script>
+    <script src="js/graphics-settings.js?v=1.10.3"></script>
+    <script src="js/vehicle.js?v=1.10.3"></script>
+    <script src="js/exploration.js?v=1.10.3"></script>
+    <script src="js/app.js?v=1.10.3"></script>
+    <script src="js/firebase-sync.js?v=1.10.3"></script>
 </body>
 </html>
