@@ -14,6 +14,10 @@ function getFirebaseAuthErrorMessage(err) {
             return "Este e-mail já está cadastrado. Tente entrar ou recuperar a senha.";
         case "auth/weak-password":
             return "A senha deve ter pelo menos 6 caracteres.";
+        case "auth/password-does-not-meet-requirements":
+            return "A senha não atende aos requisitos de segurança do Firebase.";
+        case "auth/admin-restricted-operation":
+            return "Cadastro desativado nas configurações do Firebase Console.";
         case "auth/invalid-email":
             return "Digite um endereço de e-mail válido.";
         case "auth/user-disabled":
@@ -26,11 +30,13 @@ function getFirebaseAuthErrorMessage(err) {
         case "auth/cancelled-popup-request":
             return "Login com Google cancelado.";
         case "auth/operation-not-allowed":
-            return "Este método de login ainda não está ativado no Firebase Console.";
+            return "Login/cadastro por E-mail e Senha ainda não está ativado no Firebase Console.";
         case "auth/unauthorized-domain":
             return "Este domínio ainda não está autorizado no Firebase Auth.";
         default:
-            return "Não foi possível concluir. Verifique seus dados e tente novamente.";
+            return code
+                ? `Não foi possível concluir (${code}). Verifique seus dados e tente novamente.`
+                : "Não foi possível concluir. Verifique seus dados e tente novamente.";
     }
 }
 
@@ -166,11 +172,19 @@ function initAuthGate() {
     tabLoginBtn.addEventListener("click", () => setAuthMode("login"));
     tabRegisterBtn.addEventListener("click", () => setAuthMode("register"));
 
+    const togglePassConfirmBtn = document.getElementById("btn-toggle-password-confirm");
     togglePassBtn.addEventListener("click", () => {
         const isHidden = passwordInput.type === "password";
         passwordInput.type = isHidden ? "text" : "password";
         togglePassBtn.textContent = isHidden ? "🙈" : "👁️";
     });
+    if (togglePassConfirmBtn) {
+        togglePassConfirmBtn.addEventListener("click", () => {
+            const isHidden = registerConfirmInput.type === "password";
+            registerConfirmInput.type = isHidden ? "text" : "password";
+            togglePassConfirmBtn.textContent = isHidden ? "🙈" : "👁️";
+        });
+    }
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -207,6 +221,7 @@ function initAuthGate() {
                 await window.NossoMapaAuth.loginWithEmail(email, password);
             }
         } catch (err) {
+            console.error("[Auth] Erro no login/cadastro:", err);
             isExplicitLoginAction = false;
             showAuthError(getFirebaseAuthErrorMessage(err));
             passwordInput.select();
