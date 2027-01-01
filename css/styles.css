@@ -85,11 +85,8 @@ h1, h2, h3, h4, .font-cartoon {
     margin-left: -500px;
     margin-top: -400px;
     transform-origin: 500px 400px;
-}
-
-/* Ativa aceleração de GPU apenas durante o gesto ativo; ao soltar, o navegador re-rasteriza os vetores em alta definição */
-#pan-zoom-layer.is-interacting {
     will-change: transform;
+    backface-visibility: hidden;
 }
 
 #map-stage {
@@ -119,7 +116,9 @@ h1, h2, h3, h4, .font-cartoon {
     inset: 0;
     z-index: 20;
     pointer-events: none;
-    overflow: hidden;
+    overflow: visible;
+    will-change: transform;
+    backface-visibility: hidden;
 }
 
 /* Marcador individual posicionado via translate3d(x, y, 0) direto na tela */
@@ -343,7 +342,6 @@ body.fx-enabled.fx-markers:not(.fx-paused):not(.fx-reduced-motion) .city-pin.pin
     pointer-events: auto;
     cursor: pointer;
     z-index: 25;
-    transition: transform 0.14s ease;
 }
 .pin-cluster-badge {
     display: inline-flex;

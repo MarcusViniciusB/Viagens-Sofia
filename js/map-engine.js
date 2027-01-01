@@ -12,6 +12,10 @@ let interactionIdleTimer = null;
 let cachedPinEntries = [];
 let clusterEntries = [];
 let lastClusterZoomBucket = null;
+let lastPinZoom = null;
+let lastPinTilt = null;
+let lastPinVw = null;
+let lastPinVh = null;
 let lastUpdatedPlaceId = null;
 
 const CLUSTER_MAX_ZOOM = 1.62;
@@ -118,8 +122,8 @@ function projectMapToScreen(xPct, yPct, halfW, halfH, scaleX, scaleY, cos, sin) 
     const rx = dx * cos - dy * sin;
     const ry = dx * sin + dy * cos;
     return {
-        sx: Math.round((halfW + rx * scaleX) * 2) * 0.5,
-        sy: Math.round((halfH + ry * scaleY) * 2) * 0.5
+        sx: Number((halfW + rx * scaleX).toFixed(2)),
+        sy: Number((halfH + ry * scaleY).toFixed(2))
     };
 }
 
@@ -164,13 +168,21 @@ function isIllustrativeRouteFocusActive() {
 }
 
 // Posiciona todos os pinos diretamente em coordenadas de tela (super leve e 100% nítido)
-function updatePinPositions() {
+function updatePinPositions(force = false) {
     if (!cachedPinEntries.length) return;
 
     const vw = cachedViewportW;
     const vh = cachedViewportH;
-    const halfW = vw * 0.5 + panX;
-    const halfH = vh * 0.5 + panY;
+    if (!force && lastClusterZoomBucket !== null && lastPinZoom === zoom && lastPinTilt === tiltProgress && lastPinVw === vw && lastPinVh === vh) {
+        return;
+    }
+    lastPinZoom = zoom;
+    lastPinTilt = tiltProgress;
+    lastPinVw = vw;
+    lastPinVh = vh;
+
+    const halfW = vw * 0.5;
+    const halfH = vh * 0.5;
 
     const yFactor = 1 - 0.17 * tiltProgress;
     const scaleX = zoom;
@@ -286,7 +298,10 @@ function applyTransform(smooth = false) {
     const angleDeg = -2 * tiltProgress;
 
     // Transform 2D puro no SVG fixo 1000x800: sem estourar limite de textura 4096px no celular
-    panZoomLayer.style.transform = `translate(${panX.toFixed(2)}px, ${panY.toFixed(2)}px) scale(${zoom.toFixed(4)}, ${scaleY.toFixed(4)}) rotate(${angleDeg.toFixed(3)}deg)`;
+    const tx = panX.toFixed(2);
+    const ty = panY.toFixed(2);
+    panZoomLayer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${zoom.toFixed(4)}, ${scaleY.toFixed(4)}) rotate(${angleDeg.toFixed(3)}deg)`;
+    pinsLayer.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
 
     const strokeScale = zoom > 1 ? Math.pow(zoom, -0.38) : 1;
     mapStage.style.setProperty("--stroke-scale", strokeScale.toFixed(3));
@@ -581,7 +596,7 @@ function updatePinStates() {
     }
 
     lastClusterZoomBucket = null;
-    updatePinPositions();
+    updatePinPositions(true);
 
     if (typeof updateExplorationFog === "function") updateExplorationFog();
     if (typeof updateVehicleRoute === "function") updateVehicleRoute();
@@ -651,7 +666,7 @@ function renderMarkers() {
 
     lastUpdatedPlaceId = null;
     pinsLayer.appendChild(fragment);
-    updatePinPositions();
+    updatePinPositions(true);
 
     if (typeof updateExplorationFog === "function") updateExplorationFog();
     if (typeof updateVehicleRoute === "function") updateVehicleRoute();
