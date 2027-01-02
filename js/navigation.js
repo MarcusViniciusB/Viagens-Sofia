@@ -98,13 +98,14 @@
 
         // Bottom Navigation Bar (Mobile)
         const navMapa = document.getElementById("nav-tab-mapa");
-        const navDestinos = document.getElementById("nav-tab-destinos");
         const navAdicionar = document.getElementById("nav-tab-adicionar");
+        const navFeed = document.getElementById("nav-tab-feed");
         const navGastos = document.getElementById("nav-tab-gastos");
         const navMais = document.getElementById("nav-tab-mais");
 
         navMapa?.addEventListener("click", () => {
             closeMobileMoreSheet();
+            if (typeof closeFeedModal === "function") closeFeedModal();
             if (typeof closeListDrawer === "function") closeListDrawer();
             if (typeof closePanel === "function") closePanel();
             if (typeof isAddMode !== "undefined" && isAddMode && typeof setAddMode === "function") {
@@ -113,17 +114,9 @@
             setMobileNavActive("mapa");
         });
 
-        navDestinos?.addEventListener("click", () => {
-            closeMobileMoreSheet();
-            if (typeof closePanel === "function") closePanel();
-            const drawer = document.getElementById("list-drawer");
-            const willOpen = drawer && drawer.classList.contains("-translate-x-[120%]");
-            document.getElementById("btn-open-list")?.click();
-            setMobileNavActive(willOpen ? "destinos" : "mapa");
-        });
-
         navAdicionar?.addEventListener("click", () => {
             closeMobileMoreSheet();
+            if (typeof closeFeedModal === "function") closeFeedModal();
             if (typeof closeListDrawer === "function") closeListDrawer();
             if (typeof closePanel === "function") closePanel();
             if (typeof openCityManagerModal === "function") {
@@ -133,8 +126,17 @@
             }
         });
 
+        navFeed?.addEventListener("click", () => {
+            closeMobileMoreSheet();
+            if (typeof closeListDrawer === "function") closeListDrawer();
+            if (typeof closePanel === "function") closePanel();
+            if (typeof openFeedModal === "function") openFeedModal(false);
+            setMobileNavActive("feed");
+        });
+
         navGastos?.addEventListener("click", () => {
             closeMobileMoreSheet();
+            if (typeof closeFeedModal === "function") closeFeedModal();
             if (typeof closeListDrawer === "function") closeListDrawer();
             document.getElementById("btn-open-calculator")?.click();
             setMobileNavActive("gastos");
@@ -156,9 +158,11 @@
         });
         document.getElementById("btn-close-mobile-more")?.addEventListener("click", closeMobileMoreSheet);
 
-        document.getElementById("btn-mobile-feed")?.addEventListener("click", () => {
+        document.getElementById("btn-mobile-destinos")?.addEventListener("click", () => {
             closeMobileMoreSheet();
-            if (typeof openFeedModal === "function") openFeedModal(false);
+            if (typeof closeFeedModal === "function") closeFeedModal();
+            if (typeof closePanel === "function") closePanel();
+            document.getElementById("btn-open-list")?.click();
         });
         document.getElementById("btn-mobile-retro")?.addEventListener("click", () => {
             closeMobileMoreSheet();

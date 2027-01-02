@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.19.0">
+    <link rel="stylesheet" href="css/styles.css?v=1.19.1">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.19.0</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.19.1</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -1229,13 +1229,13 @@
                 <span class="text-base leading-none">🗺️</span>
                 <span>Mapa</span>
             </button>
-            <button id="nav-tab-destinos" data-nav-tab="destinos" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
-                <span class="text-base leading-none">📋</span>
-                <span>Destinos</span>
-            </button>
             <button id="nav-tab-adicionar" data-nav-tab="adicionar" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
                 <span class="text-base leading-none">➕</span>
                 <span>Lugar</span>
+            </button>
+            <button id="nav-tab-feed" data-nav-tab="feed" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
+                <span class="text-base leading-none">📸</span>
+                <span>Feed</span>
             </button>
             <button id="nav-tab-gastos" data-nav-tab="gastos" type="button" class="min-h-[48px] rounded-xl border-2 border-transparent flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-ink transition-all">
                 <span class="text-base leading-none">🧮</span>
@@ -1260,8 +1260,8 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-                <button id="btn-mobile-feed" type="button" class="cartoon-btn-sm bg-ouro text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 col-span-2">
-                    <span>📸</span><span>Feed da Comunidade</span>
+                <button id="btn-mobile-destinos" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 col-span-2">
+                    <span>📋</span><span>Destinos</span>
                 </button>
                 <button id="btn-mobile-retro" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center gap-2">
                     <span>✨</span><span>Retrospectiva</span>
@@ -1320,7 +1320,7 @@
             <div class="bg-gradient-to-r from-ouro/40 via-creme to-terracota/20 px-4 py-3 border-b-2 border-ink flex items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-ink leading-tight">📸 Feed da Comunidade</h2>
-                    <p id="feed-subtitle" class="text-[11px] font-bold text-ink/70">Deslize para o lado e descubra os próximos destinos</p>
+                    <p id="feed-subtitle" class="text-[11px] font-bold text-ink/70">Explore os destinos compartilhados pela comunidade</p>
                 </div>
                 <button id="btn-close-feed" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center">✕</button>
             </div>
@@ -1343,14 +1343,10 @@
 
                 <div id="feed-carousel-wrap" class="relative">
                     <div id="feed-carousel" class="feed-carousel"></div>
-
-                    <button id="btn-feed-prev" type="button" title="Foto anterior" class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-creme/95 border-2 border-ink shadow-[0_2px_0_#2D241E] items-center justify-center font-black text-base text-ink hover:bg-ouro z-10">‹</button>
-                    <button id="btn-feed-next" type="button" title="Próxima foto" class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-creme/95 border-2 border-ink shadow-[0_2px_0_#2D241E] items-center justify-center font-black text-base text-ink hover:bg-ouro z-10">›</button>
                 </div>
 
                 <div id="feed-footer-bar" class="px-4 pt-1 flex items-center justify-between text-[11px] font-extrabold text-ink/65">
                     <span id="feed-position-label">0 / 0</span>
-                    <span>👉 Arraste ou clique na seta para ver a próxima</span>
                 </div>
             </div>
         </div>
@@ -1393,38 +1389,38 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.19.0"></script>
-    <script src="js/states/registry.js?v=1.19.0"></script>
-    <script src="js/states/mg.js?v=1.19.0"></script>
-    <script src="js/states/sp.js?v=1.19.0"></script>
-    <script src="js/states/rj.js?v=1.19.0"></script>
-    <script src="js/states/es.js?v=1.19.0"></script>
-    <script src="js/states/pr.js?v=1.19.0"></script>
-    <script src="js/states/sc.js?v=1.19.0"></script>
-    <script src="js/states/rs.js?v=1.19.0"></script>
-    <script src="js/states/go.js?v=1.19.0"></script>
-    <script src="js/states/df.js?v=1.19.0"></script>
-    <script src="js/states/mt.js?v=1.19.0"></script>
-    <script src="js/states/ms.js?v=1.19.0"></script>
-    <script src="js/data-places.js?v=1.19.0"></script>
-    <script src="js/icons.js?v=1.19.0"></script>
-    <script src="js/state.js?v=1.19.0"></script>
-    <script src="js/brazil-selector.js?v=1.19.0"></script>
-    <script src="js/ui.js?v=1.19.0"></script>
-    <script src="js/photos.js?v=1.19.0"></script>
-    <script src="js/place-photos.js?v=1.19.0"></script>
-    <script src="js/hotels.js?v=1.19.0"></script>
-    <script src="js/map-engine.js?v=1.19.0"></script>
-    <script src="js/storage.js?v=1.19.0"></script>
-    <script src="js/calculator.js?v=1.19.0"></script>
-    <script src="js/retrospective.js?v=1.19.0"></script>
-    <script src="js/graphics-settings.js?v=1.19.0"></script>
-    <script src="js/vehicle.js?v=1.19.0"></script>
-    <script src="js/exploration.js?v=1.19.0"></script>
-    <script src="js/navigation.js?v=1.19.0"></script>
-    <script src="js/city-visibility.js?v=1.19.0"></script>
-    <script src="js/community-feed.js?v=1.19.0"></script>
-    <script src="js/app.js?v=1.19.0"></script>
-    <script src="js/firebase-sync.js?v=1.19.0"></script>
+    <script src="js/config.js?v=1.19.1"></script>
+    <script src="js/states/registry.js?v=1.19.1"></script>
+    <script src="js/states/mg.js?v=1.19.1"></script>
+    <script src="js/states/sp.js?v=1.19.1"></script>
+    <script src="js/states/rj.js?v=1.19.1"></script>
+    <script src="js/states/es.js?v=1.19.1"></script>
+    <script src="js/states/pr.js?v=1.19.1"></script>
+    <script src="js/states/sc.js?v=1.19.1"></script>
+    <script src="js/states/rs.js?v=1.19.1"></script>
+    <script src="js/states/go.js?v=1.19.1"></script>
+    <script src="js/states/df.js?v=1.19.1"></script>
+    <script src="js/states/mt.js?v=1.19.1"></script>
+    <script src="js/states/ms.js?v=1.19.1"></script>
+    <script src="js/data-places.js?v=1.19.1"></script>
+    <script src="js/icons.js?v=1.19.1"></script>
+    <script src="js/state.js?v=1.19.1"></script>
+    <script src="js/brazil-selector.js?v=1.19.1"></script>
+    <script src="js/ui.js?v=1.19.1"></script>
+    <script src="js/photos.js?v=1.19.1"></script>
+    <script src="js/place-photos.js?v=1.19.1"></script>
+    <script src="js/hotels.js?v=1.19.1"></script>
+    <script src="js/map-engine.js?v=1.19.1"></script>
+    <script src="js/storage.js?v=1.19.1"></script>
+    <script src="js/calculator.js?v=1.19.1"></script>
+    <script src="js/retrospective.js?v=1.19.1"></script>
+    <script src="js/graphics-settings.js?v=1.19.1"></script>
+    <script src="js/vehicle.js?v=1.19.1"></script>
+    <script src="js/exploration.js?v=1.19.1"></script>
+    <script src="js/navigation.js?v=1.19.1"></script>
+    <script src="js/city-visibility.js?v=1.19.1"></script>
+    <script src="js/community-feed.js?v=1.19.1"></script>
+    <script src="js/app.js?v=1.19.1"></script>
+    <script src="js/firebase-sync.js?v=1.19.1"></script>
 </body>
 </html>

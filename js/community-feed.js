@@ -91,8 +91,8 @@
             return;
         }
         const firstCard = carousel.querySelector(".feed-card");
-        const step = firstCard ? firstCard.offsetWidth + 14 : 320;
-        const idx = Math.min(total - 1, Math.max(0, Math.round(carousel.scrollLeft / step)));
+        const step = firstCard ? firstCard.offsetHeight + 14 : 360;
+        const idx = Math.min(total - 1, Math.max(0, Math.round(carousel.scrollTop / step)));
         label.textContent = `${idx + 1} / ${total}`;
     }
 
@@ -151,7 +151,7 @@
             const card = document.createElement("article");
             card.className = "feed-card cartoon-card bg-white overflow-hidden flex flex-col";
             card.innerHTML = `
-                <div class="relative aspect-[4/3] bg-ink/10 cursor-pointer overflow-hidden group">
+                <div class="relative h-[38vh] min-h-[210px] max-h-[320px] bg-ink/10 cursor-pointer overflow-hidden group">
                     <img src="${item.url}" alt="${escapeHtml(info.name)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
                     <button type="button" data-feed-place="${idx}" class="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-creme/95 border-2 border-ink shadow-[0_2px_0_#2D241E] text-[11px] font-extrabold text-ink hover:bg-ouro flex items-center gap-1 max-w-[78%] truncate" title="Ver cidade no mapa">
                         <span>📍</span>
@@ -231,7 +231,7 @@
         });
 
         carousel.appendChild(fragment);
-        carousel.scrollLeft = 0;
+        carousel.scrollTop = 0;
         updateCarouselPositionLabel(list.length);
     }
 
@@ -276,6 +276,7 @@
         if (!modal) return;
         modal.classList.remove("hidden");
         modal.classList.add("flex");
+        if (typeof setMobileNavActive === "function") setMobileNavActive("feed");
         updateSortButtonsUI();
         loadCommunityFeed(forceRefresh);
     }
@@ -285,6 +286,7 @@
         if (!modal) return;
         modal.classList.add("hidden");
         modal.classList.remove("flex");
+        if (typeof setMobileNavActive === "function") setMobileNavActive("mapa");
     }
 
     async function openTravelerProfile(authorUid, authorName) {
@@ -400,20 +402,6 @@
                 updateCarouselPositionLabel(getFilteredSortedFeed().length);
             });
         }, { passive: true });
-
-        document.getElementById("btn-feed-prev")?.addEventListener("click", () => {
-            if (!carousel) return;
-            const firstCard = carousel.querySelector(".feed-card");
-            const step = firstCard ? firstCard.offsetWidth + 14 : 320;
-            carousel.scrollBy({ left: -step, behavior: "smooth" });
-        });
-
-        document.getElementById("btn-feed-next")?.addEventListener("click", () => {
-            if (!carousel) return;
-            const firstCard = carousel.querySelector(".feed-card");
-            const step = firstCard ? firstCard.offsetWidth + 14 : 320;
-            carousel.scrollBy({ left: step, behavior: "smooth" });
-        });
 
         document.getElementById("btn-close-traveler-profile")?.addEventListener("click", closeTravelerProfile);
         document.getElementById("traveler-profile-modal")?.addEventListener("click", (e) => {

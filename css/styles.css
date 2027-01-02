@@ -851,17 +851,21 @@ body.night-mode #toast {
 }
 
 /* =====================================================================
-   FEED DA COMUNIDADE (CARROSSEL COM PEEK DA PRÓXIMA FOTO)
+   FEED DA COMUNIDADE (ROLAGEM VERTICAL COM PEEK DA PRÓXIMA FOTO)
    ===================================================================== */
 .feed-carousel {
     display: flex;
-    gap: 0.85rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    flex-direction: column;
+    gap: 0.9rem;
+    height: 64vh;
+    max-height: 540px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 0.25rem 1rem 0.75rem 1rem;
+    padding: 0.75rem 0.9rem 2.5rem 0.9rem;
 }
 
 .feed-carousel::-webkit-scrollbar {
@@ -869,15 +873,8 @@ body.night-mode #toast {
 }
 
 .feed-card {
-    flex: 0 0 84%;
-    max-width: 440px;
+    width: 100%;
+    flex-shrink: 0;
     scroll-snap-align: start;
-}
-
-@media (min-width: 640px) {
-    .feed-card {
-        flex: 0 0 76%;
-        max-width: 480px;
-    }
 }
 
