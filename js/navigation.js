@@ -126,9 +126,11 @@
             closeMobileMoreSheet();
             if (typeof closeListDrawer === "function") closeListDrawer();
             if (typeof closePanel === "function") closePanel();
-            document.getElementById("btn-add-mode")?.click();
-            const active = typeof isAddMode !== "undefined" && isAddMode;
-            setMobileNavActive(active ? "adicionar" : "mapa");
+            if (typeof openCityManagerModal === "function") {
+                openCityManagerModal();
+            } else {
+                document.getElementById("btn-add-mode")?.click();
+            }
         });
 
         navGastos?.addEventListener("click", () => {

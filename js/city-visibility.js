@@ -6,7 +6,7 @@
     const HIDDEN_CITIES_PREFIX = "mappins_hidden_cities_v1_";
     const ibgeCatalogCache = new Map(); // stateCode -> Array
     let hiddenCityIds = new Set();
-    let cityManagerFilter = "active"; // "active" | "curated" | "all"
+    let cityManagerFilter = "all"; // "active" | "curated" | "all"
     let cityManagerQuery = "";
     let cityManagerLimit = 60;
 
@@ -233,6 +233,7 @@
         cityManagerLimit = 60;
         modal.classList.remove("hidden");
         modal.classList.add("flex");
+        if (typeof setMobileNavActive === "function") setMobileNavActive("adicionar");
         renderCityManagerList();
     }
 
@@ -241,6 +242,7 @@
         if (!modal) return;
         modal.classList.add("hidden");
         modal.classList.remove("flex");
+        if (typeof setMobileNavActive === "function") setMobileNavActive("mapa");
     }
 
     function initCityManager() {

@@ -1026,37 +1026,18 @@ document.getElementById("btn-delete-custom").addEventListener("click", () => {
 });
 
 // Adicionar novo lugar personalizado no mapa
-function setAddMode(active) {
-    isAddMode = active;
-    viewport.classList.toggle("adding-mode", active);
-    const banner = document.getElementById("add-mode-banner");
-    const bannerText = document.getElementById("add-mode-banner-text");
-    if (bannerText) {
-        const stateCfg = typeof getStateConfig === "function" ? getStateConfig(currentStateCode) : null;
-        bannerText.textContent = `📍 Toque no mapa de ${stateCfg?.name || "destinos"} para cadastrar um novo lugar!`;
-    }
-    banner.classList.toggle("hidden", !active);
-    if (active) closePanel();
-    if (typeof setMobileNavActive === "function") {
-        setMobileNavActive(active ? "adicionar" : "mapa");
+function setAddMode() {
+    if (typeof openCityManagerModal === "function") {
+        openCityManagerModal();
     }
 }
 
-document.getElementById("btn-add-mode").addEventListener("click", () => setAddMode(!isAddMode));
-document.getElementById("btn-cancel-add").addEventListener("click", () => setAddMode(false));
-
-viewport.addEventListener("click", (e) => {
-    if (!isAddMode || hasDragged) return;
-    const coords = screenToMapPercent(e.clientX, e.clientY);
-
-    pendingCoords = {
-        x: Number(Math.max(8, Math.min(86, coords.x)).toFixed(2)),
-        y: Number(Math.max(10, Math.min(91, coords.y)).toFixed(2))
-    };
-
-    setAddMode(false);
-    openAddModal();
+document.getElementById("btn-add-mode")?.addEventListener("click", () => {
+    if (typeof openCityManagerModal === "function") {
+        openCityManagerModal();
+    }
 });
+document.getElementById("btn-cancel-add")?.addEventListener("click", () => {});
 
 function openAddModal() {
     const modal = document.getElementById("add-modal");
