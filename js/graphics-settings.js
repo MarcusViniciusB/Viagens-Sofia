@@ -134,7 +134,7 @@ function applyGraphicsSettings() {
     if (!body) return;
 
     const reducedMotion = isReducedMotionActive();
-    const paused = Boolean(document.hidden || !isMapInViewport);
+    const paused = Boolean(document.hidden || !isMapInViewport || body.classList.contains("feed-active"));
     const enabled = Boolean(gfxState.enabled);
 
     body.classList.toggle("fx-enabled", enabled);

@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.19.1">
+    <link rel="stylesheet" href="css/styles.css?v=2.2.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.19.1</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.2.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -303,7 +303,7 @@
     </header>
 
     <!-- ÁREA PRINCIPAL DO MAPA -->
-    <main class="relative flex-1 w-full h-full overflow-hidden">
+    <main id="map-main-area" class="relative flex-1 w-full h-full overflow-hidden">
 
         <!-- Viewport de Pan & Zoom -->
         <div id="viewport" class="view-25d zoom-far">
@@ -1315,14 +1315,14 @@
     </div>
 
     <!-- MODAL FEED DA COMUNIDADE -->
-    <div id="feed-modal" class="fixed inset-0 z-[66] hidden items-center justify-center bg-ink/60 sm:backdrop-blur-[2px] p-2 sm:p-4">
-        <div class="cartoon-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+    <div id="feed-modal" class="fixed inset-0 z-20 hidden flex-col bg-creme pt-[74px] md:pt-[86px] pb-[68px] md:pb-4 px-2 sm:px-4">
+        <div class="cartoon-card w-full max-w-2xl mx-auto flex-1 min-h-0 flex flex-col overflow-hidden animate-pop">
             <div class="bg-gradient-to-r from-ouro/40 via-creme to-terracota/20 px-4 py-3 border-b-2 border-ink flex items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-ink leading-tight">📸 Feed da Comunidade</h2>
                     <p id="feed-subtitle" class="text-[11px] font-bold text-ink/70">Explore os destinos compartilhados pela comunidade</p>
                 </div>
-                <button id="btn-close-feed" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center">✕</button>
+                <button id="btn-close-feed" type="button" class="cartoon-btn-sm bg-white px-2.5 py-1 rounded-xl font-extrabold text-xs flex items-center gap-1"><span>🗺️</span><span>Mapa</span></button>
             </div>
 
             <div class="px-3 sm:px-4 py-2.5 border-b-2 border-ink/15 bg-white/80 flex flex-wrap items-center justify-between gap-2">
@@ -1338,10 +1338,10 @@
                 </div>
             </div>
 
-            <div class="relative flex-1 overflow-y-auto py-3 bg-creme/60">
+            <div class="relative flex-1 min-h-0 flex flex-col bg-creme/60">
                 <div id="feed-status" class="hidden px-4 py-10 text-center text-xs sm:text-sm font-bold text-ink/70">Carregando fotos da comunidade...</div>
 
-                <div id="feed-carousel-wrap" class="relative">
+                <div id="feed-carousel-wrap" class="relative flex-1 min-h-0 flex flex-col">
                     <div id="feed-carousel" class="feed-carousel"></div>
                 </div>
 
@@ -1389,38 +1389,38 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.19.1"></script>
-    <script src="js/states/registry.js?v=1.19.1"></script>
-    <script src="js/states/mg.js?v=1.19.1"></script>
-    <script src="js/states/sp.js?v=1.19.1"></script>
-    <script src="js/states/rj.js?v=1.19.1"></script>
-    <script src="js/states/es.js?v=1.19.1"></script>
-    <script src="js/states/pr.js?v=1.19.1"></script>
-    <script src="js/states/sc.js?v=1.19.1"></script>
-    <script src="js/states/rs.js?v=1.19.1"></script>
-    <script src="js/states/go.js?v=1.19.1"></script>
-    <script src="js/states/df.js?v=1.19.1"></script>
-    <script src="js/states/mt.js?v=1.19.1"></script>
-    <script src="js/states/ms.js?v=1.19.1"></script>
-    <script src="js/data-places.js?v=1.19.1"></script>
-    <script src="js/icons.js?v=1.19.1"></script>
-    <script src="js/state.js?v=1.19.1"></script>
-    <script src="js/brazil-selector.js?v=1.19.1"></script>
-    <script src="js/ui.js?v=1.19.1"></script>
-    <script src="js/photos.js?v=1.19.1"></script>
-    <script src="js/place-photos.js?v=1.19.1"></script>
-    <script src="js/hotels.js?v=1.19.1"></script>
-    <script src="js/map-engine.js?v=1.19.1"></script>
-    <script src="js/storage.js?v=1.19.1"></script>
-    <script src="js/calculator.js?v=1.19.1"></script>
-    <script src="js/retrospective.js?v=1.19.1"></script>
-    <script src="js/graphics-settings.js?v=1.19.1"></script>
-    <script src="js/vehicle.js?v=1.19.1"></script>
-    <script src="js/exploration.js?v=1.19.1"></script>
-    <script src="js/navigation.js?v=1.19.1"></script>
-    <script src="js/city-visibility.js?v=1.19.1"></script>
-    <script src="js/community-feed.js?v=1.19.1"></script>
-    <script src="js/app.js?v=1.19.1"></script>
-    <script src="js/firebase-sync.js?v=1.19.1"></script>
+    <script src="js/config.js?v=2.2.0"></script>
+    <script src="js/states/registry.js?v=2.2.0"></script>
+    <script src="js/states/mg.js?v=2.2.0"></script>
+    <script src="js/states/sp.js?v=2.2.0"></script>
+    <script src="js/states/rj.js?v=2.2.0"></script>
+    <script src="js/states/es.js?v=2.2.0"></script>
+    <script src="js/states/pr.js?v=2.2.0"></script>
+    <script src="js/states/sc.js?v=2.2.0"></script>
+    <script src="js/states/rs.js?v=2.2.0"></script>
+    <script src="js/states/go.js?v=2.2.0"></script>
+    <script src="js/states/df.js?v=2.2.0"></script>
+    <script src="js/states/mt.js?v=2.2.0"></script>
+    <script src="js/states/ms.js?v=2.2.0"></script>
+    <script src="js/data-places.js?v=2.2.0"></script>
+    <script src="js/icons.js?v=2.2.0"></script>
+    <script src="js/state.js?v=2.2.0"></script>
+    <script src="js/brazil-selector.js?v=2.2.0"></script>
+    <script src="js/ui.js?v=2.2.0"></script>
+    <script src="js/photos.js?v=2.2.0"></script>
+    <script src="js/place-photos.js?v=2.2.0"></script>
+    <script src="js/hotels.js?v=2.2.0"></script>
+    <script src="js/map-engine.js?v=2.2.0"></script>
+    <script src="js/storage.js?v=2.2.0"></script>
+    <script src="js/calculator.js?v=2.2.0"></script>
+    <script src="js/retrospective.js?v=2.2.0"></script>
+    <script src="js/graphics-settings.js?v=2.2.0"></script>
+    <script src="js/vehicle.js?v=2.2.0"></script>
+    <script src="js/exploration.js?v=2.2.0"></script>
+    <script src="js/navigation.js?v=2.2.0"></script>
+    <script src="js/city-visibility.js?v=2.2.0"></script>
+    <script src="js/community-feed.js?v=2.2.0"></script>
+    <script src="js/app.js?v=2.2.0"></script>
+    <script src="js/firebase-sync.js?v=2.2.0"></script>
 </body>
 </html>

@@ -274,6 +274,14 @@
     function openFeedModal(forceRefresh = false) {
         const modal = document.getElementById("feed-modal");
         if (!modal) return;
+        const mapArea = document.getElementById("map-main-area");
+        if (mapArea) mapArea.classList.add("hidden");
+        document.body.classList.add("feed-active");
+        if (typeof applyGraphicsSettings === "function") applyGraphicsSettings();
+
+        const desktopBtn = document.getElementById("btn-open-feed");
+        if (desktopBtn) desktopBtn.classList.add("ring-2", "ring-ink");
+
         modal.classList.remove("hidden");
         modal.classList.add("flex");
         if (typeof setMobileNavActive === "function") setMobileNavActive("feed");
@@ -283,9 +291,18 @@
 
     function closeFeedModal() {
         const modal = document.getElementById("feed-modal");
-        if (!modal) return;
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
+        if (modal) {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+        const mapArea = document.getElementById("map-main-area");
+        if (mapArea) mapArea.classList.remove("hidden");
+        document.body.classList.remove("feed-active");
+        if (typeof applyGraphicsSettings === "function") applyGraphicsSettings();
+
+        const desktopBtn = document.getElementById("btn-open-feed");
+        if (desktopBtn) desktopBtn.classList.remove("ring-2", "ring-ink");
+
         if (typeof setMobileNavActive === "function") setMobileNavActive("mapa");
     }
 
@@ -372,7 +389,14 @@
     }
 
     function initCommunityFeed() {
-        document.getElementById("btn-open-feed")?.addEventListener("click", () => openFeedModal(false));
+        document.getElementById("btn-open-feed")?.addEventListener("click", () => {
+            const modal = document.getElementById("feed-modal");
+            if (modal && !modal.classList.contains("hidden")) {
+                closeFeedModal();
+            } else {
+                openFeedModal(false);
+            }
+        });
         document.getElementById("btn-close-feed")?.addEventListener("click", closeFeedModal);
         document.getElementById("btn-refresh-feed")?.addEventListener("click", () => loadCommunityFeed(true));
 
