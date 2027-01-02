@@ -928,6 +928,17 @@ body.night-mode #feed-modal {
     background-color: #0F172A !important;
 }
 
+@media (max-width: 767px) {
+    .feed-shell {
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+    .feed-carousel {
+        padding: 0.45rem 0.25rem;
+    }
+}
+
 
 /* =====================================================================
    BARRA LATERAL ESQUERDA FULL-HEIGHT NO DESKTOP (MAXIMIZADA / MINIMIZADA)
