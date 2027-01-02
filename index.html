@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=2.5.0">
+    <link rel="stylesheet" href="css/styles.css?v=2.5.1">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.5.0</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.5.1</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -443,7 +443,7 @@
                     <p id="panel-highlights" class="text-sm font-semibold text-ink/90 leading-relaxed"></p>
                 </div>
 
-                <!-- 3. FOTOS DA VIAGEM (SUAS FOTOS + TOGGLE PÚBLICA/PRIVADA) -->
+                <!-- 3. FOTOS DA VIAGEM (SUAS FOTOS + LOTE COM DATA + TOGGLE PÚBLICA/PRIVADA) -->
                 <div class="bg-white border-2 border-ink rounded-2xl p-3.5 space-y-3 shadow-[0_3px_0_rgba(45,36,30,0.12)]">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -452,17 +452,40 @@
                         </div>
                         <label for="photo-upload-input" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 cursor-pointer shrink-0">
                             <span>+</span>
-                            <span>Adicionar</span>
+                            <span>Selecionar</span>
                         </label>
                         <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden">
                     </div>
-                                        <div id="photo-quota-wrap" class="bg-creme/80 border border-ink/20 rounded-xl px-2.5 py-1.5 space-y-1">
+
+                    <!-- Lote de fotos selecionadas + Data da viagem + Botão Salvar -->
+                    <div id="photo-batch-box" class="bg-creme/90 border-2 border-ink/25 rounded-xl p-2.5 space-y-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-2 items-end">
+                            <div class="min-w-0">
+                                <label for="diary-date" class="block text-[11px] font-extrabold text-ink/75 mb-1">📅 Data da viagem (para as fotos)</label>
+                                <input id="diary-date" type="date" class="w-full min-w-0 px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                            </div>
+                            <button id="btn-save-batch-photos" type="button" disabled class="cartoon-btn-sm bg-serra text-white px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed shrink-0">
+                                <span>💾</span>
+                                <span>Salvar fotos</span>
+                            </button>
+                        </div>
+                        <div id="photo-pending-wrap" class="hidden space-y-1.5 pt-1 border-t border-ink/15">
+                            <div class="flex items-center justify-between gap-2">
+                                <p id="photo-pending-label" class="text-[11px] font-extrabold text-ink">0 foto(s) pronta(s) para salvar</p>
+                                <button id="btn-clear-batch-photos" type="button" class="text-[10px] font-extrabold text-rose-700 hover:underline">Limpar seleção</button>
+                            </div>
+                            <div id="photo-pending-thumbs" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
+                            <p id="photo-date-required-hint" class="hidden text-[10px] font-extrabold text-terracota">⚠️ Insira a data da viagem acima para liberar o botão Salvar fotos.</p>
+                        </div>
+                    </div>
+
+                    <div id="photo-quota-wrap" class="bg-creme/80 border border-ink/20 rounded-xl px-2.5 py-1.5 space-y-1">
                         <p id="photo-quota-label" class="text-[10px] font-extrabold text-ink/75">Armazenamento grátis: 0,0 / 50 MB (0%)</p>
                         <div id="photo-quota-bar-wrap" class="w-full h-1.5 bg-white border border-ink/30 rounded-full overflow-hidden">
                             <div id="photo-quota-bar" class="h-full bg-serra transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
-<p id="photo-compress-status" class="hidden text-[11px] font-extrabold text-terracota">Comprimindo foto(s)...</p>
+                    <p id="photo-compress-status" class="hidden text-[11px] font-extrabold text-terracota">Comprimindo foto(s)...</p>
                     <div id="photos-grid" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
@@ -482,15 +505,9 @@
                         <span id="save-indicator" class="text-[11px] font-extrabold text-serraDark opacity-0 transition-opacity">✓ Salvo!</span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="min-w-0">
-                            <label class="block text-xs font-extrabold text-ink/70 mb-1">📅 Data da viagem</label>
-                            <input id="diary-date" type="date" class="w-full min-w-0 px-2.5 py-1.5 text-sm font-bold bg-creme border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
-                        </div>
-                        <div class="min-w-0">
-                            <label class="block text-xs font-extrabold text-ink/70 mb-1">💖 Sua avaliação</label>
-                            <div id="rating-container" class="flex items-center justify-between sm:justify-start gap-1 pt-1"></div>
-                        </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-ink/70 mb-1">💖 Sua avaliação</label>
+                        <div id="rating-container" class="flex items-center gap-1.5 pt-0.5"></div>
                     </div>
 
                     <div>
@@ -1401,39 +1418,39 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=2.5.0"></script>
-    <script src="js/states/biome-decorator.js?v=2.5.0"></script>
-    <script src="js/states/registry.js?v=2.5.0"></script>
-    <script src="js/states/mg.js?v=2.5.0"></script>
-    <script src="js/states/sp.js?v=2.5.0"></script>
-    <script src="js/states/rj.js?v=2.5.0"></script>
-    <script src="js/states/es.js?v=2.5.0"></script>
-    <script src="js/states/pr.js?v=2.5.0"></script>
-    <script src="js/states/sc.js?v=2.5.0"></script>
-    <script src="js/states/rs.js?v=2.5.0"></script>
-    <script src="js/states/go.js?v=2.5.0"></script>
-    <script src="js/states/df.js?v=2.5.0"></script>
-    <script src="js/states/mt.js?v=2.5.0"></script>
-    <script src="js/states/ms.js?v=2.5.0"></script>
-    <script src="js/data-places.js?v=2.5.0"></script>
-    <script src="js/icons.js?v=2.5.0"></script>
-    <script src="js/state.js?v=2.5.0"></script>
-    <script src="js/brazil-selector.js?v=2.5.0"></script>
-    <script src="js/ui.js?v=2.5.0"></script>
-    <script src="js/photos.js?v=2.5.0"></script>
-    <script src="js/place-photos.js?v=2.5.0"></script>
-    <script src="js/hotels.js?v=2.5.0"></script>
-    <script src="js/map-engine.js?v=2.5.0"></script>
-    <script src="js/storage.js?v=2.5.0"></script>
-    <script src="js/calculator.js?v=2.5.0"></script>
-    <script src="js/retrospective.js?v=2.5.0"></script>
-    <script src="js/graphics-settings.js?v=2.5.0"></script>
-    <script src="js/vehicle.js?v=2.5.0"></script>
-    <script src="js/exploration.js?v=2.5.0"></script>
-    <script src="js/navigation.js?v=2.5.0"></script>
-    <script src="js/city-visibility.js?v=2.5.0"></script>
-    <script src="js/community-feed.js?v=2.5.0"></script>
-    <script src="js/app.js?v=2.5.0"></script>
-    <script src="js/firebase-sync.js?v=2.5.0"></script>
+    <script src="js/config.js?v=2.5.1"></script>
+    <script src="js/states/biome-decorator.js?v=2.5.1"></script>
+    <script src="js/states/registry.js?v=2.5.1"></script>
+    <script src="js/states/mg.js?v=2.5.1"></script>
+    <script src="js/states/sp.js?v=2.5.1"></script>
+    <script src="js/states/rj.js?v=2.5.1"></script>
+    <script src="js/states/es.js?v=2.5.1"></script>
+    <script src="js/states/pr.js?v=2.5.1"></script>
+    <script src="js/states/sc.js?v=2.5.1"></script>
+    <script src="js/states/rs.js?v=2.5.1"></script>
+    <script src="js/states/go.js?v=2.5.1"></script>
+    <script src="js/states/df.js?v=2.5.1"></script>
+    <script src="js/states/mt.js?v=2.5.1"></script>
+    <script src="js/states/ms.js?v=2.5.1"></script>
+    <script src="js/data-places.js?v=2.5.1"></script>
+    <script src="js/icons.js?v=2.5.1"></script>
+    <script src="js/state.js?v=2.5.1"></script>
+    <script src="js/brazil-selector.js?v=2.5.1"></script>
+    <script src="js/ui.js?v=2.5.1"></script>
+    <script src="js/photos.js?v=2.5.1"></script>
+    <script src="js/place-photos.js?v=2.5.1"></script>
+    <script src="js/hotels.js?v=2.5.1"></script>
+    <script src="js/map-engine.js?v=2.5.1"></script>
+    <script src="js/storage.js?v=2.5.1"></script>
+    <script src="js/calculator.js?v=2.5.1"></script>
+    <script src="js/retrospective.js?v=2.5.1"></script>
+    <script src="js/graphics-settings.js?v=2.5.1"></script>
+    <script src="js/vehicle.js?v=2.5.1"></script>
+    <script src="js/exploration.js?v=2.5.1"></script>
+    <script src="js/navigation.js?v=2.5.1"></script>
+    <script src="js/city-visibility.js?v=2.5.1"></script>
+    <script src="js/community-feed.js?v=2.5.1"></script>
+    <script src="js/app.js?v=2.5.1"></script>
+    <script src="js/firebase-sync.js?v=2.5.1"></script>
 </body>
 </html>

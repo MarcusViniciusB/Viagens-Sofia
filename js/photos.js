@@ -2,7 +2,7 @@
 // GALERIA DE FOTOS (COMPRESSÃO CANVAS) E LIGHTBOX
 // =====================================================================
 
-// Galeria de fotos com compressão Canvas (máx. 800px, JPEG 0.72)
+// Galeria de fotos com compressão Canvas (máx. 720px, JPEG 0.68)
 function compressImage(file) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -10,7 +10,7 @@ function compressImage(file) {
         const cleanup = (url) => { if (useObjectUrl && url) URL.revokeObjectURL(url); };
 
         const drawAndResolve = (objectUrl) => {
-            const MAX = 800;
+            const MAX = 720;
             let w = img.width;
             let h = img.height;
             if (w > MAX || h > MAX) {
@@ -22,25 +22,36 @@ function compressImage(file) {
             canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
             cleanup(objectUrl);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
+            let dataUrl = canvas.toDataURL("image/jpeg", 0.68);
+            if (dataUrl.length > 220000) {
+                dataUrl = canvas.toDataURL("image/jpeg", 0.54);
+            }
+            resolve(dataUrl);
+        };
+
+        const readViaFileReader = () => {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                img.onload = () => drawAndResolve(null);
+                img.onerror = reject;
+                img.src = ev.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
         };
 
         if (useObjectUrl) {
             const objectUrl = URL.createObjectURL(file);
             img.onload = () => drawAndResolve(objectUrl);
-            img.onerror = (err) => { cleanup(objectUrl); reject(err); };
+            img.onerror = () => {
+                cleanup(objectUrl);
+                readViaFileReader();
+            };
             img.src = objectUrl;
             return;
         }
 
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-            img.onload = () => drawAndResolve(null);
-            img.onerror = reject;
-            img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        readViaFileReader();
     });
 }
 
@@ -106,6 +117,7 @@ function ensurePhotoId(photo) {
 }
 
 function renderPhotos(place) {
+    if (typeof syncBatchPhotoUI === "function") syncBatchPhotoUI();
     const grid = document.getElementById("photos-grid");
     const countLabel = document.getElementById("photos-count-label");
     const photos = getUserVisiblePhotos(place);
@@ -323,6 +335,115 @@ function renderCommunityPhotosGrid(place, list) {
     grid.appendChild(fragment);
 }
 
+let pendingBatchPhotos = [];
+let pendingBatchPlaceId = null;
+
+function syncBatchPhotoUI() {
+    const btnSave = document.getElementById("btn-save-batch-photos");
+    const pendingWrap = document.getElementById("photo-pending-wrap");
+    const pendingLabel = document.getElementById("photo-pending-label");
+    const pendingThumbs = document.getElementById("photo-pending-thumbs");
+    const dateHint = document.getElementById("photo-date-required-hint");
+    const dateInput = document.getElementById("diary-date");
+
+    if (pendingBatchPlaceId && selectedPlaceId && pendingBatchPlaceId !== selectedPlaceId) {
+        pendingBatchPhotos = [];
+        pendingBatchPlaceId = selectedPlaceId;
+    }
+
+    const hasPhotos = pendingBatchPhotos.length > 0;
+    const hasDate = Boolean(dateInput && dateInput.value);
+    const canSave = hasPhotos && hasDate;
+
+    if (pendingWrap) pendingWrap.classList.toggle("hidden", !hasPhotos);
+    if (pendingLabel) {
+        pendingLabel.textContent = `${pendingBatchPhotos.length} foto${pendingBatchPhotos.length > 1 ? "s" : ""} pronta${pendingBatchPhotos.length > 1 ? "s" : ""} para salvar`;
+    }
+    if (dateHint) {
+        dateHint.classList.toggle("hidden", !hasPhotos || hasDate);
+    }
+    if (pendingThumbs) {
+        pendingThumbs.innerHTML = "";
+        pendingBatchPhotos.forEach((url, i) => {
+            const thumb = document.createElement("div");
+            thumb.className = "relative w-11 h-11 rounded-lg overflow-hidden border border-ink shrink-0 bg-white";
+            thumb.innerHTML = `
+                <img src="${url}" alt="Prévia" class="w-full h-full object-cover">
+                <button type="button" data-remove-pending="${i}" title="Remover da seleção" class="absolute top-0 right-0 w-4 h-4 bg-rose-600 text-white text-[9px] font-black leading-none flex items-center justify-center">✕</button>
+            `;
+            thumb.querySelector(`[data-remove-pending="${i}"]`).addEventListener("click", () => {
+                pendingBatchPhotos.splice(i, 1);
+                syncBatchPhotoUI();
+            });
+            pendingThumbs.appendChild(thumb);
+        });
+    }
+    if (btnSave) {
+        btnSave.disabled = !canSave;
+        btnSave.classList.toggle("opacity-50", !canSave);
+        btnSave.classList.toggle("cursor-not-allowed", !canSave);
+        btnSave.title = !hasPhotos
+            ? "Selecione ao menos uma foto primeiro"
+            : !hasDate
+                ? "Informe a data da viagem para liberar o salvamento"
+                : "Salvar fotos selecionadas com esta data";
+    }
+}
+
+document.getElementById("diary-date")?.addEventListener("input", syncBatchPhotoUI);
+document.getElementById("diary-date")?.addEventListener("change", syncBatchPhotoUI);
+
+document.getElementById("btn-clear-batch-photos")?.addEventListener("click", () => {
+    pendingBatchPhotos = [];
+    syncBatchPhotoUI();
+});
+
+document.getElementById("btn-save-batch-photos")?.addEventListener("click", () => {
+    if (!selectedPlaceId) return;
+    const place = placesMap.get(selectedPlaceId);
+    if (!place) return;
+    const dateInput = document.getElementById("diary-date");
+    const batchDate = dateInput ? dateInput.value.trim() : "";
+
+    if (!batchDate) {
+        showToast("📅 Informe a data da viagem antes de salvar as fotos.");
+        dateInput?.focus();
+        syncBatchPhotoUI();
+        return;
+    }
+    if (!pendingBatchPhotos.length) {
+        showToast("📸 Selecione ao menos uma foto para salvar.");
+        syncBatchPhotoUI();
+        return;
+    }
+
+    if (!Array.isArray(place.photos)) place.photos = [];
+    const savedCount = pendingBatchPhotos.length;
+    pendingBatchPhotos.forEach((dataUrl) => {
+        place.photos.push({
+            id: `ph_${currentAuthUser?.uid || "local"}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            url: dataUrl,
+            caption: "",
+            date: batchDate,
+            isPublic: false,
+            ownerUid: currentAuthUser?.uid || null,
+            ownerEmail: currentAuthUser?.email || null,
+            createdAt: Date.now()
+        });
+    });
+
+    place.date = batchDate;
+    pendingBatchPhotos = [];
+    syncBatchPhotoUI();
+    renderPhotos(place);
+    renderCityList();
+    savePlaceToCloud(place);
+    if (typeof window.refreshRetrospectiveIfOpen === "function") {
+        window.refreshRetrospectiveIfOpen();
+    }
+    showToast(`📸 ${savedCount} foto${savedCount > 1 ? "s" : ""} salva${savedCount > 1 ? "s" : ""} com sucesso!`);
+});
+
 document.getElementById("photo-upload-input").addEventListener("change", async (e) => {
     if (!selectedPlaceId) return;
     if (!isTempSession && !currentAuthUser) {
@@ -347,42 +468,35 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
 
     const statusEl = document.getElementById("photo-compress-status");
     statusEl.classList.remove("hidden");
-    if (!Array.isArray(place.photos)) place.photos = [];
+    if (pendingBatchPlaceId !== selectedPlaceId) {
+        pendingBatchPhotos = [];
+        pendingBatchPlaceId = selectedPlaceId;
+    }
 
     let addedCount = 0;
     let hitLimit = false;
+    const pendingBytes = () => pendingBatchPhotos.reduce((acc, u) => acc + u.length, 0);
 
     try {
         for (const file of files) {
             const dataUrl = await compressImage(file);
-            if (!isPrem && (getUserPhotoStorageBytes() + dataUrl.length) > limitBytes) {
+            if (!isPrem && (getUserPhotoStorageBytes() + pendingBytes() + dataUrl.length) > limitBytes) {
                 hitLimit = true;
                 break;
             }
-            const defaultPhotoDate = place.date || new Date().toISOString().slice(0, 10);
-            place.photos.push({
-                id: `ph_${currentAuthUser?.uid || "local"}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                url: dataUrl,
-                caption: "",
-                date: defaultPhotoDate,
-                isPublic: false,
-                ownerUid: currentAuthUser?.uid || null,
-                ownerEmail: currentAuthUser?.email || null,
-                createdAt: Date.now()
-            });
+            pendingBatchPhotos.push(dataUrl);
             addedCount++;
         }
-        if (addedCount > 0) {
-            renderPhotos(place);
-            renderCityList();
-            savePlaceToCloud(place);
-        }
+        syncBatchPhotoUI();
         if (hitLimit) {
             showToast(addedCount > 0
-                ? `📸 ${addedCount} foto(s) adicionada(s), mas você atingiu o limite de ${limitMB} MB do plano Grátis!`
+                ? `📸 ${addedCount} foto(s) selecionada(s), mas você atingiu o limite de ${limitMB} MB do plano Grátis!`
                 : `🔒 Limite de ${limitMB} MB atingido no plano Grátis! Seja 👑 Premium.`);
         } else if (addedCount > 0) {
-            showToast(`📸 ${addedCount} foto(s) adicionada(s)!`);
+            const hasDate = Boolean(document.getElementById("diary-date")?.value);
+            showToast(hasDate
+                ? `📎 ${addedCount} foto(s) pronta(s)! Clique em "Salvar fotos".`
+                : `📎 ${addedCount} foto(s) selecionada(s)! Informe a data da viagem para salvar.`);
         }
     } catch (err) {
         console.error("Erro ao comprimir foto:", err);

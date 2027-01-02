@@ -215,6 +215,15 @@
 
             window.NossoMapaSalvarNuvem = async (mapId, cidadeId, dados) => {
                 if (!ensureAuthenticated() || !mapId) return;
+                const approxSize = JSON.stringify(dados || {}).length;
+                if (approxSize > 980000) {
+                    console.warn("Documento da cidade excedeu o limite de 1 MB do Firestore:", approxSize);
+                    window.NossoMapa?.setSyncBadge("local", true);
+                    if (typeof showToast === "function") {
+                        showToast("⚠️ Limite de 1 MB atingido nesta cidade. Remova alguma foto para sincronizar na nuvem.");
+                    }
+                    return;
+                }
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
                     await setDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId), dados, { merge: true });
