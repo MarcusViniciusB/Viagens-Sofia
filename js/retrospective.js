@@ -10,7 +10,7 @@
 
     const THEMES = {
         classic: {
-            name: "Minas Clássico",
+            name: "Clássico",
             bgTop: "#FDF6EC",
             bgBottom: "#F6E7D1",
             border: "#2D241E",
@@ -57,6 +57,7 @@
     };
 
     const retroState = {
+        stateFilter: "ALL", // "ALL" (Todo o Brasil) | código do estado (ex: "MG")
         mode: "year", // "year" | "month"
         year: String(new Date().getFullYear()),
         month: String(new Date().getMonth() + 1).padStart(2, "0"),
@@ -86,7 +87,37 @@
     }
 
     function getVisitedPlaces() {
-        return Array.from(placesMap.values()).filter(p => p.status === "visited");
+        return Array.from(placesMap.values()).filter(p => {
+            if (p.status !== "visited") return false;
+            if (retroState.stateFilter && retroState.stateFilter !== "ALL") {
+                return (p.state || "MG") === retroState.stateFilter;
+            }
+            return true;
+        });
+    }
+
+    function populateStateSelector() {
+        const stateSelect = getEl("retro-state-filter");
+        if (!stateSelect) return;
+
+        const codes = typeof getAvailableStateCodes === "function" ? getAvailableStateCodes() : ["MG"];
+        stateSelect.innerHTML = `<option value="ALL">🇧🇷 Todo o Brasil</option>`;
+
+        codes
+            .slice()
+            .sort((a, b) => a.localeCompare(b, "pt-BR"))
+            .forEach(code => {
+                const cfg = typeof getStateConfig === "function" ? getStateConfig(code) : null;
+                const opt = document.createElement("option");
+                opt.value = code;
+                opt.textContent = cfg?.name ? `${code} — ${cfg.name}` : code;
+                stateSelect.appendChild(opt);
+            });
+
+        if (retroState.stateFilter !== "ALL" && !codes.includes(retroState.stateFilter)) {
+            retroState.stateFilter = "ALL";
+        }
+        stateSelect.value = retroState.stateFilter;
     }
 
     function getAvailableYears() {
@@ -215,25 +246,30 @@
     }
 
     function getPeriodTitle() {
+        const isAllBrazil = !retroState.stateFilter || retroState.stateFilter === "ALL";
+        const cfg = !isAllBrazil && typeof getStateConfig === "function" ? getStateConfig(retroState.stateFilter) : null;
+        const placeTitle = isAllBrazil ? "BRASIL" : (cfg?.name || retroState.stateFilter).toUpperCase();
+        const placeSlug = isAllBrazil ? "brasil" : retroState.stateFilter.toLowerCase();
+
         if (retroState.mode === "month") {
             const monthIdx = Math.max(0, Math.min(11, Number(retroState.month) - 1));
             return {
-                eyebrow: "RETROSPECTIVA DO MÊS",
+                eyebrow: isAllBrazil ? "RETROSPECTIVA BRASIL" : `RETROSPECTIVA • ${placeTitle}`,
                 title: `${MONTH_NAMES[monthIdx].toUpperCase()} • ${retroState.year}`,
-                fileSlug: `${retroState.year}-${retroState.month}`
+                fileSlug: `${placeSlug}-${retroState.year}-${retroState.month}`
             };
         }
         if (retroState.year === "all") {
             return {
                 eyebrow: "NOSSAS MEMÓRIAS",
-                title: "TODAS AS VIAGENS",
-                fileSlug: "todas-as-viagens"
+                title: `${placeTitle} • TODAS AS VIAGENS`,
+                fileSlug: `${placeSlug}-todas-as-viagens`
             };
         }
         return {
             eyebrow: "RETROSPECTIVA DE VIAGENS",
-            title: `MINAS ${retroState.year}`,
-            fileSlug: retroState.year
+            title: `${placeTitle} ${retroState.year}`,
+            fileSlug: `${placeSlug}-${retroState.year}`
         };
     }
 
@@ -724,7 +760,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `retrospectiva-minas-${fileSlug}.png`;
+            a.download = `retrospectiva-${fileSlug}.png`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -748,7 +784,7 @@
         try {
             const { blob, fileSlug } = await renderStoryToBlob();
             if (!blob) throw new Error("Falha ao gerar imagem");
-            const file = new File([blob], `retrospectiva-minas-${fileSlug}.png`, { type: "image/png" });
+            const file = new File([blob], `retrospectiva-${fileSlug}.png`, { type: "image/png" });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({
                     files: [file],
@@ -771,6 +807,7 @@
     function openRetrospectiveModal() {
         const modal = getEl("retrospective-modal");
         if (!modal) return;
+        populateStateSelector();
         populatePeriodSelectors();
         refreshRetrospective(true);
         modal.classList.remove("hidden");
@@ -796,6 +833,12 @@
             if (e.target.id === "retrospective-modal") closeRetrospectiveModal();
         });
     }
+
+    getEl("retro-state-filter")?.addEventListener("change", (e) => {
+        retroState.stateFilter = e.target.value || "ALL";
+        populatePeriodSelectors();
+        refreshRetrospective(true);
+    });
 
     getEl("retro-mode-year")?.addEventListener("click", () => {
         retroState.mode = "year";
