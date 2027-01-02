@@ -215,21 +215,66 @@
 
             window.NossoMapaSalvarNuvem = async (mapId, cidadeId, dados) => {
                 if (!ensureAuthenticated() || !mapId) return;
-                const approxSize = JSON.stringify(dados || {}).length;
-                if (approxSize > 980000) {
-                    console.warn("Documento da cidade excedeu o limite de 1 MB do Firestore:", approxSize);
-                    window.NossoMapa?.setSyncBadge("local", true);
-                    if (typeof showToast === "function") {
-                        showToast("⚠️ Limite de 1 MB atingido nesta cidade. Remova alguma foto para sincronizar na nuvem.");
-                    }
-                    return;
-                }
+                const photosList = Array.isArray(dados?.photos) ? dados.photos : [];
+                const cityRef = doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId);
+                const fotosColRef = collection(db, MAPS_COLLECTION, mapId, "cidades", cidadeId, "fotos");
+
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
-                    await setDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId), dados, { merge: true });
+                    // Salva cada foto em um documento próprio na subcoleção /fotos (1 MB por foto)
+                    const activePhotoIds = new Set();
+                    for (let i = 0; i < photosList.length; i++) {
+                        const ph = photosList[i];
+                        if (!ph || !ph.url) continue;
+                        const pid = ph.id || `ph_${cidadeId}_${i}_${ph.createdAt || Date.now()}`;
+                        if (!ph.id) ph.id = pid;
+                        activePhotoIds.add(pid);
+                        const photoPayload = {
+                            id: pid,
+                            url: ph.url,
+                            caption: ph.caption || "",
+                            date: ph.date || "",
+                            isPublic: Boolean(ph.isPublic),
+                            ownerUid: ph.ownerUid || null,
+                            ownerEmail: ph.ownerEmail || null,
+                            createdAt: ph.createdAt || Date.now(),
+                            order: i
+                        };
+                        await setDoc(doc(fotosColRef, pid), photoPayload, { merge: true });
+                    }
+
+                    // Remove da subcoleção fotos que foram excluídas pelo usuário
+                    const existingFotosSnap = await getDocs(fotosColRef);
+                    for (const fDoc of existingFotosSnap.docs) {
+                        if (!activePhotoIds.has(fDoc.id)) {
+                            await deleteDoc(doc(fotosColRef, fDoc.id));
+                        }
+                    }
+
+                    const cityDocPayload = {
+                        ...dados,
+                        photos: [],
+                        photosInSubcollection: true,
+                        photosCount: activePhotoIds.size
+                    };
+                    await setDoc(cityRef, cityDocPayload, { merge: true });
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
-                    console.error("Erro ao salvar cidade no Firestore:", err);
+                    if (err?.code === "permission-denied") {
+                        // Fallback caso as regras da subcoleção /fotos ainda não tenham sido publicadas
+                        const approxSize = JSON.stringify(dados || {}).length;
+                        if (approxSize <= 980000) {
+                            try {
+                                await setDoc(cityRef, dados, { merge: true });
+                                window.NossoMapa?.setSyncBadge("synced");
+                                return;
+                            } catch (_) {}
+                        }
+                        if (typeof showToast === "function") {
+                            showToast("⚠️ Publique o arquivo firestore.rules no Firebase para liberar fotos em alta qualidade.");
+                        }
+                    }
+                    console.error("Erro ao salvar cidade/fotos no Firestore:", err);
                     window.NossoMapa?.setSyncBadge("local");
                 }
             };
@@ -238,6 +283,13 @@
                 if (!ensureAuthenticated() || !mapId) return;
                 window.NossoMapa?.setSyncBadge("saving");
                 try {
+                    const fotosColRef = collection(db, MAPS_COLLECTION, mapId, "cidades", cidadeId, "fotos");
+                    const fotosSnap = await getDocs(fotosColRef).catch(() => null);
+                    if (fotosSnap) {
+                        for (const fDoc of fotosSnap.docs) {
+                            await deleteDoc(doc(fotosColRef, fDoc.id));
+                        }
+                    }
                     await deleteDoc(doc(db, MAPS_COLLECTION, mapId, "cidades", cidadeId));
                     window.NossoMapa?.setSyncBadge("synced");
                 } catch (err) {
@@ -279,11 +331,24 @@
                     unsubscribeOrcamentos();
                 }
                 const cidadesRef = collection(db, MAPS_COLLECTION, mapId, "cidades");
-                unsubscribeCidades = onSnapshot(cidadesRef, (snapshot) => {
-                    const mudancas = snapshot.docChanges().map((change) => ({
-                        type: change.type,
-                        id: change.doc.id,
-                        data: change.doc.data()
+                unsubscribeCidades = onSnapshot(cidadesRef, async (snapshot) => {
+                    const mudancas = await Promise.all(snapshot.docChanges().map(async (change) => {
+                        const data = change.doc.data() || {};
+                        if (change.type !== "removed" && data.photosInSubcollection) {
+                            try {
+                                const fotosSnap = await getDocs(collection(db, MAPS_COLLECTION, mapId, "cidades", change.doc.id, "fotos"));
+                                const subPhotos = fotosSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                                subPhotos.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt || 0) - (b.createdAt || 0));
+                                data.photos = subPhotos;
+                            } catch (subErr) {
+                                console.warn("Erro ao carregar subcoleção de fotos:", subErr);
+                            }
+                        }
+                        return {
+                            type: change.type,
+                            id: change.doc.id,
+                            data
+                        };
                     }));
                     window.NossoMapa?.aplicarDadosNuvem(mapId, mudancas);
                     window.NossoMapa?.setSyncBadge("synced");

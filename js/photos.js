@@ -2,7 +2,7 @@
 // GALERIA DE FOTOS (COMPRESSÃO CANVAS) E LIGHTBOX
 // =====================================================================
 
-// Galeria de fotos com compressão Canvas (máx. 720px, JPEG 0.68)
+// Galeria de fotos com compressão Canvas de alta nitidez (máx. 1080px, JPEG 0.84)
 function compressImage(file) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -10,7 +10,7 @@ function compressImage(file) {
         const cleanup = (url) => { if (useObjectUrl && url) URL.revokeObjectURL(url); };
 
         const drawAndResolve = (objectUrl) => {
-            const MAX = 720;
+            const MAX = 1080;
             let w = img.width;
             let h = img.height;
             if (w > MAX || h > MAX) {
@@ -22,9 +22,9 @@ function compressImage(file) {
             canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
             cleanup(objectUrl);
-            let dataUrl = canvas.toDataURL("image/jpeg", 0.68);
-            if (dataUrl.length > 220000) {
-                dataUrl = canvas.toDataURL("image/jpeg", 0.54);
+            let dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+            if (dataUrl.length > 650000) {
+                dataUrl = canvas.toDataURL("image/jpeg", 0.76);
             }
             resolve(dataUrl);
         };

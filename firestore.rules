@@ -38,6 +38,11 @@ service cloud.firestore {
       match /cidades/{cidadeId} {
         allow read: if isAdmin() || isMapMember(mapId);
         allow write: if isMapMember(mapId);
+
+        match /fotos/{fotoId} {
+          allow read: if isAdmin() || isMapMember(mapId);
+          allow write: if isMapMember(mapId);
+        }
       }
 
       match /orcamentos/{budgetId} {
