@@ -122,6 +122,7 @@
         wrap.classList.remove("hidden");
 
         const uid = currentAuthUser?.uid || null;
+        const FEED_AD_INTERVAL = 5;
         const fragment = document.createDocumentFragment();
 
         list.forEach((item, idx) => {
@@ -223,6 +224,19 @@
             });
 
             fragment.appendChild(card);
+
+            if ((idx + 1) % FEED_AD_INTERVAL === 0) {
+                const adCard = document.createElement("article");
+                adCard.className = "feed-card cartoon-card bg-white overflow-hidden flex flex-col";
+                adCard.setAttribute("data-feed-ad", String(Math.floor((idx + 1) / FEED_AD_INTERVAL)));
+                adCard.innerHTML = `
+                    <div class="h-[calc(38vh+96px)] min-h-[306px] max-h-[416px] flex flex-col items-center justify-center p-6 text-center bg-creme/60">
+                        <span class="px-2.5 py-0.5 mb-2 rounded-full border border-ink/25 bg-ouro/30 text-[10px] font-extrabold uppercase tracking-wider text-ink/70">Patrocinado</span>
+                        <p class="text-base sm:text-lg font-extrabold text-ink">teste de anúncio</p>
+                    </div>
+                `;
+                fragment.appendChild(adCard);
+            }
         });
 
         carousel.appendChild(fragment);
