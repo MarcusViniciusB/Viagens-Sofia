@@ -666,6 +666,18 @@ function updateLightbox() {
     document.getElementById("lightbox-counter").textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
     document.getElementById("lightbox-caption").textContent = p.caption || lightboxFallbackTitle;
 
+    const showNav = lightboxPhotos.length > 1;
+    const prevBtn = document.getElementById("btn-lightbox-prev");
+    const nextBtn = document.getElementById("btn-lightbox-next");
+    if (prevBtn) {
+        prevBtn.classList.toggle("hidden", !showNav);
+        prevBtn.classList.toggle("flex", showNav);
+    }
+    if (nextBtn) {
+        nextBtn.classList.toggle("hidden", !showNav);
+        nextBtn.classList.toggle("flex", showNav);
+    }
+
     const likeBtn = document.getElementById("btn-lightbox-like");
     if (likeBtn) {
         if (p.communityPhotoId) {
