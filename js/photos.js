@@ -250,13 +250,44 @@ function renderCommunityPhotosGrid(place, list) {
         const card = document.createElement("div");
         card.className = "bg-white border-2 border-ink/80 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform";
         const author = getSafeCommunityAuthorName(photo.authorName);
+        const isMine = Boolean(currentAuthUser && photo.authorUid === currentAuthUser.uid);
+        const canRemove = isMine || Boolean(currentAuthUser && window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
+        const badgeLabel = isMine ? `Você (${author})` : author;
+
         card.innerHTML = `
             <div class="relative aspect-square bg-ink/10 overflow-hidden">
                 <img src="${photo.url}" alt="Foto da comunidade" loading="lazy" class="w-full h-full object-cover">
-                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-ink/80 text-creme text-[9px] font-extrabold max-w-[90%] truncate">${author}</span>
+                ${canRemove ? `<button type="button" data-comm-del="${idx}" title="Remover foto da comunidade" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>` : ""}
+                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full ${isMine ? "bg-serra text-white" : "bg-ink/80 text-creme"} text-[9px] font-extrabold max-w-[90%] truncate">${badgeLabel}</span>
             </div>
             ${photo.caption ? `<div class="px-2 py-1 text-[10px] font-bold text-ink/80 truncate">${photo.caption}</div>` : ""}
         `;
+
+        if (canRemove) {
+            card.querySelector(`[data-comm-del="${idx}"]`)?.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                const docId = photo.id || photo.photoId;
+                if (!docId || !window.NossoMapaCommunity?.unpublishPhoto) return;
+                try {
+                    await window.NossoMapaCommunity.unpublishPhoto(docId);
+                    communityPhotosCache.delete(place.id);
+                    if (Array.isArray(place.photos)) {
+                        const localMatch = place.photos.find((p) => p.id === docId);
+                        if (localMatch) {
+                            localMatch.isPublic = false;
+                            renderPhotos(place);
+                            savePlaceToCloud(place);
+                        }
+                    }
+                    showToast("🔒 Foto removida da comunidade!");
+                    loadCommunityPhotos(place, true);
+                } catch (err) {
+                    console.warn("Erro ao remover foto da comunidade:", err);
+                    showToast("Não foi possível remover a foto da comunidade.");
+                }
+            });
+        }
+
         card.addEventListener("click", () => {
             const lbItems = list.map(item => {
                 const safeAuthor = getSafeCommunityAuthorName(item.authorName);

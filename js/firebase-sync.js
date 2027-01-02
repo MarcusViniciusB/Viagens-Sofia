@@ -448,6 +448,13 @@
                         };
                     }));
 
+                    const usernameByUid = new Map();
+                    usernames.forEach((u) => {
+                        if (u?.uid) {
+                            usernameByUid.set(u.uid, u.username || u.id);
+                        }
+                    });
+
                     return {
                         warnings,
                         usersCount: users.length,
@@ -461,6 +468,9 @@
                         totalBudgets,
                         users: users.map((u) => ({
                             ...u,
+                            displayName: (u.displayName && !u.displayName.includes("@"))
+                                ? u.displayName
+                                : (usernameByUid.get(u.id) || u.displayName || "—"),
                             isPremium: Boolean(u.isPremium)
                         })),
                         usernames,
@@ -479,13 +489,43 @@
                 }
             };
 
+            let resolvedCurrentUsername = "";
+
+            async function resolveCurrentUsername() {
+                if (!auth.currentUser) return "";
+                const raw = (auth.currentUser.displayName || "").trim();
+                if (raw && !raw.includes("@")) {
+                    resolvedCurrentUsername = raw;
+                    return raw;
+                }
+                if (resolvedCurrentUsername) return resolvedCurrentUsername;
+                try {
+                    const uq = query(
+                        collection(db, USERNAMES_COLLECTION),
+                        where("uid", "==", auth.currentUser.uid),
+                        limit(1)
+                    );
+                    const usnap = await getDocs(uq);
+                    if (!usnap.empty) {
+                        const d = usnap.docs[0].data();
+                        const uname = (d?.username || usnap.docs[0].id || "").trim();
+                        if (uname) {
+                            resolvedCurrentUsername = uname;
+                            updateProfile(auth.currentUser, { displayName: uname }).catch(() => {});
+                            return uname;
+                        }
+                    }
+                } catch (_) {}
+                return "";
+            }
+
             function startCloudSync() {
                 if (!ensureAuthenticated() || cloudSyncStarted) return;
                 cloudSyncStarted = true;
 
                 // Registra perfil básico do usuário e inicializa isPremium: false se ainda não existir
                 const userDocRef = doc(db, USERS_COLLECTION, auth.currentUser.uid);
-                getDoc(userDocRef).then((snap) => {
+                Promise.all([getDoc(userDocRef), resolveCurrentUsername()]).then(([snap, resolvedName]) => {
                     const existing = snap.exists() ? snap.data() : null;
                     const hasPremiumField = existing && typeof existing.isPremium === "boolean";
                     const premiumFlag = hasPremiumField ? existing.isPremium : false;
@@ -497,7 +537,7 @@
 
                     const profilePayload = {
                         email: auth.currentUser.email || null,
-                        displayName: auth.currentUser.displayName || null,
+                        displayName: resolvedName || auth.currentUser.displayName || null,
                         updatedAt: serverTimestamp()
                     };
                     if (!hasPremiumField) {
@@ -632,7 +672,8 @@
             window.NossoMapaCommunity = {
                 publishPhoto: async ({ photoId, placeId, state, url, caption }) => {
                     if (!auth.currentUser) throw new Error("auth-required");
-                    const rawName = (auth.currentUser.displayName || "").trim();
+                    const resolved = await resolveCurrentUsername();
+                    const rawName = (resolved || auth.currentUser.displayName || "").trim();
                     const authorName = rawName && !rawName.includes("@") ? rawName : "Viajante";
                     await setDoc(doc(db, PUBLIC_PHOTOS_COLLECTION, photoId), {
                         photoId,
