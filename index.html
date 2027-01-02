@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=2.6.0">
+    <link rel="stylesheet" href="css/styles.css?v=2.6.1">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.6.0</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.6.1</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -587,11 +587,14 @@
             <div class="relative bg-ink rounded-2xl border-3 border-creme overflow-hidden shadow-2xl max-h-[75vh] flex items-center justify-center">
                 <img id="lightbox-img" src="" alt="Foto da viagem" class="max-h-[72vh] max-w-full w-auto h-auto object-contain block">
             </div>
-            <div class="bg-creme border-2 border-ink rounded-full px-4 py-1.5 shadow-[0_3px_0_#2D241E] flex items-center gap-3 max-w-full">
+            <div class="bg-creme border-2 border-ink rounded-2xl sm:rounded-full px-3 sm:px-4 py-2 sm:py-1.5 shadow-[0_3px_0_#2D241E] flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-full">
                 <span id="lightbox-counter" class="text-[11px] font-extrabold text-terracota shrink-0">1 / 1</span>
-                <span id="lightbox-caption" class="text-xs sm:text-sm font-bold text-ink truncate">Sem legenda</span>
-                <button id="btn-lightbox-like" type="button" title="Curtir foto" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full border-2 border-ink text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>🤍</span><span>0</span></button>
-                <button id="btn-lightbox-comments" type="button" title="Ver comentários" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full border-2 border-ink text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>💬</span><span>0</span></button>
+                <span id="lightbox-caption" class="text-xs sm:text-sm font-bold text-ink truncate max-w-[220px] sm:max-w-xs">Sem legenda</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-lightbox-like" type="button" title="Curtir foto" class="hidden items-center gap-1.5 px-3.5 py-1.5 sm:px-2.5 sm:py-0.5 min-h-[38px] sm:min-h-0 rounded-full border-2 border-ink text-sm sm:text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>🤍</span><span>0</span></button>
+                    <button id="btn-lightbox-comments" type="button" title="Ver comentários" class="hidden items-center gap-1.5 px-3.5 py-1.5 sm:px-2.5 sm:py-0.5 min-h-[38px] sm:min-h-0 rounded-full border-2 border-ink text-sm sm:text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>💬</span><span>0</span></button>
+                    <button id="btn-lightbox-visibility" type="button" title="Alternar visibilidade pública/privada" class="hidden items-center gap-1.5 px-3.5 py-1.5 sm:px-2.5 sm:py-0.5 min-h-[38px] sm:min-h-0 rounded-full border-2 border-ink text-sm sm:text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>🔒</span><span>Privada</span></button>
+                </div>
             </div>
             <div id="lightbox-comments-panel" class="hidden w-full max-w-lg cartoon-card bg-creme p-3 space-y-2.5 animate-pop">
                 <div class="flex items-center justify-between border-b border-ink/15 pb-1.5">
@@ -1476,39 +1479,39 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=2.6.0"></script>
-    <script src="js/states/biome-decorator.js?v=2.6.0"></script>
-    <script src="js/states/registry.js?v=2.6.0"></script>
-    <script src="js/states/mg.js?v=2.6.0"></script>
-    <script src="js/states/sp.js?v=2.6.0"></script>
-    <script src="js/states/rj.js?v=2.6.0"></script>
-    <script src="js/states/es.js?v=2.6.0"></script>
-    <script src="js/states/pr.js?v=2.6.0"></script>
-    <script src="js/states/sc.js?v=2.6.0"></script>
-    <script src="js/states/rs.js?v=2.6.0"></script>
-    <script src="js/states/go.js?v=2.6.0"></script>
-    <script src="js/states/df.js?v=2.6.0"></script>
-    <script src="js/states/mt.js?v=2.6.0"></script>
-    <script src="js/states/ms.js?v=2.6.0"></script>
-    <script src="js/data-places.js?v=2.6.0"></script>
-    <script src="js/icons.js?v=2.6.0"></script>
-    <script src="js/state.js?v=2.6.0"></script>
-    <script src="js/brazil-selector.js?v=2.6.0"></script>
-    <script src="js/ui.js?v=2.6.0"></script>
-    <script src="js/photos.js?v=2.6.0"></script>
-    <script src="js/place-photos.js?v=2.6.0"></script>
-    <script src="js/hotels.js?v=2.6.0"></script>
-    <script src="js/map-engine.js?v=2.6.0"></script>
-    <script src="js/storage.js?v=2.6.0"></script>
-    <script src="js/calculator.js?v=2.6.0"></script>
-    <script src="js/retrospective.js?v=2.6.0"></script>
-    <script src="js/graphics-settings.js?v=2.6.0"></script>
-    <script src="js/vehicle.js?v=2.6.0"></script>
-    <script src="js/exploration.js?v=2.6.0"></script>
-    <script src="js/navigation.js?v=2.6.0"></script>
-    <script src="js/city-visibility.js?v=2.6.0"></script>
-    <script src="js/community-feed.js?v=2.6.0"></script>
-    <script src="js/app.js?v=2.6.0"></script>
-    <script src="js/firebase-sync.js?v=2.6.0"></script>
+    <script src="js/config.js?v=2.6.1"></script>
+    <script src="js/states/biome-decorator.js?v=2.6.1"></script>
+    <script src="js/states/registry.js?v=2.6.1"></script>
+    <script src="js/states/mg.js?v=2.6.1"></script>
+    <script src="js/states/sp.js?v=2.6.1"></script>
+    <script src="js/states/rj.js?v=2.6.1"></script>
+    <script src="js/states/es.js?v=2.6.1"></script>
+    <script src="js/states/pr.js?v=2.6.1"></script>
+    <script src="js/states/sc.js?v=2.6.1"></script>
+    <script src="js/states/rs.js?v=2.6.1"></script>
+    <script src="js/states/go.js?v=2.6.1"></script>
+    <script src="js/states/df.js?v=2.6.1"></script>
+    <script src="js/states/mt.js?v=2.6.1"></script>
+    <script src="js/states/ms.js?v=2.6.1"></script>
+    <script src="js/data-places.js?v=2.6.1"></script>
+    <script src="js/icons.js?v=2.6.1"></script>
+    <script src="js/state.js?v=2.6.1"></script>
+    <script src="js/brazil-selector.js?v=2.6.1"></script>
+    <script src="js/ui.js?v=2.6.1"></script>
+    <script src="js/photos.js?v=2.6.1"></script>
+    <script src="js/place-photos.js?v=2.6.1"></script>
+    <script src="js/hotels.js?v=2.6.1"></script>
+    <script src="js/map-engine.js?v=2.6.1"></script>
+    <script src="js/storage.js?v=2.6.1"></script>
+    <script src="js/calculator.js?v=2.6.1"></script>
+    <script src="js/retrospective.js?v=2.6.1"></script>
+    <script src="js/graphics-settings.js?v=2.6.1"></script>
+    <script src="js/vehicle.js?v=2.6.1"></script>
+    <script src="js/exploration.js?v=2.6.1"></script>
+    <script src="js/navigation.js?v=2.6.1"></script>
+    <script src="js/city-visibility.js?v=2.6.1"></script>
+    <script src="js/community-feed.js?v=2.6.1"></script>
+    <script src="js/app.js?v=2.6.1"></script>
+    <script src="js/firebase-sync.js?v=2.6.1"></script>
 </body>
 </html>

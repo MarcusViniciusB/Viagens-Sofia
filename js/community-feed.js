@@ -493,7 +493,8 @@
                         state: place.state || "MG",
                         placeId: place.id,
                         likesCount: likes,
-                        createdAt: ph?.createdAt || 0
+                        createdAt: ph?.createdAt || 0,
+                        _sourcePhoto: typeof ph === "object" ? ph : null
                     });
                 });
             });
@@ -553,9 +554,11 @@
                     const lbItems = myPhotos.map((p) => ({
                         url: p.url,
                         caption: `${p.caption ? p.caption + " • " : ""}📍 ${p.cityName} (${p.state})${p.date ? " • " + p.date : ""}`,
-                        communityPhotoId: p.id || null,
+                        communityPhotoId: p._sourcePhoto?.isPublic && p.id ? p.id : null,
                         placeId: p.placeId,
-                        likesCount: p.likesCount
+                        likesCount: p.likesCount,
+                        isOwnPhoto: Boolean(p._sourcePhoto),
+                        _sourcePhoto: p._sourcePhoto
                     }));
                     openLightboxWithPhotos(lbItems, idx, "Meu Perfil");
                 }
@@ -564,6 +567,14 @@
         });
         gridEl.appendChild(frag);
     }
+
+    function refreshMyProfileIfOpen() {
+        const modal = document.getElementById("my-profile-modal");
+        if (modal && !modal.classList.contains("hidden")) {
+            renderMyProfileData();
+        }
+    }
+    window.refreshMyProfileIfOpen = refreshMyProfileIfOpen;
 
     function openMyProfileModal() {
         const feedModal = document.getElementById("feed-modal");

@@ -631,7 +631,18 @@ function openLightbox(index) {
     const place = placesMap.get(selectedPlaceId);
     const visiblePhotos = getUserVisiblePhotos(place);
     if (!place || !visiblePhotos.length) return;
-    openLightboxWithPhotos(visiblePhotos, index, place.name);
+    const items = visiblePhotos.map((ph) => ({
+        url: ph.url,
+        caption: ph.caption || "",
+        placeId: place.id,
+        communityPhotoId: ph.isPublic && ph.id ? ph.id : null,
+        likedBy: Array.isArray(ph.likedBy) ? ph.likedBy : [],
+        likesCount: typeof ph.likesCount === "number" ? ph.likesCount : (Array.isArray(ph.likedBy) ? ph.likedBy.length : 0),
+        commentsCount: typeof ph.commentsCount === "number" ? ph.commentsCount : 0,
+        isOwnPhoto: true,
+        _sourcePhoto: ph
+    }));
+    openLightboxWithPhotos(items, index, place.name);
 }
 
 function closeLightbox() {
@@ -684,6 +695,24 @@ function updateLightbox() {
             setLightboxCommentsOpen(false);
         }
     }
+
+    const visBtn = document.getElementById("btn-lightbox-visibility");
+    if (visBtn) {
+        if (p.isOwnPhoto && p._sourcePhoto && p.placeId) {
+            const isPublic = Boolean(p._sourcePhoto.isPublic);
+            visBtn.classList.remove("hidden");
+            visBtn.classList.add("inline-flex");
+            visBtn.classList.toggle("bg-serra", isPublic);
+            visBtn.classList.toggle("text-white", isPublic);
+            visBtn.classList.toggle("bg-white", !isPublic);
+            visBtn.classList.toggle("text-ink", !isPublic);
+            visBtn.title = isPublic ? "Foto pública (clique para tornar privada)" : "Foto privada (clique para publicar na comunidade)";
+            visBtn.innerHTML = `<span>${isPublic ? "🌍" : "🔒"}</span><span>${isPublic ? "Pública" : "Privada"}</span>`;
+        } else {
+            visBtn.classList.add("hidden");
+            visBtn.classList.remove("inline-flex");
+        }
+    }
 }
 
 document.getElementById("btn-lightbox-like")?.addEventListener("click", async () => {
@@ -717,6 +746,59 @@ document.getElementById("btn-lightbox-like")?.addEventListener("click", async ()
         showToast("Não foi possível registrar a curtida.");
     } finally {
         if (likeBtn) likeBtn.disabled = false;
+    }
+});
+
+document.getElementById("btn-lightbox-visibility")?.addEventListener("click", async () => {
+    if (!lightboxPhotos.length) return;
+    const p = lightboxPhotos[lightboxIndex];
+    if (!p?.isOwnPhoto || !p._sourcePhoto || !p.placeId) return;
+    if (isTempSession || !currentAuthUser || !window.NossoMapaCommunity) {
+        showToast("Faça login para publicar fotos na comunidade.");
+        return;
+    }
+    const place = placesMap.get(p.placeId);
+    if (!place) return;
+    const visBtn = document.getElementById("btn-lightbox-visibility");
+    if (visBtn) visBtn.disabled = true;
+
+    const photo = p._sourcePhoto;
+    const photoId = ensurePhotoId(photo);
+    const nextPublic = !Boolean(photo.isPublic);
+
+    try {
+        if (nextPublic) {
+            await window.NossoMapaCommunity.publishPhoto({
+                photoId,
+                placeId: place.id,
+                state: place.state || "MG",
+                url: photo.url,
+                caption: photo.caption || ""
+            });
+            photo.isPublic = true;
+            p.communityPhotoId = photoId;
+            showToast("🌍 Foto publicada na comunidade!");
+        } else {
+            await window.NossoMapaCommunity.unpublishPhoto(photoId);
+            photo.isPublic = false;
+            p.communityPhotoId = null;
+            showToast("🔒 Foto voltou para o privado.");
+        }
+        communityPhotosCache.delete(place.id);
+        savePlaceToCloud(place);
+        updateLightbox();
+        if (selectedPlaceId === place.id) {
+            renderPhotos(place);
+            loadCommunityPhotos(place, true);
+        }
+        if (typeof window.refreshMyProfileIfOpen === "function") {
+            window.refreshMyProfileIfOpen();
+        }
+    } catch (err) {
+        console.warn("Erro ao alterar visibilidade da foto:", err);
+        showToast("Não foi possível atualizar a foto na nuvem.");
+    } finally {
+        if (visBtn) visBtn.disabled = false;
     }
 });
 
