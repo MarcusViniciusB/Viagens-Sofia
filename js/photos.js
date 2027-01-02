@@ -259,18 +259,11 @@ function renderCommunityPhotosGrid(place, list) {
             <div class="relative aspect-square bg-ink/10 overflow-hidden">
                 <img src="${photo.url}" alt="Foto da comunidade" loading="lazy" class="w-full h-full object-cover">
                 ${canRemove ? `<button type="button" data-comm-del="${idx}" title="Remover foto da comunidade" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>` : ""}
-                <button type="button" data-comm-author="${idx}" title="Ver perfil de ${badgeLabel}" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full ${isMine ? "bg-serra text-white" : "bg-ink/80 text-creme"} text-[9px] font-extrabold max-w-[68%] truncate hover:brightness-110">${badgeLabel}</button>
+                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full ${isMine ? "bg-serra text-white" : "bg-ink/80 text-creme"} text-[9px] font-extrabold max-w-[68%] truncate">${badgeLabel}</span>
                 ${likesCount > 0 ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-white/90 text-ink border border-ink/40 text-[9px] font-black">❤️ ${likesCount}</span>` : ""}
             </div>
             ${photo.caption ? `<div class="px-2 py-1 text-[10px] font-bold text-ink/80 truncate">${photo.caption}</div>` : ""}
         `;
-
-        card.querySelector(`[data-comm-author="${idx}"]`)?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (typeof openTravelerProfile === "function" && photo.authorUid) {
-                openTravelerProfile(photo.authorUid, author);
-            }
-        });
 
         if (canRemove) {
             card.querySelector(`[data-comm-del="${idx}"]`)?.addEventListener("click", async (e) => {
@@ -308,6 +301,7 @@ function renderCommunityPhotosGrid(place, list) {
                     placeId: place.id,
                     likedBy: itemLikes,
                     likesCount: typeof item.likesCount === "number" ? item.likesCount : itemLikes.length,
+                    commentsCount: typeof item.commentsCount === "number" ? item.commentsCount : 0,
                     _sourceItem: item
                 };
             });
@@ -388,12 +382,117 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
 
 let lightboxPhotos = [];
 let lightboxFallbackTitle = "";
+const photoCommentsCache = new Map();
 
-function openLightboxWithPhotos(photos, index, fallbackTitle = "") {
+function escapeCommentHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function setLightboxCommentsOpen(isOpen) {
+    const panel = document.getElementById("lightbox-comments-panel");
+    const imgEl = document.getElementById("lightbox-img");
+    const commentsBtn = document.getElementById("btn-lightbox-comments");
+    if (!panel) return;
+    panel.classList.toggle("hidden", !isOpen);
+    if (imgEl) {
+        imgEl.classList.toggle("max-h-[46vh]", isOpen);
+        imgEl.classList.toggle("sm:max-h-[52vh]", isOpen);
+        imgEl.classList.toggle("max-h-[72vh]", !isOpen);
+    }
+    if (commentsBtn) {
+        commentsBtn.classList.toggle("bg-ouro", isOpen);
+        commentsBtn.classList.toggle("bg-white", !isOpen);
+    }
+    if (isOpen && lightboxPhotos.length) {
+        const current = lightboxPhotos[lightboxIndex];
+        if (current?.communityPhotoId) {
+            loadLightboxComments(current);
+        }
+    }
+}
+
+function renderLightboxCommentsList(photoItem, comments) {
+    const listEl = document.getElementById("lightbox-comments-list");
+    if (!listEl) return;
+    if (!Array.isArray(comments) || comments.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] font-bold text-ink/55 text-center py-3">Nenhum comentário ainda. Seja o primeiro!</p>`;
+        return;
+    }
+    const uid = currentAuthUser?.uid || null;
+    const isAdmin = Boolean(currentAuthUser && window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
+    listEl.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    comments.forEach((c) => {
+        const canDelete = Boolean(isAdmin || (uid && c.authorUid === uid));
+        const safeAuthor = getSafeCommunityAuthorName(c.authorName);
+        const row = document.createElement("div");
+        row.className = "bg-white border border-ink/20 rounded-xl px-2.5 py-1.5 flex items-start justify-between gap-2";
+        row.innerHTML = `
+            <div class="min-w-0 flex-1">
+                <span class="text-[11px] font-extrabold text-terracota">${escapeCommentHtml(safeAuthor)}:</span>
+                <span class="text-xs font-bold text-ink break-words">${escapeCommentHtml(c.text)}</span>
+            </div>
+            ${canDelete ? `<button type="button" data-del-comment="${c.id}" title="Excluir comentário" class="text-[10px] font-black text-rose-600 hover:text-rose-800 shrink-0 px-1">✕</button>` : ""}
+        `;
+        if (canDelete) {
+            row.querySelector(`[data-del-comment="${c.id}"]`)?.addEventListener("click", async () => {
+                if (!window.NossoMapaCommunity?.deletePhotoComment) return;
+                try {
+                    const res = await window.NossoMapaCommunity.deletePhotoComment(photoItem.communityPhotoId, c.id);
+                    const nextList = (photoCommentsCache.get(photoItem.communityPhotoId) || []).filter((item) => item.id !== c.id);
+                    photoCommentsCache.set(photoItem.communityPhotoId, nextList);
+                    photoItem.commentsCount = res.commentsCount;
+                    if (photoItem._sourceItem) photoItem._sourceItem.commentsCount = res.commentsCount;
+                    updateLightbox();
+                    renderLightboxCommentsList(photoItem, nextList);
+                    window.NossoMapaFeed?.refreshCardCounts?.(photoItem.communityPhotoId, { commentsCount: res.commentsCount });
+                } catch (err) {
+                    console.warn("Erro ao excluir comentário:", err);
+                    showToast("Não foi possível excluir o comentário.");
+                }
+            });
+        }
+        frag.appendChild(row);
+    });
+    listEl.appendChild(frag);
+    listEl.scrollTop = listEl.scrollHeight;
+}
+
+async function loadLightboxComments(photoItem, forceRefresh = false) {
+    const listEl = document.getElementById("lightbox-comments-list");
+    if (!listEl || !photoItem?.communityPhotoId) return;
+    if (isTempSession || !currentAuthUser || !window.NossoMapaCommunity?.fetchPhotoComments) {
+        listEl.innerHTML = `<p class="text-[11px] font-bold text-ink/60 text-center py-3">Entre na sua conta para ver e enviar comentários.</p>`;
+        return;
+    }
+    const photoId = photoItem.communityPhotoId;
+    if (!forceRefresh && photoCommentsCache.has(photoId)) {
+        renderLightboxCommentsList(photoItem, photoCommentsCache.get(photoId));
+        return;
+    }
+    listEl.innerHTML = `<p class="text-[11px] font-bold text-ink/55 text-center py-3">Carregando comentários...</p>`;
+    try {
+        const comments = await window.NossoMapaCommunity.fetchPhotoComments(photoId);
+        photoCommentsCache.set(photoId, comments);
+        if (lightboxPhotos[lightboxIndex]?.communityPhotoId === photoId) {
+            renderLightboxCommentsList(photoItem, comments);
+        }
+    } catch (err) {
+        console.warn("Erro ao carregar comentários:", err);
+        listEl.innerHTML = `<p class="text-[11px] font-bold text-rose-700 text-center py-3">Não foi possível carregar os comentários.</p>`;
+    }
+}
+
+function openLightboxWithPhotos(photos, index, fallbackTitle = "", options = {}) {
     if (!Array.isArray(photos) || !photos.length) return;
     lightboxPhotos = photos;
     lightboxFallbackTitle = fallbackTitle;
     lightboxIndex = Math.max(0, Math.min(index, photos.length - 1));
+    setLightboxCommentsOpen(Boolean(options.openComments && photos[lightboxIndex]?.communityPhotoId));
     updateLightbox();
     const modal = document.getElementById("lightbox-modal");
     modal.classList.remove("hidden");
@@ -409,6 +508,7 @@ function openLightbox(index) {
 }
 
 function closeLightbox() {
+    setLightboxCommentsOpen(false);
     const modal = document.getElementById("lightbox-modal");
     modal.classList.add("hidden");
     modal.classList.remove("flex");
@@ -439,6 +539,24 @@ function updateLightbox() {
             likeBtn.classList.remove("inline-flex");
         }
     }
+
+    const commentsBtn = document.getElementById("btn-lightbox-comments");
+    const commentsPanel = document.getElementById("lightbox-comments-panel");
+    if (commentsBtn) {
+        if (p.communityPhotoId) {
+            const cCount = typeof p.commentsCount === "number" ? p.commentsCount : 0;
+            commentsBtn.classList.remove("hidden");
+            commentsBtn.classList.add("inline-flex");
+            commentsBtn.innerHTML = `<span>💬</span><span>${cCount}</span>`;
+            if (commentsPanel && !commentsPanel.classList.contains("hidden")) {
+                loadLightboxComments(p);
+            }
+        } else {
+            commentsBtn.classList.add("hidden");
+            commentsBtn.classList.remove("inline-flex");
+            setLightboxCommentsOpen(false);
+        }
+    }
 }
 
 document.getElementById("btn-lightbox-like")?.addEventListener("click", async () => {
@@ -460,6 +578,7 @@ document.getElementById("btn-lightbox-like")?.addEventListener("click", async ()
             p._sourceItem.likesCount = res.likesCount;
         }
         updateLightbox();
+        window.NossoMapaFeed?.refreshCardCounts?.(p.communityPhotoId, { likedBy: res.likedBy, likesCount: res.likesCount });
         if (p.placeId && communityPhotosCache.has(p.placeId)) {
             const place = placesMap.get(p.placeId);
             if (place && selectedPlaceId === p.placeId) {
@@ -471,6 +590,50 @@ document.getElementById("btn-lightbox-like")?.addEventListener("click", async ()
         showToast("Não foi possível registrar a curtida.");
     } finally {
         if (likeBtn) likeBtn.disabled = false;
+    }
+});
+
+document.getElementById("btn-lightbox-comments")?.addEventListener("click", () => {
+    const panel = document.getElementById("lightbox-comments-panel");
+    const isCurrentlyOpen = panel && !panel.classList.contains("hidden");
+    setLightboxCommentsOpen(!isCurrentlyOpen);
+});
+
+document.getElementById("btn-close-lightbox-comments")?.addEventListener("click", () => {
+    setLightboxCommentsOpen(false);
+});
+
+document.getElementById("lightbox-comment-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!lightboxPhotos.length) return;
+    const p = lightboxPhotos[lightboxIndex];
+    if (!p?.communityPhotoId) return;
+    if (isTempSession || !currentAuthUser || !window.NossoMapaCommunity?.addPhotoComment) {
+        showToast("Faça login para comentar nas fotos.");
+        return;
+    }
+    const input = document.getElementById("lightbox-comment-input");
+    const sendBtn = document.getElementById("btn-send-lightbox-comment");
+    const text = (input?.value || "").trim();
+    if (!text) return;
+
+    if (sendBtn) sendBtn.disabled = true;
+    try {
+        const res = await window.NossoMapaCommunity.addPhotoComment(p.communityPhotoId, text);
+        if (input) input.value = "";
+        const prevList = photoCommentsCache.get(p.communityPhotoId) || [];
+        const nextList = [...prevList, res.comment];
+        photoCommentsCache.set(p.communityPhotoId, nextList);
+        p.commentsCount = res.commentsCount;
+        if (p._sourceItem) p._sourceItem.commentsCount = res.commentsCount;
+        updateLightbox();
+        renderLightboxCommentsList(p, nextList);
+        window.NossoMapaFeed?.refreshCardCounts?.(p.communityPhotoId, { commentsCount: res.commentsCount });
+    } catch (err) {
+        console.warn("Erro ao enviar comentário:", err);
+        showToast("Não foi possível enviar o comentário.");
+    } finally {
+        if (sendBtn) sendBtn.disabled = false;
     }
 });
 

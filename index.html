@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=2.2.1">
+    <link rel="stylesheet" href="css/styles.css?v=2.3.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.2.1</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.3.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -569,6 +569,18 @@
                 <span id="lightbox-counter" class="text-[11px] font-extrabold text-terracota shrink-0">1 / 1</span>
                 <span id="lightbox-caption" class="text-xs sm:text-sm font-bold text-ink truncate">Sem legenda</span>
                 <button id="btn-lightbox-like" type="button" title="Curtir foto" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full border-2 border-ink text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>🤍</span><span>0</span></button>
+                <button id="btn-lightbox-comments" type="button" title="Ver comentários" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full border-2 border-ink text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>💬</span><span>0</span></button>
+            </div>
+            <div id="lightbox-comments-panel" class="hidden w-full max-w-lg cartoon-card bg-creme p-3 space-y-2.5 animate-pop">
+                <div class="flex items-center justify-between border-b border-ink/15 pb-1.5">
+                    <span class="text-xs font-extrabold text-ink">💬 Comentários</span>
+                    <button id="btn-close-lightbox-comments" type="button" class="w-6 h-6 rounded-lg bg-white border border-ink text-[11px] font-black flex items-center justify-center">✕</button>
+                </div>
+                <div id="lightbox-comments-list" class="max-h-40 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+                <form id="lightbox-comment-form" class="flex items-center gap-2 pt-1">
+                    <input id="lightbox-comment-input" type="text" maxlength="300" placeholder="Escreva um comentário..." class="flex-1 px-3 py-1.5 text-xs font-bold bg-white border-2 border-ink rounded-xl focus:outline-none focus:ring-2 focus:ring-ouro">
+                    <button id="btn-send-lightbox-comment" type="submit" class="cartoon-btn-sm bg-ouro text-ink px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Enviar</button>
+                </form>
             </div>
         </div>
 
@@ -1385,38 +1397,38 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=2.2.1"></script>
-    <script src="js/states/registry.js?v=2.2.1"></script>
-    <script src="js/states/mg.js?v=2.2.1"></script>
-    <script src="js/states/sp.js?v=2.2.1"></script>
-    <script src="js/states/rj.js?v=2.2.1"></script>
-    <script src="js/states/es.js?v=2.2.1"></script>
-    <script src="js/states/pr.js?v=2.2.1"></script>
-    <script src="js/states/sc.js?v=2.2.1"></script>
-    <script src="js/states/rs.js?v=2.2.1"></script>
-    <script src="js/states/go.js?v=2.2.1"></script>
-    <script src="js/states/df.js?v=2.2.1"></script>
-    <script src="js/states/mt.js?v=2.2.1"></script>
-    <script src="js/states/ms.js?v=2.2.1"></script>
-    <script src="js/data-places.js?v=2.2.1"></script>
-    <script src="js/icons.js?v=2.2.1"></script>
-    <script src="js/state.js?v=2.2.1"></script>
-    <script src="js/brazil-selector.js?v=2.2.1"></script>
-    <script src="js/ui.js?v=2.2.1"></script>
-    <script src="js/photos.js?v=2.2.1"></script>
-    <script src="js/place-photos.js?v=2.2.1"></script>
-    <script src="js/hotels.js?v=2.2.1"></script>
-    <script src="js/map-engine.js?v=2.2.1"></script>
-    <script src="js/storage.js?v=2.2.1"></script>
-    <script src="js/calculator.js?v=2.2.1"></script>
-    <script src="js/retrospective.js?v=2.2.1"></script>
-    <script src="js/graphics-settings.js?v=2.2.1"></script>
-    <script src="js/vehicle.js?v=2.2.1"></script>
-    <script src="js/exploration.js?v=2.2.1"></script>
-    <script src="js/navigation.js?v=2.2.1"></script>
-    <script src="js/city-visibility.js?v=2.2.1"></script>
-    <script src="js/community-feed.js?v=2.2.1"></script>
-    <script src="js/app.js?v=2.2.1"></script>
-    <script src="js/firebase-sync.js?v=2.2.1"></script>
+    <script src="js/config.js?v=2.3.0"></script>
+    <script src="js/states/registry.js?v=2.3.0"></script>
+    <script src="js/states/mg.js?v=2.3.0"></script>
+    <script src="js/states/sp.js?v=2.3.0"></script>
+    <script src="js/states/rj.js?v=2.3.0"></script>
+    <script src="js/states/es.js?v=2.3.0"></script>
+    <script src="js/states/pr.js?v=2.3.0"></script>
+    <script src="js/states/sc.js?v=2.3.0"></script>
+    <script src="js/states/rs.js?v=2.3.0"></script>
+    <script src="js/states/go.js?v=2.3.0"></script>
+    <script src="js/states/df.js?v=2.3.0"></script>
+    <script src="js/states/mt.js?v=2.3.0"></script>
+    <script src="js/states/ms.js?v=2.3.0"></script>
+    <script src="js/data-places.js?v=2.3.0"></script>
+    <script src="js/icons.js?v=2.3.0"></script>
+    <script src="js/state.js?v=2.3.0"></script>
+    <script src="js/brazil-selector.js?v=2.3.0"></script>
+    <script src="js/ui.js?v=2.3.0"></script>
+    <script src="js/photos.js?v=2.3.0"></script>
+    <script src="js/place-photos.js?v=2.3.0"></script>
+    <script src="js/hotels.js?v=2.3.0"></script>
+    <script src="js/map-engine.js?v=2.3.0"></script>
+    <script src="js/storage.js?v=2.3.0"></script>
+    <script src="js/calculator.js?v=2.3.0"></script>
+    <script src="js/retrospective.js?v=2.3.0"></script>
+    <script src="js/graphics-settings.js?v=2.3.0"></script>
+    <script src="js/vehicle.js?v=2.3.0"></script>
+    <script src="js/exploration.js?v=2.3.0"></script>
+    <script src="js/navigation.js?v=2.3.0"></script>
+    <script src="js/city-visibility.js?v=2.3.0"></script>
+    <script src="js/community-feed.js?v=2.3.0"></script>
+    <script src="js/app.js?v=2.3.0"></script>
+    <script src="js/firebase-sync.js?v=2.3.0"></script>
 </body>
 </html>

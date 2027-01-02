@@ -94,6 +94,7 @@
                 placeId: item.placeId,
                 likedBy: itemLikes,
                 likesCount: typeof item.likesCount === "number" ? item.likesCount : itemLikes.length,
+                commentsCount: typeof item.commentsCount === "number" ? item.commentsCount : 0,
                 _sourceItem: item
             };
         });
@@ -130,9 +131,12 @@
             const likedBy = Array.isArray(item.likedBy) ? item.likedBy : [];
             const isLiked = Boolean(uid && likedBy.includes(uid));
             const likesCount = typeof item.likesCount === "number" ? item.likesCount : likedBy.length;
+            const commentsCount = typeof item.commentsCount === "number" ? item.commentsCount : 0;
+            const docId = item.id || item.photoId || "";
 
             const card = document.createElement("article");
             card.className = "feed-card cartoon-card bg-white overflow-hidden flex flex-col";
+            card.setAttribute("data-feed-photo-id", docId);
             card.innerHTML = `
                 <div class="relative h-[38vh] min-h-[210px] max-h-[320px] bg-ink/10 cursor-pointer overflow-hidden group">
                     <img src="${item.url}" alt="${escapeHtml(info.name)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
@@ -144,14 +148,20 @@
                 <div class="p-3 flex flex-col gap-2 flex-1 justify-between">
                     ${item.caption ? `<p class="text-xs sm:text-sm font-bold text-ink line-clamp-2">${escapeHtml(item.caption)}</p>` : `<p class="text-xs font-bold text-ink/45 italic">Sem legenda</p>`}
                     <div class="flex items-center justify-between gap-2 pt-1 border-t border-ink/10">
-                        <button type="button" data-feed-author="${idx}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-ink/20 bg-creme hover:bg-ouro/40 text-xs font-extrabold text-ink truncate max-w-[65%]" title="Ver perfil do viajante">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-ink/20 bg-creme text-xs font-extrabold text-ink truncate max-w-[52%]">
                             <span>${isMine ? "✨" : "🧳"}</span>
                             <span class="truncate">${isMine ? `Você (${escapeHtml(safeAuthor)})` : escapeHtml(safeAuthor)}</span>
-                        </button>
-                        <button type="button" data-feed-like="${idx}" class="cartoon-btn-sm inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold ${isLiked ? "bg-rose-100 text-rose-700" : "bg-white text-ink"}">
-                            <span>${isLiked ? "❤️" : "🤍"}</span>
-                            <span>${likesCount}</span>
-                        </button>
+                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-feed-comments="${idx}" title="Comentários" class="cartoon-btn-sm inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-ink">
+                                <span>💬</span>
+                                <span>${commentsCount}</span>
+                            </button>
+                            <button type="button" data-feed-like="${idx}" class="cartoon-btn-sm inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold ${isLiked ? "bg-rose-100 text-rose-700" : "bg-white text-ink"}">
+                                <span>${isLiked ? "❤️" : "🤍"}</span>
+                                <span>${likesCount}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -160,6 +170,14 @@
             card.querySelector("img").addEventListener("click", () => {
                 if (typeof openLightboxWithPhotos === "function") {
                     openLightboxWithPhotos(buildLightboxItems(list), idx, "Feed da Comunidade");
+                }
+            });
+
+            // Abrir Lightbox já com comentários abertos
+            card.querySelector(`[data-feed-comments="${idx}"]`)?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (typeof openLightboxWithPhotos === "function") {
+                    openLightboxWithPhotos(buildLightboxItems(list), idx, "Feed da Comunidade", { openComments: true });
                 }
             });
 
@@ -175,12 +193,6 @@
                 } else if (typeof showToast === "function") {
                     showToast(`📍 ${info.name} (${info.state})`);
                 }
-            });
-
-            // Abrir Perfil do Viajante
-            card.querySelector(`[data-feed-author="${idx}"]`)?.addEventListener("click", (e) => {
-                e.stopPropagation();
-                openTravelerProfile(item.authorUid, safeAuthor);
             });
 
             // Curtir foto direto no Feed
@@ -402,9 +414,30 @@
         });
     }
 
+    function refreshCardCounts(photoId, updates = {}) {
+        if (!photoId) return;
+        const card = document.querySelector(`[data-feed-photo-id="${CSS.escape(photoId)}"]`);
+        const uid = currentAuthUser?.uid || null;
+        if (typeof updates.commentsCount === "number") {
+            const cBtn = card?.querySelector("[data-feed-comments]");
+            if (cBtn) cBtn.innerHTML = `<span>💬</span><span>${updates.commentsCount}</span>`;
+        }
+        if (typeof updates.likesCount === "number") {
+            const lBtn = card?.querySelector("[data-feed-like]");
+            const isLiked = Boolean(uid && Array.isArray(updates.likedBy) && updates.likedBy.includes(uid));
+            if (lBtn) {
+                lBtn.classList.toggle("bg-rose-100", isLiked);
+                lBtn.classList.toggle("text-rose-700", isLiked);
+                lBtn.classList.toggle("bg-white", !isLiked);
+                lBtn.classList.toggle("text-ink", !isLiked);
+                lBtn.innerHTML = `<span>${isLiked ? "❤️" : "🤍"}</span><span>${updates.likesCount}</span>`;
+            }
+        }
+    }
+
     window.openFeedModal = openFeedModal;
     window.closeFeedModal = closeFeedModal;
-    window.openTravelerProfile = openTravelerProfile;
+    window.NossoMapaFeed = { refreshCardCounts };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", initCommunityFeed);

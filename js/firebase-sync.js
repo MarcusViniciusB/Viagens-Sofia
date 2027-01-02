@@ -685,6 +685,7 @@
                         authorName,
                         likedBy: [],
                         likesCount: 0,
+                        commentsCount: 0,
                         createdAt: serverTimestamp()
                     });
                     return true;
@@ -750,6 +751,7 @@
                                 ...data,
                                 likedBy,
                                 likesCount: typeof data.likesCount === "number" ? data.likesCount : likedBy.length,
+                                commentsCount: typeof data.commentsCount === "number" ? data.commentsCount : 0,
                                 createdMs
                             });
                         }
@@ -777,12 +779,93 @@
                                 ...data,
                                 likedBy,
                                 likesCount: typeof data.likesCount === "number" ? data.likesCount : likedBy.length,
+                                commentsCount: typeof data.commentsCount === "number" ? data.commentsCount : 0,
                                 createdMs
                             });
                         }
                     });
                     list.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
                     return list;
+                },
+                fetchPhotoComments: async (photoId, maxItems = 50) => {
+                    if (!auth.currentUser || !photoId) return [];
+                    const q = query(
+                        collection(db, PUBLIC_PHOTOS_COLLECTION, photoId, "comentarios"),
+                        limit(maxItems)
+                    );
+                    const snap = await getDocs(q);
+                    const list = [];
+                    snap.forEach((d) => {
+                        const data = d.data();
+                        if (data && data.text) {
+                            const createdMs = typeof data.createdAt?.toMillis === "function"
+                                ? data.createdAt.toMillis()
+                                : (data.createdAt || 0);
+                            list.push({
+                                id: d.id,
+                                ...data,
+                                createdMs
+                            });
+                        }
+                    });
+                    list.sort((a, b) => (a.createdMs || 0) - (b.createdMs || 0));
+                    return list;
+                },
+                addPhotoComment: async (photoId, text) => {
+                    if (!auth.currentUser || !photoId) throw new Error("auth-required");
+                    const cleanText = String(text || "").trim().slice(0, 300);
+                    if (!cleanText) throw new Error("empty-comment");
+
+                    const resolved = await resolveCurrentUsername();
+                    const rawName = (resolved || auth.currentUser.displayName || "").trim();
+                    const authorName = rawName && !rawName.includes("@") ? rawName : "Viajante";
+                    const photoRef = doc(db, PUBLIC_PHOTOS_COLLECTION, photoId);
+                    const commentRef = doc(collection(db, PUBLIC_PHOTOS_COLLECTION, photoId, "comentarios"));
+
+                    return await runTransaction(db, async (tx) => {
+                        const snap = await tx.get(photoRef);
+                        if (!snap.exists()) throw new Error("photo-not-found");
+                        const prevCount = typeof snap.data()?.commentsCount === "number" ? snap.data().commentsCount : 0;
+                        const nextCount = prevCount + 1;
+                        tx.set(commentRef, {
+                            authorUid: auth.currentUser.uid,
+                            authorName,
+                            text: cleanText,
+                            createdAt: serverTimestamp()
+                        });
+                        tx.update(photoRef, { commentsCount: nextCount });
+                        return {
+                            comment: {
+                                id: commentRef.id,
+                                authorUid: auth.currentUser.uid,
+                                authorName,
+                                text: cleanText,
+                                createdMs: Date.now()
+                            },
+                            commentsCount: nextCount
+                        };
+                    });
+                },
+                deletePhotoComment: async (photoId, commentId) => {
+                    if (!auth.currentUser || !photoId || !commentId) throw new Error("auth-required");
+                    const photoRef = doc(db, PUBLIC_PHOTOS_COLLECTION, photoId);
+                    const commentRef = doc(db, PUBLIC_PHOTOS_COLLECTION, photoId, "comentarios", commentId);
+                    return await runTransaction(db, async (tx) => {
+                        const [photoSnap, commentSnap] = await Promise.all([
+                            tx.get(photoRef),
+                            tx.get(commentRef)
+                        ]);
+                        if (!commentSnap.exists()) return { commentsCount: photoSnap.exists() ? (photoSnap.data()?.commentsCount || 0) : 0 };
+                        tx.delete(commentRef);
+                        const prevCount = photoSnap.exists() && typeof photoSnap.data()?.commentsCount === "number"
+                            ? photoSnap.data().commentsCount
+                            : 1;
+                        const nextCount = Math.max(0, prevCount - 1);
+                        if (photoSnap.exists()) {
+                            tx.update(photoRef, { commentsCount: nextCount });
+                        }
+                        return { commentsCount: nextCount };
+                    });
                 },
                 fetchPublicPhotosByAuthor: async (authorUid, maxItems = 40) => {
                     if (!auth.currentUser || !authorUid) return [];

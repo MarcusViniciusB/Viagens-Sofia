@@ -105,9 +105,25 @@ service cloud.firestore {
         || (isSignedIn()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["likedBy", "likesCount"])
             && request.resource.data.likesCount is int
-            && request.resource.data.likesCount >= 0);
+            && request.resource.data.likesCount >= 0)
+        || (isSignedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["commentsCount"])
+            && request.resource.data.commentsCount is int
+            && request.resource.data.commentsCount >= 0);
       allow delete: if isAdmin()
         || (isSignedIn() && resource.data.authorUid == request.auth.uid);
+
+      // Comentários nas fotos da comunidade
+      match /comentarios/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 300;
+        allow delete: if isAdmin()
+          || (isSignedIn() && resource.data.authorUid == request.auth.uid);
+      }
     }
 
     // Avaliações agregadas e votos por usuário nas cidades
