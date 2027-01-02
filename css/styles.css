@@ -917,6 +917,9 @@ body.night-mode #toast {
 
 .feed-card {
     width: 100%;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
     flex-shrink: 0;
     scroll-snap-align: start;
 }

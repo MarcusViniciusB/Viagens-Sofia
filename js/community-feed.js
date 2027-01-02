@@ -139,7 +139,7 @@
             card.className = "feed-card cartoon-card bg-white overflow-hidden flex flex-col";
             card.setAttribute("data-feed-photo-id", docId);
             card.innerHTML = `
-                <div class="relative h-[38vh] min-h-[210px] max-h-[320px] bg-ink/10 cursor-pointer overflow-hidden group">
+                <div class="relative w-full aspect-[3/4] bg-ink/10 cursor-pointer overflow-hidden group">
                     <img src="${item.url}" alt="${escapeHtml(info.name)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
                     <button type="button" data-feed-place="${idx}" class="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-creme/95 border-2 border-ink shadow-[0_2px_0_#2D241E] text-[11px] font-extrabold text-ink hover:bg-ouro flex items-center gap-1 max-w-[78%] truncate" title="Ver cidade no mapa">
                         <span>📍</span>
@@ -230,9 +230,13 @@
                 adCard.className = "feed-card cartoon-card bg-white overflow-hidden flex flex-col";
                 adCard.setAttribute("data-feed-ad", String(Math.floor((idx + 1) / FEED_AD_INTERVAL)));
                 adCard.innerHTML = `
-                    <div class="h-[calc(38vh+96px)] min-h-[306px] max-h-[416px] flex flex-col items-center justify-center p-6 text-center bg-creme/60">
+                    <div class="w-full aspect-[3/4] flex flex-col items-center justify-center p-6 text-center bg-creme/60">
                         <span class="px-2.5 py-0.5 mb-2 rounded-full border border-ink/25 bg-ouro/30 text-[10px] font-extrabold uppercase tracking-wider text-ink/70">Patrocinado</span>
                         <p class="text-base sm:text-lg font-extrabold text-ink">teste de anúncio</p>
+                    </div>
+                    <div class="p-3 flex items-center justify-between text-[11px] font-bold text-ink/45 border-t border-ink/10">
+                        <span>Publicidade</span>
+                        <span>Teste</span>
                     </div>
                 `;
                 fragment.appendChild(adCard);
