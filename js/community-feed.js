@@ -82,20 +82,6 @@
         });
     }
 
-    function updateCarouselPositionLabel(total) {
-        const carousel = document.getElementById("feed-carousel");
-        const label = document.getElementById("feed-position-label");
-        if (!carousel || !label) return;
-        if (!total) {
-            label.textContent = "0 / 0";
-            return;
-        }
-        const firstCard = carousel.querySelector(".feed-card");
-        const step = firstCard ? firstCard.offsetHeight + 14 : 360;
-        const idx = Math.min(total - 1, Math.max(0, Math.round(carousel.scrollTop / step)));
-        label.textContent = `${idx + 1} / ${total}`;
-    }
-
     function buildLightboxItems(list) {
         return list.map((item) => {
             const info = resolvePlaceInfo(item.placeId, item.state);
@@ -117,7 +103,6 @@
         const carousel = document.getElementById("feed-carousel");
         const wrap = document.getElementById("feed-carousel-wrap");
         const statusEl = document.getElementById("feed-status");
-        const footerBar = document.getElementById("feed-footer-bar");
         if (!carousel || !statusEl || !wrap) return;
 
         const list = getFilteredSortedFeed();
@@ -125,7 +110,6 @@
 
         if (list.length === 0) {
             wrap.classList.add("hidden");
-            footerBar?.classList.add("hidden");
             statusEl.classList.remove("hidden");
             statusEl.textContent = feedRawList.length === 0
                 ? "Ainda não há fotos públicas na comunidade. Publique uma foto de qualquer cidade!"
@@ -135,7 +119,6 @@
 
         statusEl.classList.add("hidden");
         wrap.classList.remove("hidden");
-        footerBar?.classList.remove("hidden");
 
         const uid = currentAuthUser?.uid || null;
         const fragment = document.createDocumentFragment();
@@ -232,18 +215,15 @@
 
         carousel.appendChild(fragment);
         carousel.scrollTop = 0;
-        updateCarouselPositionLabel(list.length);
     }
 
     async function loadCommunityFeed(forceRefresh = false) {
         const statusEl = document.getElementById("feed-status");
         const wrap = document.getElementById("feed-carousel-wrap");
-        const footerBar = document.getElementById("feed-footer-bar");
         if (!statusEl || !wrap) return;
 
         if (typeof isTempSession !== "undefined" && isTempSession || !currentAuthUser || !window.NossoMapaCommunity?.fetchCommunityFeed) {
             wrap.classList.add("hidden");
-            footerBar?.classList.add("hidden");
             statusEl.classList.remove("hidden");
             statusEl.textContent = "Entre na sua conta para explorar e curtir o Feed da Comunidade.";
             return;
@@ -256,7 +236,6 @@
         }
 
         wrap.classList.add("hidden");
-        footerBar?.classList.add("hidden");
         statusEl.classList.remove("hidden");
         statusEl.textContent = "Carregando fotos da comunidade...";
 
@@ -416,16 +395,6 @@
             feedStateFilter = e.target.value || "ALL";
             renderFeedCarousel();
         });
-
-        const carousel = document.getElementById("feed-carousel");
-        let scrollRaf = null;
-        carousel?.addEventListener("scroll", () => {
-            if (scrollRaf) return;
-            scrollRaf = requestAnimationFrame(() => {
-                scrollRaf = null;
-                updateCarouselPositionLabel(getFilteredSortedFeed().length);
-            });
-        }, { passive: true });
 
         document.getElementById("btn-close-traveler-profile")?.addEventListener("click", closeTravelerProfile);
         document.getElementById("traveler-profile-modal")?.addEventListener("click", (e) => {
