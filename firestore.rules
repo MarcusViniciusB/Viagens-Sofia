@@ -101,7 +101,11 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (isSignedIn()
             && resource.data.authorUid == request.auth.uid
-            && request.resource.data.authorUid == resource.data.authorUid);
+            && request.resource.data.authorUid == resource.data.authorUid)
+        || (isSignedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["likedBy", "likesCount"])
+            && request.resource.data.likesCount is int
+            && request.resource.data.likesCount >= 0);
       allow delete: if isAdmin()
         || (isSignedIn() && resource.data.authorUid == request.auth.uid);
     }

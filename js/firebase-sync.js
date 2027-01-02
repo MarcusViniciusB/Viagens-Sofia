@@ -683,6 +683,8 @@
                         caption: (caption || "").trim(),
                         authorUid: auth.currentUser.uid,
                         authorName,
+                        likedBy: [],
+                        likesCount: 0,
                         createdAt: serverTimestamp()
                     });
                     return true;
@@ -703,6 +705,30 @@
                         return false;
                     }
                 },
+                togglePhotoLike: async (photoId) => {
+                    if (!auth.currentUser || !photoId) throw new Error("auth-required");
+                    const uid = auth.currentUser.uid;
+                    const ref = doc(db, PUBLIC_PHOTOS_COLLECTION, photoId);
+                    return await runTransaction(db, async (tx) => {
+                        const snap = await tx.get(ref);
+                        if (!snap.exists()) throw new Error("photo-not-found");
+                        const data = snap.data() || {};
+                        const prevLiked = Array.isArray(data.likedBy) ? data.likedBy : [];
+                        const already = prevLiked.includes(uid);
+                        const nextLiked = already
+                            ? prevLiked.filter((id) => id !== uid)
+                            : [...prevLiked, uid];
+                        tx.update(ref, {
+                            likedBy: nextLiked,
+                            likesCount: nextLiked.length
+                        });
+                        return {
+                            liked: !already,
+                            likedBy: nextLiked,
+                            likesCount: nextLiked.length
+                        };
+                    });
+                },
                 fetchPublicPhotos: async (placeId) => {
                     if (!auth.currentUser || !placeId) return [];
                     const q = query(
@@ -718,9 +744,12 @@
                             const createdMs = typeof data.createdAt?.toMillis === "function"
                                 ? data.createdAt.toMillis()
                                 : (data.createdAt || 0);
+                            const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
                             list.push({
                                 id: d.id,
                                 ...data,
+                                likedBy,
+                                likesCount: typeof data.likesCount === "number" ? data.likesCount : likedBy.length,
                                 createdMs
                             });
                         }

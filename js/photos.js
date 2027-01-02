@@ -253,12 +253,14 @@ function renderCommunityPhotosGrid(place, list) {
         const isMine = Boolean(currentAuthUser && photo.authorUid === currentAuthUser.uid);
         const canRemove = isMine || Boolean(currentAuthUser && window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
         const badgeLabel = isMine ? `Você (${author})` : author;
+        const likesCount = typeof photo.likesCount === "number" ? photo.likesCount : (Array.isArray(photo.likedBy) ? photo.likedBy.length : 0);
 
         card.innerHTML = `
             <div class="relative aspect-square bg-ink/10 overflow-hidden">
                 <img src="${photo.url}" alt="Foto da comunidade" loading="lazy" class="w-full h-full object-cover">
                 ${canRemove ? `<button type="button" data-comm-del="${idx}" title="Remover foto da comunidade" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>` : ""}
-                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full ${isMine ? "bg-serra text-white" : "bg-ink/80 text-creme"} text-[9px] font-extrabold max-w-[90%] truncate">${badgeLabel}</span>
+                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full ${isMine ? "bg-serra text-white" : "bg-ink/80 text-creme"} text-[9px] font-extrabold max-w-[68%] truncate">${badgeLabel}</span>
+                ${likesCount > 0 ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-white/90 text-ink border border-ink/40 text-[9px] font-black">❤️ ${likesCount}</span>` : ""}
             </div>
             ${photo.caption ? `<div class="px-2 py-1 text-[10px] font-bold text-ink/80 truncate">${photo.caption}</div>` : ""}
         `;
@@ -291,9 +293,15 @@ function renderCommunityPhotosGrid(place, list) {
         card.addEventListener("click", () => {
             const lbItems = list.map(item => {
                 const safeAuthor = getSafeCommunityAuthorName(item.authorName);
+                const itemLikes = Array.isArray(item.likedBy) ? item.likedBy : [];
                 return {
                     url: item.url,
-                    caption: `${item.caption ? item.caption + " • " : ""}Por ${safeAuthor}`
+                    caption: `${item.caption ? item.caption + " • " : ""}Por ${safeAuthor}`,
+                    communityPhotoId: item.id || item.photoId,
+                    placeId: place.id,
+                    likedBy: itemLikes,
+                    likesCount: typeof item.likesCount === "number" ? item.likesCount : itemLikes.length,
+                    _sourceItem: item
                 };
             });
             openLightboxWithPhotos(lbItems, idx, place.name);
@@ -405,7 +413,59 @@ function updateLightbox() {
     document.getElementById("lightbox-img").src = p.fullUrl || p.url;
     document.getElementById("lightbox-counter").textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
     document.getElementById("lightbox-caption").textContent = p.caption || lightboxFallbackTitle;
+
+    const likeBtn = document.getElementById("btn-lightbox-like");
+    if (likeBtn) {
+        if (p.communityPhotoId) {
+            const likedBy = Array.isArray(p.likedBy) ? p.likedBy : [];
+            const isLiked = Boolean(currentAuthUser && likedBy.includes(currentAuthUser.uid));
+            const count = typeof p.likesCount === "number" ? p.likesCount : likedBy.length;
+            likeBtn.classList.remove("hidden");
+            likeBtn.classList.add("inline-flex");
+            likeBtn.classList.toggle("bg-rose-100", isLiked);
+            likeBtn.classList.toggle("text-rose-700", isLiked);
+            likeBtn.classList.toggle("bg-white", !isLiked);
+            likeBtn.classList.toggle("text-ink", !isLiked);
+            likeBtn.innerHTML = `<span>${isLiked ? "❤️" : "🤍"}</span><span>${count}</span>`;
+        } else {
+            likeBtn.classList.add("hidden");
+            likeBtn.classList.remove("inline-flex");
+        }
+    }
 }
+
+document.getElementById("btn-lightbox-like")?.addEventListener("click", async () => {
+    if (!lightboxPhotos.length) return;
+    const p = lightboxPhotos[lightboxIndex];
+    if (!p?.communityPhotoId) return;
+    if (isTempSession || !currentAuthUser || !window.NossoMapaCommunity?.togglePhotoLike) {
+        showToast("Faça login para curtir fotos da comunidade.");
+        return;
+    }
+    const likeBtn = document.getElementById("btn-lightbox-like");
+    if (likeBtn) likeBtn.disabled = true;
+    try {
+        const res = await window.NossoMapaCommunity.togglePhotoLike(p.communityPhotoId);
+        p.likedBy = res.likedBy;
+        p.likesCount = res.likesCount;
+        if (p._sourceItem) {
+            p._sourceItem.likedBy = res.likedBy;
+            p._sourceItem.likesCount = res.likesCount;
+        }
+        updateLightbox();
+        if (p.placeId && communityPhotosCache.has(p.placeId)) {
+            const place = placesMap.get(p.placeId);
+            if (place && selectedPlaceId === p.placeId) {
+                renderCommunityPhotosGrid(place, communityPhotosCache.get(p.placeId));
+            }
+        }
+    } catch (err) {
+        console.warn("Erro ao curtir foto:", err);
+        showToast("Não foi possível registrar a curtida.");
+    } finally {
+        if (likeBtn) likeBtn.disabled = false;
+    }
+});
 
 document.getElementById("btn-lightbox-close").addEventListener("click", closeLightbox);
 document.getElementById("btn-lightbox-prev").addEventListener("click", () => {
