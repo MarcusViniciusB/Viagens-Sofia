@@ -4,7 +4,7 @@
 // =====================================================================
 
 // Versão da aplicação (XX.YY.ZZ: significativas.funcionalidades.correções)
-const APP_VERSION = "2.3.6";
+const APP_VERSION = "2.4.0";
 
 // Limite de armazenamento de fotos para usuários gratuitos (não Premium)
 const FREE_PHOTO_LIMIT_MB = 50;

@@ -40,6 +40,9 @@ function renderActiveStateSvg(code = currentStateCode) {
     if (svgEl && typeof config.svgInnerHtml === "string") {
         svgEl.innerHTML = config.svgInnerHtml;
         svgEl.setAttribute("data-state", config.code);
+        if (typeof window.decorateStateLife === "function") {
+            window.decorateStateLife(svgEl, config.code);
+        }
     }
 }
 
