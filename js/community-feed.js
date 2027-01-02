@@ -167,18 +167,18 @@
                 </div>
             `;
 
-            // Abrir Lightbox ao clicar na imagem
+            // Abrir Lightbox apenas com a foto clicada (sem avançar para os próximos posts do Feed)
             card.querySelector("img").addEventListener("click", () => {
                 if (typeof openLightboxWithPhotos === "function") {
-                    openLightboxWithPhotos(buildLightboxItems(list), idx, "Feed da Comunidade");
+                    openLightboxWithPhotos(buildLightboxItems([item]), 0, "Feed da Comunidade");
                 }
             });
 
-            // Abrir Lightbox já com comentários abertos
+            // Abrir Lightbox já com comentários abertos apenas para esta foto
             card.querySelector(`[data-feed-comments="${idx}"]`)?.addEventListener("click", (e) => {
                 e.stopPropagation();
                 if (typeof openLightboxWithPhotos === "function") {
-                    openLightboxWithPhotos(buildLightboxItems(list), idx, "Feed da Comunidade", { openComments: true });
+                    openLightboxWithPhotos(buildLightboxItems([item]), 0, "Feed da Comunidade", { openComments: true });
                 }
             });
 
