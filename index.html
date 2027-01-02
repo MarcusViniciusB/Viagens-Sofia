@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=2.5.3">
+    <link rel="stylesheet" href="css/styles.css?v=2.6.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.5.3</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.6.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -205,6 +205,9 @@
                 </div>
             </div>
 
+            <!-- Botão Perfil no canto superior direito (Mobile) -->
+            <button id="btn-mobile-profile" type="button" title="Meu Perfil" class="md:hidden cartoon-btn-sm bg-ouro text-ink w-9 h-9 rounded-xl text-base font-extrabold flex items-center justify-center shrink-0">👤</button>
+
             <!-- Barra de Progresso (Desktop) -->
             <div class="sidebar-expanded-only hidden md:flex flex-col w-full shrink-0">
                 <div class="flex justify-between text-[10px] font-extrabold text-ink/70 mb-0.5">
@@ -232,6 +235,11 @@
                     <button id="btn-open-feed" title="Feed da Comunidade" class="cartoon-btn-sm bg-ouro text-ink px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2.5">
                         <span class="text-base leading-none shrink-0">📸</span>
                         <span class="sidebar-expanded-only truncate">Feed</span>
+                    </button>
+
+                    <button id="btn-open-profile" type="button" title="Meu Perfil" class="cartoon-btn-sm bg-white text-ink px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2.5">
+                        <span class="text-base leading-none shrink-0">👤</span>
+                        <span class="sidebar-expanded-only truncate">Perfil</span>
                     </button>
 
                     <button id="btn-open-retrospective" title="Retrospectiva" class="cartoon-btn-sm bg-white text-ink px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2.5">
@@ -1359,9 +1367,10 @@
             </div>
 
             <div class="px-3 sm:px-4 py-2.5 border-b-2 border-ink/15 bg-white/80 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                     <button type="button" data-feed-sort="recent" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1 rounded-xl text-[11px] font-extrabold">🕒 Mais recentes</button>
                     <button type="button" data-feed-sort="top" class="cartoon-btn-sm bg-white text-ink px-2.5 py-1 rounded-xl text-[11px] font-extrabold">🔥 Mais curtidas</button>
+                    <button id="btn-feed-open-profile" type="button" class="cartoon-btn-sm bg-creme text-ink px-2.5 py-1 rounded-xl text-[11px] font-extrabold">👤 Perfil</button>
                 </div>
                 <div class="flex items-center gap-2">
                     <select id="feed-state-filter" class="px-2.5 py-1 text-[11px] font-extrabold bg-white border-2 border-ink rounded-xl focus:outline-none">
@@ -1377,6 +1386,55 @@
                 <div id="feed-carousel-wrap" class="relative flex-1 min-h-0 flex flex-col">
                     <div id="feed-carousel" class="feed-carousel"></div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MEU PERFIL (TELA CHEIA COMO O FEED + GRADE ESTILO INSTAGRAM) -->
+    <div id="my-profile-modal" class="fixed inset-0 z-20 hidden flex-col md:justify-center bg-creme pt-2.5 header-safe-top pb-[68px] md:py-6 px-2 sm:px-4 md:pl-[88px]">
+        <div class="cartoon-card w-full max-w-2xl mx-auto flex-1 md:max-h-[88vh] min-h-0 flex flex-col overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-ouro/40 via-creme to-serra/20 px-4 py-3 border-b-2 border-ink flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-ink leading-tight">👤 Meu Perfil</h2>
+                    <p class="text-[11px] font-bold text-ink/70">Suas viagens, conquistas e galeria</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-profile-to-feed" type="button" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1 rounded-xl font-extrabold text-xs flex items-center gap-1"><span>📸</span><span>Feed</span></button>
+                    <button id="btn-close-my-profile" type="button" class="cartoon-btn-sm bg-white px-2.5 py-1 rounded-xl font-extrabold text-xs flex items-center gap-1"><span>🗺️</span><span>Mapa</span></button>
+                </div>
+            </div>
+
+            <!-- Cabeçalho estilo Instagram (Avatar + Nome + Métricas) -->
+            <div class="p-4 sm:p-5 border-b-2 border-ink/15 bg-white/85 space-y-4">
+                <div class="flex items-center gap-4">
+                    <!-- Espaço reservado para foto de perfil -->
+                    <div id="my-profile-avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-ouro/35 border-[3px] border-ink shadow-[0_3px_0_#2D241E] flex items-center justify-center text-3xl sm:text-4xl font-black text-ink shrink-0 select-none" title="Foto de perfil (em breve)">🧳</div>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="my-profile-name" class="text-lg sm:text-xl font-black text-ink truncate">Viajante</h3>
+                        <p id="my-profile-subtitle" class="text-xs font-bold text-ink/65 mt-0.5">0 cidades visitadas</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-creme border-2 border-ink/20 rounded-xl py-2 px-1">
+                        <div id="my-profile-stat-km" class="text-base sm:text-lg font-black text-terracota">0 km</div>
+                        <div class="text-[10px] font-extrabold text-ink/65 uppercase">Km rodados</div>
+                    </div>
+                    <div class="bg-creme border-2 border-ink/20 rounded-xl py-2 px-1">
+                        <div id="my-profile-stat-likes" class="text-base sm:text-lg font-black text-rose-600">0</div>
+                        <div class="text-[10px] font-extrabold text-ink/65 uppercase">Curtidas</div>
+                    </div>
+                    <div class="bg-creme border-2 border-ink/20 rounded-xl py-2 px-1">
+                        <div id="my-profile-stat-photos" class="text-base sm:text-lg font-black text-ink">0</div>
+                        <div class="text-[10px] font-extrabold text-ink/65 uppercase">Fotos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade 3 colunas estilo Instagram -->
+            <div class="flex-1 min-h-0 overflow-y-auto bg-creme/60 p-1.5 sm:p-2.5">
+                <div id="my-profile-empty" class="hidden px-4 py-12 text-center text-xs sm:text-sm font-bold text-ink/65">Você ainda não adicionou fotos nas suas viagens.</div>
+                <div id="my-profile-photos-grid" class="grid grid-cols-3 gap-1 sm:gap-1.5"></div>
             </div>
         </div>
     </div>
@@ -1418,39 +1476,39 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=2.5.3"></script>
-    <script src="js/states/biome-decorator.js?v=2.5.3"></script>
-    <script src="js/states/registry.js?v=2.5.3"></script>
-    <script src="js/states/mg.js?v=2.5.3"></script>
-    <script src="js/states/sp.js?v=2.5.3"></script>
-    <script src="js/states/rj.js?v=2.5.3"></script>
-    <script src="js/states/es.js?v=2.5.3"></script>
-    <script src="js/states/pr.js?v=2.5.3"></script>
-    <script src="js/states/sc.js?v=2.5.3"></script>
-    <script src="js/states/rs.js?v=2.5.3"></script>
-    <script src="js/states/go.js?v=2.5.3"></script>
-    <script src="js/states/df.js?v=2.5.3"></script>
-    <script src="js/states/mt.js?v=2.5.3"></script>
-    <script src="js/states/ms.js?v=2.5.3"></script>
-    <script src="js/data-places.js?v=2.5.3"></script>
-    <script src="js/icons.js?v=2.5.3"></script>
-    <script src="js/state.js?v=2.5.3"></script>
-    <script src="js/brazil-selector.js?v=2.5.3"></script>
-    <script src="js/ui.js?v=2.5.3"></script>
-    <script src="js/photos.js?v=2.5.3"></script>
-    <script src="js/place-photos.js?v=2.5.3"></script>
-    <script src="js/hotels.js?v=2.5.3"></script>
-    <script src="js/map-engine.js?v=2.5.3"></script>
-    <script src="js/storage.js?v=2.5.3"></script>
-    <script src="js/calculator.js?v=2.5.3"></script>
-    <script src="js/retrospective.js?v=2.5.3"></script>
-    <script src="js/graphics-settings.js?v=2.5.3"></script>
-    <script src="js/vehicle.js?v=2.5.3"></script>
-    <script src="js/exploration.js?v=2.5.3"></script>
-    <script src="js/navigation.js?v=2.5.3"></script>
-    <script src="js/city-visibility.js?v=2.5.3"></script>
-    <script src="js/community-feed.js?v=2.5.3"></script>
-    <script src="js/app.js?v=2.5.3"></script>
-    <script src="js/firebase-sync.js?v=2.5.3"></script>
+    <script src="js/config.js?v=2.6.0"></script>
+    <script src="js/states/biome-decorator.js?v=2.6.0"></script>
+    <script src="js/states/registry.js?v=2.6.0"></script>
+    <script src="js/states/mg.js?v=2.6.0"></script>
+    <script src="js/states/sp.js?v=2.6.0"></script>
+    <script src="js/states/rj.js?v=2.6.0"></script>
+    <script src="js/states/es.js?v=2.6.0"></script>
+    <script src="js/states/pr.js?v=2.6.0"></script>
+    <script src="js/states/sc.js?v=2.6.0"></script>
+    <script src="js/states/rs.js?v=2.6.0"></script>
+    <script src="js/states/go.js?v=2.6.0"></script>
+    <script src="js/states/df.js?v=2.6.0"></script>
+    <script src="js/states/mt.js?v=2.6.0"></script>
+    <script src="js/states/ms.js?v=2.6.0"></script>
+    <script src="js/data-places.js?v=2.6.0"></script>
+    <script src="js/icons.js?v=2.6.0"></script>
+    <script src="js/state.js?v=2.6.0"></script>
+    <script src="js/brazil-selector.js?v=2.6.0"></script>
+    <script src="js/ui.js?v=2.6.0"></script>
+    <script src="js/photos.js?v=2.6.0"></script>
+    <script src="js/place-photos.js?v=2.6.0"></script>
+    <script src="js/hotels.js?v=2.6.0"></script>
+    <script src="js/map-engine.js?v=2.6.0"></script>
+    <script src="js/storage.js?v=2.6.0"></script>
+    <script src="js/calculator.js?v=2.6.0"></script>
+    <script src="js/retrospective.js?v=2.6.0"></script>
+    <script src="js/graphics-settings.js?v=2.6.0"></script>
+    <script src="js/vehicle.js?v=2.6.0"></script>
+    <script src="js/exploration.js?v=2.6.0"></script>
+    <script src="js/navigation.js?v=2.6.0"></script>
+    <script src="js/city-visibility.js?v=2.6.0"></script>
+    <script src="js/community-feed.js?v=2.6.0"></script>
+    <script src="js/app.js?v=2.6.0"></script>
+    <script src="js/firebase-sync.js?v=2.6.0"></script>
 </body>
 </html>

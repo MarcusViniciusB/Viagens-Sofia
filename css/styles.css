@@ -979,11 +979,13 @@ body.night-mode #feed-modal {
         padding-right: 0;
         justify-content: center;
     }
-    #feed-modal {
+    #feed-modal,
+    #my-profile-modal {
         padding-left: 280px;
         transition: padding-left 0.2s ease;
     }
-    body.sidebar-minimized #feed-modal {
+    body.sidebar-minimized #feed-modal,
+    body.sidebar-minimized #my-profile-modal {
         padding-left: 96px;
     }
     body.sidebar-minimized #btn-brazil-selector,

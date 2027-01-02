@@ -263,6 +263,13 @@
     }
 
     function openFeedModal(forceRefresh = false) {
+        const myProfileModal = document.getElementById("my-profile-modal");
+        if (myProfileModal) {
+            myProfileModal.classList.add("hidden");
+            myProfileModal.classList.remove("flex");
+        }
+        document.getElementById("btn-open-profile")?.classList.remove("ring-2", "ring-ink");
+
         const modal = document.getElementById("feed-modal");
         if (!modal) return;
         const mapArea = document.getElementById("map-main-area");
@@ -286,6 +293,11 @@
             modal.classList.add("hidden");
             modal.classList.remove("flex");
         }
+        const myProfileModal = document.getElementById("my-profile-modal");
+        if (myProfileModal) {
+            myProfileModal.classList.add("hidden");
+            myProfileModal.classList.remove("flex");
+        }
         const mapArea = document.getElementById("map-main-area");
         if (mapArea) mapArea.classList.remove("hidden");
         document.body.classList.remove("feed-active");
@@ -293,6 +305,7 @@
 
         const desktopBtn = document.getElementById("btn-open-feed");
         if (desktopBtn) desktopBtn.classList.remove("ring-2", "ring-ink");
+        document.getElementById("btn-open-profile")?.classList.remove("ring-2", "ring-ink");
 
         if (typeof setMobileNavActive === "function") setMobileNavActive("mapa");
     }
@@ -412,6 +425,181 @@
         document.getElementById("traveler-profile-modal")?.addEventListener("click", (e) => {
             if (e.target.id === "traveler-profile-modal") closeTravelerProfile();
         });
+
+        document.getElementById("btn-open-profile")?.addEventListener("click", () => {
+            const modal = document.getElementById("my-profile-modal");
+            if (modal && !modal.classList.contains("hidden")) {
+                closeMyProfileModal();
+            } else {
+                openMyProfileModal();
+            }
+        });
+        document.getElementById("btn-mobile-profile")?.addEventListener("click", openMyProfileModal);
+        document.getElementById("btn-feed-open-profile")?.addEventListener("click", openMyProfileModal);
+        document.getElementById("auth-user-badge")?.addEventListener("click", openMyProfileModal);
+        document.getElementById("btn-close-my-profile")?.addEventListener("click", closeMyProfileModal);
+        document.getElementById("btn-profile-to-feed")?.addEventListener("click", () => openFeedModal(false));
+        document.getElementById("my-profile-modal")?.addEventListener("click", (e) => {
+            if (e.target.id === "my-profile-modal") closeMyProfileModal();
+        });
+    }
+
+    async function renderMyProfileData() {
+        const nameEl = document.getElementById("my-profile-name");
+        const subtitleEl = document.getElementById("my-profile-subtitle");
+        const avatarEl = document.getElementById("my-profile-avatar");
+        const kmEl = document.getElementById("my-profile-stat-km");
+        const likesEl = document.getElementById("my-profile-stat-likes");
+        const photosEl = document.getElementById("my-profile-stat-photos");
+        const gridEl = document.getElementById("my-profile-photos-grid");
+        const emptyEl = document.getElementById("my-profile-empty");
+        if (!gridEl) return;
+
+        const user = typeof currentAuthUser !== "undefined" ? currentAuthUser : null;
+        const displayName = user
+            ? (user.displayName || (user.email ? user.email.split("@")[0] : "Viajante"))
+            : (typeof isTempSession !== "undefined" && isTempSession ? "Visitante" : "Viajante");
+        if (nameEl) nameEl.textContent = displayName;
+        if (avatarEl) {
+            avatarEl.textContent = user ? (displayName.charAt(0).toUpperCase() || "🧳") : "🧳";
+        }
+
+        let visitedCount = 0;
+        let totalKm = 0;
+        const myPhotos = [];
+
+        if (typeof placesMap !== "undefined") {
+            placesMap.forEach((place) => {
+                if (place.status === "visited") {
+                    visitedCount++;
+                    const dist = typeof place.distBH === "number" ? place.distBH : 0;
+                    totalKm += dist * 2;
+                }
+                const list = typeof getUserVisiblePhotos === "function"
+                    ? getUserVisiblePhotos(place)
+                    : (Array.isArray(place.photos) ? place.photos : []);
+                list.forEach((ph) => {
+                    const url = typeof ph === "string" ? ph : ph?.url;
+                    if (!url) return;
+                    const likes = typeof ph?.likesCount === "number"
+                        ? ph.likesCount
+                        : (Array.isArray(ph?.likedBy) ? ph.likedBy.length : 0);
+                    myPhotos.push({
+                        id: ph?.id || "",
+                        url,
+                        caption: typeof ph === "object" ? (ph.caption || "") : "",
+                        date: typeof ph === "object" ? (ph.date || place.date || "") : (place.date || ""),
+                        cityName: place.name,
+                        state: place.state || "MG",
+                        placeId: place.id,
+                        likesCount: likes,
+                        createdAt: ph?.createdAt || 0
+                    });
+                });
+            });
+        }
+
+        myPhotos.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt - a.createdAt));
+
+        // Atualiza curtidas reais da nuvem caso o usuário esteja logado
+        const publicLikesById = new Map();
+        if (user?.uid && window.NossoMapaCommunity?.fetchTravelerPhotos) {
+            try {
+                const cloudPhotos = await window.NossoMapaCommunity.fetchTravelerPhotos(user.uid, 100);
+                cloudPhotos.forEach((cp) => {
+                    const id = cp.id || cp.photoId;
+                    if (!id) return;
+                    const count = typeof cp.likesCount === "number"
+                        ? cp.likesCount
+                        : (Array.isArray(cp.likedBy) ? cp.likedBy.length : 0);
+                    publicLikesById.set(id, count);
+                });
+            } catch (_) {}
+        }
+
+        let totalLikes = 0;
+        myPhotos.forEach((ph) => {
+            if (ph.id && publicLikesById.has(ph.id)) {
+                ph.likesCount = publicLikesById.get(ph.id);
+            }
+            totalLikes += ph.likesCount;
+        });
+
+        if (subtitleEl) {
+            subtitleEl.textContent = `${visitedCount} cidade${visitedCount === 1 ? "" : "s"} visitada${visitedCount === 1 ? "" : "s"}`;
+        }
+        if (kmEl) kmEl.textContent = `${totalKm.toLocaleString("pt-BR")} km`;
+        if (likesEl) likesEl.textContent = String(totalLikes);
+        if (photosEl) photosEl.textContent = String(myPhotos.length);
+
+        gridEl.innerHTML = "";
+        if (emptyEl) emptyEl.classList.toggle("hidden", myPhotos.length > 0);
+        if (!myPhotos.length) return;
+
+        const frag = document.createDocumentFragment();
+        myPhotos.forEach((item, idx) => {
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "relative aspect-square bg-ink/10 overflow-hidden rounded-lg border border-ink/20 group focus:outline-none";
+            tile.innerHTML = `
+                <img src="${item.url}" alt="${escapeHtml(item.cityName)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105">
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-1.5 py-1 flex items-center justify-between gap-1 text-[10px] font-extrabold text-white">
+                    <span class="truncate">📍 ${escapeHtml(item.cityName)}</span>
+                    ${item.likesCount > 0 ? `<span class="shrink-0">❤️ ${item.likesCount}</span>` : ""}
+                </div>
+            `;
+            tile.addEventListener("click", () => {
+                if (typeof openLightboxWithPhotos === "function") {
+                    const lbItems = myPhotos.map((p) => ({
+                        url: p.url,
+                        caption: `${p.caption ? p.caption + " • " : ""}📍 ${p.cityName} (${p.state})${p.date ? " • " + p.date : ""}`,
+                        communityPhotoId: p.id || null,
+                        placeId: p.placeId,
+                        likesCount: p.likesCount
+                    }));
+                    openLightboxWithPhotos(lbItems, idx, "Meu Perfil");
+                }
+            });
+            frag.appendChild(tile);
+        });
+        gridEl.appendChild(frag);
+    }
+
+    function openMyProfileModal() {
+        const feedModal = document.getElementById("feed-modal");
+        if (feedModal) {
+            feedModal.classList.add("hidden");
+            feedModal.classList.remove("flex");
+        }
+        document.getElementById("btn-open-feed")?.classList.remove("ring-2", "ring-ink");
+
+        const modal = document.getElementById("my-profile-modal");
+        if (!modal) return;
+        const mapArea = document.getElementById("map-main-area");
+        if (mapArea) mapArea.classList.add("hidden");
+        document.body.classList.add("feed-active");
+        if (typeof applyGraphicsSettings === "function") applyGraphicsSettings();
+
+        document.getElementById("btn-open-profile")?.classList.add("ring-2", "ring-ink");
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        renderMyProfileData();
+    }
+
+    function closeMyProfileModal() {
+        const modal = document.getElementById("my-profile-modal");
+        if (modal) {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+        const mapArea = document.getElementById("map-main-area");
+        if (mapArea) mapArea.classList.remove("hidden");
+        document.body.classList.remove("feed-active");
+        if (typeof applyGraphicsSettings === "function") applyGraphicsSettings();
+
+        document.getElementById("btn-open-profile")?.classList.remove("ring-2", "ring-ink");
+        if (typeof setMobileNavActive === "function") setMobileNavActive("mapa");
     }
 
     function refreshCardCounts(photoId, updates = {}) {
@@ -437,6 +625,8 @@
 
     window.openFeedModal = openFeedModal;
     window.closeFeedModal = closeFeedModal;
+    window.openMyProfileModal = openMyProfileModal;
+    window.closeMyProfileModal = closeMyProfileModal;
     window.NossoMapaFeed = { refreshCardCounts };
 
     if (document.readyState === "loading") {
