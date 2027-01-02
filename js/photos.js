@@ -129,7 +129,7 @@ function renderPhotos(place) {
     photos.forEach((photo, idx) => {
         const isPublic = Boolean(photo.isPublic);
         const card = document.createElement("div");
-        card.className = "bg-creme border-2 border-ink rounded-xl overflow-hidden flex flex-col";
+        card.className = "bg-creme border-2 border-ink rounded-xl overflow-hidden flex flex-col w-[152px] sm:w-[162px] shrink-0 snap-start";
         card.innerHTML = `
             <div class="relative aspect-square bg-ink/10 cursor-pointer overflow-hidden">
                 <img src="${photo.url}" alt="Foto" loading="lazy" class="w-full h-full object-cover">
@@ -278,7 +278,7 @@ function renderCommunityPhotosGrid(place, list) {
     const fragment = document.createDocumentFragment();
     list.forEach((photo, idx) => {
         const card = document.createElement("div");
-        card.className = "bg-white border-2 border-ink/80 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform";
+        card.className = "bg-white border-2 border-ink/80 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform w-[146px] sm:w-[156px] shrink-0 snap-start";
         const author = getSafeCommunityAuthorName(photo.authorName);
         const isMine = Boolean(currentAuthUser && photo.authorUid === currentAuthUser.uid);
         const canRemove = isMine || Boolean(currentAuthUser && window.NossoMapaAdmin?.isAdminUser?.(currentAuthUser));
