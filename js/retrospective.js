@@ -247,10 +247,14 @@
 
         const filtered = [];
         const poolPhotos = [];
+        const multiplier = retroState.roundTrip ? 2 : 1;
+        let totalKm = 0;
 
         visited.forEach(place => {
             const photos = getPlacePhotosList(place);
             const matchingPhotos = [];
+            const matchingDates = new Set();
+
             photos.forEach(ph => {
                 const url = typeof ph === "string" ? ph : ph?.url;
                 if (!url) return;
@@ -262,6 +266,7 @@
                         date: effDate,
                         cityName: place.name
                     });
+                    if (effDate) matchingDates.add(effDate);
                 }
             });
 
@@ -269,16 +274,15 @@
             if (placeMatches || matchingPhotos.length > 0) {
                 filtered.push(place);
                 poolPhotos.push(...matchingPhotos);
+                const dist = typeof place.distCapital === "number"
+                    ? place.distCapital
+                    : (typeof place.distBH === "number" ? place.distBH : 0);
+                const tripCount = Math.max(1, matchingDates.size);
+                totalKm += dist * multiplier * tripCount;
             }
         });
 
         filtered.sort((a, b) => (a.date || "").localeCompare(b.date || "") || a.name.localeCompare(b.name, "pt-BR"));
-
-        const multiplier = retroState.roundTrip ? 2 : 1;
-        const totalKm = filtered.reduce((sum, p) => {
-            const dist = typeof p.distBH === "number" ? p.distBH : 0;
-            return sum + dist * multiplier;
-        }, 0);
 
         return {
             places: filtered,

@@ -470,14 +470,28 @@
 
         if (typeof placesMap !== "undefined") {
             placesMap.forEach((place) => {
-                if (place.status === "visited") {
-                    visitedCount++;
-                    const dist = typeof place.distBH === "number" ? place.distBH : 0;
-                    totalKm += dist * 2;
-                }
                 const list = typeof getUserVisiblePhotos === "function"
                     ? getUserVisiblePhotos(place)
                     : (Array.isArray(place.photos) ? place.photos : []);
+
+                if (place.status === "visited") {
+                    visitedCount++;
+                    const dist = typeof place.distCapital === "number"
+                        ? place.distCapital
+                        : (typeof place.distBH === "number" ? place.distBH : 0);
+
+                    const uniqueDates = new Set();
+                    list.forEach((ph) => {
+                        const d = typeof ph === "object" && typeof ph?.date === "string" ? ph.date.trim() : "";
+                        if (d) uniqueDates.add(d);
+                    });
+                    if (typeof place.date === "string" && place.date.trim() && uniqueDates.size === 0) {
+                        uniqueDates.add(place.date.trim());
+                    }
+                    const tripCount = Math.max(1, uniqueDates.size);
+                    totalKm += dist * 2 * tripCount;
+                }
+
                 list.forEach((ph) => {
                     const url = typeof ph === "string" ? ph : ph?.url;
                     if (!url) return;
