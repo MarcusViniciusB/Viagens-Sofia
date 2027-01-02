@@ -757,6 +757,61 @@
                     list.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
                     return list;
                 },
+                fetchCommunityFeed: async (maxItems = 60) => {
+                    if (!auth.currentUser) return [];
+                    const q = query(
+                        collection(db, PUBLIC_PHOTOS_COLLECTION),
+                        limit(maxItems)
+                    );
+                    const snap = await getDocs(q);
+                    const list = [];
+                    snap.forEach((d) => {
+                        const data = d.data();
+                        if (data && data.url) {
+                            const createdMs = typeof data.createdAt?.toMillis === "function"
+                                ? data.createdAt.toMillis()
+                                : (data.createdAt || 0);
+                            const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
+                            list.push({
+                                id: d.id,
+                                ...data,
+                                likedBy,
+                                likesCount: typeof data.likesCount === "number" ? data.likesCount : likedBy.length,
+                                createdMs
+                            });
+                        }
+                    });
+                    list.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+                    return list;
+                },
+                fetchPublicPhotosByAuthor: async (authorUid, maxItems = 40) => {
+                    if (!auth.currentUser || !authorUid) return [];
+                    const q = query(
+                        collection(db, PUBLIC_PHOTOS_COLLECTION),
+                        where("authorUid", "==", authorUid),
+                        limit(maxItems)
+                    );
+                    const snap = await getDocs(q);
+                    const list = [];
+                    snap.forEach((d) => {
+                        const data = d.data();
+                        if (data && data.url) {
+                            const createdMs = typeof data.createdAt?.toMillis === "function"
+                                ? data.createdAt.toMillis()
+                                : (data.createdAt || 0);
+                            const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
+                            list.push({
+                                id: d.id,
+                                ...data,
+                                likedBy,
+                                likesCount: typeof data.likesCount === "number" ? data.likesCount : likedBy.length,
+                                createdMs
+                            });
+                        }
+                    });
+                    list.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+                    return list;
+                },
                 submitCityRating: async (placeId, newRating) => {
                     if (!auth.currentUser || !placeId) return null;
                     const uid = auth.currentUser.uid;

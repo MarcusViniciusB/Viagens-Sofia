@@ -849,3 +849,35 @@ body.night-mode #toast {
     color: #2D241E !important;
     border: 2px solid #0F172A;
 }
+
+/* =====================================================================
+   FEED DA COMUNIDADE (CARROSSEL COM PEEK DA PRÓXIMA FOTO)
+   ===================================================================== */
+.feed-carousel {
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.25rem 1rem 0.75rem 1rem;
+}
+
+.feed-carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.feed-card {
+    flex: 0 0 84%;
+    max-width: 440px;
+    scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+    .feed-card {
+        flex: 0 0 76%;
+        max-width: 480px;
+    }
+}
+

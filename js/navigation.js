@@ -156,6 +156,10 @@
         });
         document.getElementById("btn-close-mobile-more")?.addEventListener("click", closeMobileMoreSheet);
 
+        document.getElementById("btn-mobile-feed")?.addEventListener("click", () => {
+            closeMobileMoreSheet();
+            if (typeof openFeedModal === "function") openFeedModal(false);
+        });
         document.getElementById("btn-mobile-retro")?.addEventListener("click", () => {
             closeMobileMoreSheet();
             document.getElementById("btn-open-retrospective")?.click();

@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=1.18.0">
+    <link rel="stylesheet" href="css/styles.css?v=1.19.0">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.18.0</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 1.19.0</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -231,6 +231,11 @@
                 <button id="btn-open-calculator" class="cartoon-btn-sm bg-serra text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
                     <span>🧮</span>
                     <span>Gastos</span>
+                </button>
+
+                <button id="btn-open-feed" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1" title="Feed da Comunidade">
+                    <span>📸</span>
+                    <span>Feed</span>
                 </button>
 
                 <button id="btn-open-retrospective" class="cartoon-btn-sm bg-white text-ink px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
@@ -1255,6 +1260,9 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
+                <button id="btn-mobile-feed" type="button" class="cartoon-btn-sm bg-ouro text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 col-span-2">
+                    <span>📸</span><span>Feed da Comunidade</span>
+                </button>
                 <button id="btn-mobile-retro" type="button" class="cartoon-btn-sm bg-white text-ink py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center gap-2">
                     <span>✨</span><span>Retrospectiva</span>
                 </button>
@@ -1306,41 +1314,117 @@
         </div>
     </div>
 
+    <!-- MODAL FEED DA COMUNIDADE -->
+    <div id="feed-modal" class="fixed inset-0 z-[66] hidden items-center justify-center bg-ink/60 sm:backdrop-blur-[2px] p-2 sm:p-4">
+        <div class="cartoon-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-ouro/40 via-creme to-terracota/20 px-4 py-3 border-b-2 border-ink flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-ink leading-tight">📸 Feed da Comunidade</h2>
+                    <p id="feed-subtitle" class="text-[11px] font-bold text-ink/70">Deslize para o lado e descubra os próximos destinos</p>
+                </div>
+                <button id="btn-close-feed" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="px-3 sm:px-4 py-2.5 border-b-2 border-ink/15 bg-white/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" data-feed-sort="recent" class="cartoon-btn-sm bg-ouro text-ink px-2.5 py-1 rounded-xl text-[11px] font-extrabold">🕒 Mais recentes</button>
+                    <button type="button" data-feed-sort="top" class="cartoon-btn-sm bg-white text-ink px-2.5 py-1 rounded-xl text-[11px] font-extrabold">🔥 Mais curtidas</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="feed-state-filter" class="px-2.5 py-1 text-[11px] font-extrabold bg-white border-2 border-ink rounded-xl focus:outline-none">
+                        <option value="ALL">🇧🇷 Todos os estados</option>
+                    </select>
+                    <button id="btn-refresh-feed" type="button" title="Atualizar feed" class="cartoon-btn-sm bg-white w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center">🔄</button>
+                </div>
+            </div>
+
+            <div class="relative flex-1 overflow-y-auto py-3 bg-creme/60">
+                <div id="feed-status" class="hidden px-4 py-10 text-center text-xs sm:text-sm font-bold text-ink/70">Carregando fotos da comunidade...</div>
+
+                <div id="feed-carousel-wrap" class="relative">
+                    <div id="feed-carousel" class="feed-carousel"></div>
+
+                    <button id="btn-feed-prev" type="button" title="Foto anterior" class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-creme/95 border-2 border-ink shadow-[0_2px_0_#2D241E] items-center justify-center font-black text-base text-ink hover:bg-ouro z-10">‹</button>
+                    <button id="btn-feed-next" type="button" title="Próxima foto" class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-creme/95 border-2 border-ink shadow-[0_2px_0_#2D241E] items-center justify-center font-black text-base text-ink hover:bg-ouro z-10">›</button>
+                </div>
+
+                <div id="feed-footer-bar" class="px-4 pt-1 flex items-center justify-between text-[11px] font-extrabold text-ink/65">
+                    <span id="feed-position-label">0 / 0</span>
+                    <span>👉 Arraste ou clique na seta para ver a próxima</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PERFIL DO VIAJANTE -->
+    <div id="traveler-profile-modal" class="fixed inset-0 z-[68] hidden items-center justify-center bg-ink/60 sm:backdrop-blur-[2px] p-3 sm:p-4">
+        <div class="cartoon-card w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-serra/25 to-ouro/35 px-4 py-3 border-b-2 border-ink flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="traveler-avatar" class="w-11 h-11 rounded-2xl bg-ouro border-2 border-ink shadow-[0_2px_0_#2D241E] flex items-center justify-center text-lg font-black text-ink shrink-0">🧳</div>
+                    <div class="min-w-0">
+                        <h2 id="traveler-name" class="text-base sm:text-lg font-bold text-ink truncate">Viajante</h2>
+                        <p id="traveler-meta" class="text-[11px] font-bold text-ink/70">Carregando perfil...</p>
+                    </div>
+                </div>
+                <button id="btn-close-traveler-profile" type="button" class="cartoon-btn-sm bg-white w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 p-3 border-b-2 border-ink/15 bg-white/80 text-center">
+                <div class="bg-creme border-2 border-ink/20 rounded-xl py-2 px-1">
+                    <div id="traveler-stat-photos" class="text-base font-black text-ink">0</div>
+                    <div class="text-[10px] font-extrabold text-ink/60 uppercase">Fotos</div>
+                </div>
+                <div class="bg-creme border-2 border-ink/20 rounded-xl py-2 px-1">
+                    <div id="traveler-stat-likes" class="text-base font-black text-rose-600">0</div>
+                    <div class="text-[10px] font-extrabold text-ink/60 uppercase">Curtidas</div>
+                </div>
+                <div class="bg-creme border-2 border-ink/20 rounded-xl py-2 px-1">
+                    <div id="traveler-stat-places" class="text-base font-black text-serra">0</div>
+                    <div class="text-[10px] font-extrabold text-ink/60 uppercase">Cidades</div>
+                </div>
+            </div>
+
+            <div id="traveler-photos-grid" class="p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 flex-1 bg-creme/50"></div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=1.18.0"></script>
-    <script src="js/states/registry.js?v=1.18.0"></script>
-    <script src="js/states/mg.js?v=1.18.0"></script>
-    <script src="js/states/sp.js?v=1.18.0"></script>
-    <script src="js/states/rj.js?v=1.18.0"></script>
-    <script src="js/states/es.js?v=1.18.0"></script>
-    <script src="js/states/pr.js?v=1.18.0"></script>
-    <script src="js/states/sc.js?v=1.18.0"></script>
-    <script src="js/states/rs.js?v=1.18.0"></script>
-    <script src="js/states/go.js?v=1.18.0"></script>
-    <script src="js/states/df.js?v=1.18.0"></script>
-    <script src="js/states/mt.js?v=1.18.0"></script>
-    <script src="js/states/ms.js?v=1.18.0"></script>
-    <script src="js/data-places.js?v=1.18.0"></script>
-    <script src="js/icons.js?v=1.18.0"></script>
-    <script src="js/state.js?v=1.18.0"></script>
-    <script src="js/brazil-selector.js?v=1.18.0"></script>
-    <script src="js/ui.js?v=1.18.0"></script>
-    <script src="js/photos.js?v=1.18.0"></script>
-    <script src="js/place-photos.js?v=1.18.0"></script>
-    <script src="js/hotels.js?v=1.18.0"></script>
-    <script src="js/map-engine.js?v=1.18.0"></script>
-    <script src="js/storage.js?v=1.18.0"></script>
-    <script src="js/calculator.js?v=1.18.0"></script>
-    <script src="js/retrospective.js?v=1.18.0"></script>
-    <script src="js/graphics-settings.js?v=1.18.0"></script>
-    <script src="js/vehicle.js?v=1.18.0"></script>
-    <script src="js/exploration.js?v=1.18.0"></script>
-    <script src="js/navigation.js?v=1.18.0"></script>
-    <script src="js/city-visibility.js?v=1.18.0"></script>
-    <script src="js/app.js?v=1.18.0"></script>
-    <script src="js/firebase-sync.js?v=1.18.0"></script>
+    <script src="js/config.js?v=1.19.0"></script>
+    <script src="js/states/registry.js?v=1.19.0"></script>
+    <script src="js/states/mg.js?v=1.19.0"></script>
+    <script src="js/states/sp.js?v=1.19.0"></script>
+    <script src="js/states/rj.js?v=1.19.0"></script>
+    <script src="js/states/es.js?v=1.19.0"></script>
+    <script src="js/states/pr.js?v=1.19.0"></script>
+    <script src="js/states/sc.js?v=1.19.0"></script>
+    <script src="js/states/rs.js?v=1.19.0"></script>
+    <script src="js/states/go.js?v=1.19.0"></script>
+    <script src="js/states/df.js?v=1.19.0"></script>
+    <script src="js/states/mt.js?v=1.19.0"></script>
+    <script src="js/states/ms.js?v=1.19.0"></script>
+    <script src="js/data-places.js?v=1.19.0"></script>
+    <script src="js/icons.js?v=1.19.0"></script>
+    <script src="js/state.js?v=1.19.0"></script>
+    <script src="js/brazil-selector.js?v=1.19.0"></script>
+    <script src="js/ui.js?v=1.19.0"></script>
+    <script src="js/photos.js?v=1.19.0"></script>
+    <script src="js/place-photos.js?v=1.19.0"></script>
+    <script src="js/hotels.js?v=1.19.0"></script>
+    <script src="js/map-engine.js?v=1.19.0"></script>
+    <script src="js/storage.js?v=1.19.0"></script>
+    <script src="js/calculator.js?v=1.19.0"></script>
+    <script src="js/retrospective.js?v=1.19.0"></script>
+    <script src="js/graphics-settings.js?v=1.19.0"></script>
+    <script src="js/vehicle.js?v=1.19.0"></script>
+    <script src="js/exploration.js?v=1.19.0"></script>
+    <script src="js/navigation.js?v=1.19.0"></script>
+    <script src="js/city-visibility.js?v=1.19.0"></script>
+    <script src="js/community-feed.js?v=1.19.0"></script>
+    <script src="js/app.js?v=1.19.0"></script>
+    <script src="js/firebase-sync.js?v=1.19.0"></script>
 </body>
 </html>

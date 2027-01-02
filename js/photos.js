@@ -259,11 +259,18 @@ function renderCommunityPhotosGrid(place, list) {
             <div class="relative aspect-square bg-ink/10 overflow-hidden">
                 <img src="${photo.url}" alt="Foto da comunidade" loading="lazy" class="w-full h-full object-cover">
                 ${canRemove ? `<button type="button" data-comm-del="${idx}" title="Remover foto da comunidade" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>` : ""}
-                <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full ${isMine ? "bg-serra text-white" : "bg-ink/80 text-creme"} text-[9px] font-extrabold max-w-[68%] truncate">${badgeLabel}</span>
+                <button type="button" data-comm-author="${idx}" title="Ver perfil de ${badgeLabel}" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full ${isMine ? "bg-serra text-white" : "bg-ink/80 text-creme"} text-[9px] font-extrabold max-w-[68%] truncate hover:brightness-110">${badgeLabel}</button>
                 ${likesCount > 0 ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-white/90 text-ink border border-ink/40 text-[9px] font-black">❤️ ${likesCount}</span>` : ""}
             </div>
             ${photo.caption ? `<div class="px-2 py-1 text-[10px] font-bold text-ink/80 truncate">${photo.caption}</div>` : ""}
         `;
+
+        card.querySelector(`[data-comm-author="${idx}"]`)?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (typeof openTravelerProfile === "function" && photo.authorUid) {
+                openTravelerProfile(photo.authorUid, author);
+            }
+        });
 
         if (canRemove) {
             card.querySelector(`[data-comm-del="${idx}"]`)?.addEventListener("click", async (e) => {
