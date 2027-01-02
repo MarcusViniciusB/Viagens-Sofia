@@ -460,6 +460,41 @@
         document.getElementById("my-profile-modal")?.addEventListener("click", (e) => {
             if (e.target.id === "my-profile-modal") closeMyProfileModal();
         });
+
+        const feedCarousel = document.getElementById("feed-carousel");
+        if (feedCarousel) {
+            let snapTimer = null;
+            let isPointerDown = false;
+            const scheduleSubtleSnap = () => {
+                if (snapTimer) clearTimeout(snapTimer);
+                if (isPointerDown) return;
+                snapTimer = setTimeout(() => {
+                    if (isPointerDown) return;
+                    const viewH = feedCarousel.clientHeight;
+                    if (!viewH) return;
+                    const padTop = parseFloat(getComputedStyle(feedCarousel).paddingTop) || 0;
+                    const carouselRect = feedCarousel.getBoundingClientRect();
+                    const cards = feedCarousel.querySelectorAll(".feed-card");
+                    for (const card of cards) {
+                        const relTop = card.getBoundingClientRect().top - carouselRect.top;
+                        if (relTop > padTop + 4 && relTop <= viewH * 0.5) {
+                            feedCarousel.scrollBy({ top: relTop - padTop, behavior: "smooth" });
+                            break;
+                        }
+                    }
+                }, 140);
+            };
+            feedCarousel.addEventListener("pointerdown", () => { isPointerDown = true; }, { passive: true });
+            feedCarousel.addEventListener("touchstart", () => { isPointerDown = true; }, { passive: true });
+            const onRelease = () => {
+                isPointerDown = false;
+                scheduleSubtleSnap();
+            };
+            feedCarousel.addEventListener("pointerup", onRelease, { passive: true });
+            feedCarousel.addEventListener("touchend", onRelease, { passive: true });
+            feedCarousel.addEventListener("touchcancel", onRelease, { passive: true });
+            feedCarousel.addEventListener("scroll", scheduleSubtleSnap, { passive: true });
+        }
     }
 
     async function renderMyProfileData() {

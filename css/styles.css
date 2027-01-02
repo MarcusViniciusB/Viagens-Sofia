@@ -904,8 +904,6 @@ body.night-mode #toast {
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding: 0.85rem;
@@ -921,7 +919,6 @@ body.night-mode #toast {
     margin-left: auto;
     margin-right: auto;
     flex-shrink: 0;
-    scroll-snap-align: start;
 }
 
 body.night-mode #feed-modal {
