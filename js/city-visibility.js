@@ -42,11 +42,10 @@
         if (ibgeCatalogCache.has(stateCode)) {
             return ibgeCatalogCache.get(stateCode);
         }
-        const fileMap = {
-            MG: `data/ibge-mg.json?v=${typeof APP_VERSION !== "undefined" ? APP_VERSION : "1"}`
-        };
-        const url = fileMap[stateCode];
-        if (!url) return [];
+        const supported = ["MG", "SP", "RJ", "ES", "PR", "SC", "RS", "GO", "DF", "MT", "MS"];
+        if (!supported.includes(stateCode)) return [];
+        const v = typeof APP_VERSION !== "undefined" ? APP_VERSION : "1";
+        const url = `data/ibge-${stateCode.toLowerCase()}.json?v=${v}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("Falha ao carregar catálogo do IBGE");
         const list = await res.json();
@@ -181,6 +180,9 @@
             return;
         }
 
+        const stateCfg = typeof getStateConfig === "function" ? getStateConfig(activeCode) : null;
+        const capShort = stateCfg?.capitalShort || activeCode;
+
         const frag = document.createDocumentFragment();
         slice.forEach((item) => {
             const existing = findCuratedPlaceByIbgeItem(item, activeCode);
@@ -194,7 +196,7 @@
                     <input type="checkbox" ${isChecked ? "checked" : ""} class="w-4 h-4 accent-[#4C9A3D] rounded cursor-pointer shrink-0">
                     <div class="min-w-0">
                         <div class="text-xs font-extrabold text-ink truncate">${item.name}</div>
-                        <div class="text-[10px] font-bold text-ink/60">${item.distBH === 0 ? "Capital" : `${item.distBH} km de BH`}</div>
+                        <div class="text-[10px] font-bold text-ink/60">${item.distBH === 0 ? "Capital" : `${item.distBH} km de ${capShort}`}</div>
                     </div>
                 </div>
                 ${isCurated ? `<span class="px-2 py-0.5 rounded-full bg-ouro/35 border border-ink/25 text-[9px] font-extrabold text-ink shrink-0">Turística</span>` : ""}

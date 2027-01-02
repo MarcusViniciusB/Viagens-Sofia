@@ -19,7 +19,7 @@
                 <stop offset="0%" stop-color="#8A3E22"/>
                 <stop offset="100%" stop-color="#692D17"/>
             </linearGradient>
-            <path id="ms-outline-path" d="M 225,145 C 315,125 435,115 555,125 C 655,134 745,165 805,220 C 855,265 865,335 835,405 C 805,475 745,540 675,595 C 605,650 535,705 465,715 C 405,723 355,695 315,645 C 275,595 235,545 195,485 C 155,425 125,355 145,275 C 160,215 185,155 225,145 Z"/>
+            <path id="ms-outline-path" d="M 604.2,144.8 L 596.7,149.4 L 585.2,143.4 L 570.5,145.6 L 554.4,137.3 L 563.1,116.6 L 572,113.7 L 576.9,112.6 L 579.1,73 L 566.3,77 L 552.4,94.2 L 547.9,94.7 L 543,108.2 L 532.6,107.2 L 522.5,112.6 L 504.3,95 L 482.1,98.9 L 471.7,109 L 446.6,111.5 L 446.4,111.3 L 431.8,100.9 L 413.1,95.6 L 404.2,84 L 404.1,84 L 369.4,73.5 L 364.1,65 L 345.3,69.6 L 328.1,80.4 L 302.4,78.3 L 288.5,100.1 L 278.8,104.7 L 278.3,112.4 L 266.4,124.2 L 242.6,128.7 L 236.5,133.4 L 222.4,126.5 L 215,118 L 214.2,109.3 L 208.8,103.2 L 206,110.2 L 212.5,119.1 L 211.6,128.9 L 225,158.3 L 235.9,168.2 L 226.4,168.9 L 207.5,232.9 L 212.6,246 L 206,246.1 L 174.3,316.4 L 199.1,337 L 170.9,355.9 L 177.5,364.5 L 179.6,377.5 L 186.6,382.9 L 185.1,398.9 L 190.1,408.3 L 198.6,412.3 L 190,417.3 L 199.1,419.9 L 192.7,426.8 L 201.4,430.7 L 198.4,440.8 L 199.5,467.7 L 189.8,491.6 L 196.7,503.3 L 189,519 L 193.9,522.1 L 186.7,542.7 L 209.2,547.6 L 221.7,543.3 L 230.2,550.9 L 248.1,557.9 L 272.7,556.6 L 291.4,563.3 L 316.4,554.2 L 322.4,543.5 L 332.4,541.4 L 336.7,551.7 L 349.1,561.1 L 382.4,562 L 389.3,571.4 L 393.3,587.7 L 403.3,601.4 L 398.5,616.9 L 404.8,646.1 L 410,654.7 L 413.2,668 L 408.1,678.2 L 410.8,692.2 L 419.4,700.9 L 418.5,720.3 L 422.4,725.9 L 435.2,727.6 L 453.4,727.7 L 487.8,711.9 L 511.2,721.7 L 523.9,735 L 534.6,728.3 L 542.3,715.3 L 542.4,709.5 L 545.3,698 L 547.2,692.3 L 553.6,674.3 L 571.6,666.1 L 575.9,658.8 L 583,643.4 L 583.2,631.6 L 591.2,620.6 L 603.6,613.1 L 611.1,608.4 L 619.1,605.3 L 629.3,597.5 L 631.3,594.5 L 634.2,587.4 L 645.6,580.1 L 672.2,563.5 L 690.3,552.1 L 696.2,545.2 L 702.8,531.4 L 717.2,511.8 L 726.7,502.7 L 722.5,492.3 L 735.3,484.9 L 744.4,469.6 L 742.8,456.2 L 752.5,441.9 L 766,431.5 L 765,413.1 L 770.4,400.3 L 771.1,399.9 L 784.7,385 L 791.5,374.3 L 812.8,367 L 822.6,349.1 L 822.7,348.1 L 819.7,319.5 L 819.3,309.8 L 829.1,300 L 828.7,288.1 L 814.4,272.5 L 782,258.2 L 773.7,256.5 L 759.8,254.1 L 745.3,247.7 L 737.2,239.6 L 724.6,237.9 L 715.2,227.8 L 701.5,226 L 694.4,217.8 L 686.2,211.2 L 663.8,212.7 L 652.4,208.2 L 648.1,205.1 L 644.1,198.9 L 655.6,186.6 L 662.8,180.8 L 657.2,175.7 L 631.8,176 L 627.9,153.7 L 634.3,148.8 L 619.3,146.2 L 604.2,144.8 Z"/>
             <clipPath id="ms-clip">
                 <use href="#ms-outline-path"/>
             </clipPath>
@@ -132,33 +132,33 @@
 
     const MS_PLACES = [
         // Capital & Centro
-        { id: "ms-campo-grande", state: "MS", name: "Campo Grande", mapsQuery: "Campo Grande, MS, Brasil", region: "Campo Grande e Centro", distBH: 0, distCapital: 0, icon: "city", priority: true, x: 51.5, y: 42.5, highlights: "Parque das Nações Indígenas, Bioparque Pantanal, Feira Central e araras-canindé." },
-        { id: "ms-aquidauana", state: "MS", name: "Aquidauana / Piraputanga", mapsQuery: "Piraputanga, Aquidauana, MS, Brasil", region: "Campo Grande e Centro", distBH: 140, distCapital: 140, icon: "mountain", x: 39.5, y: 42.5, highlights: "Estrada Parque de Piraputanga, Morro do Paxixi e cânions." },
+        { id: "ms-campo-grande", state: "MS", name: "Campo Grande", mapsQuery: "Campo Grande, MS, Brasil", region: "Campo Grande e Centro", distBH: 0, distCapital: 0, icon: "city", priority: true, x: 49.27, y: 47.92, highlights: "Parque das Nações Indígenas, Bioparque Pantanal, Feira Central e araras-canindé." },
+        { id: "ms-aquidauana", state: "MS", name: "Aquidauana / Piraputanga", mapsQuery: "Piraputanga, Aquidauana, MS, Brasil", region: "Campo Grande e Centro", distBH: 140, distCapital: 140, icon: "mountain", x: 38.75, y: 48.14, highlights: "Estrada Parque de Piraputanga, Morro do Paxixi e cânions." },
 
         // Serra da Bodoquena & Bonito
-        { id: "ms-bonito", state: "MS", name: "Bonito", mapsQuery: "Bonito, MS, Brasil", region: "Bonito e Bodoquena", distBH: 295, distCapital: 295, icon: "waterfall", priority: true, x: 30.5, y: 54.5, highlights: "Gruta do Lago Azul, Rio Sucuri, Abismo Anhumas e flutuação em águas cristalinas." },
-        { id: "ms-jardim", state: "MS", name: "Jardim / Buraco das Araras", mapsQuery: "Buraco das Araras, Jardim, MS, Brasil", region: "Bonito e Bodoquena", distBH: 235, distCapital: 235, icon: "cave", priority: true, x: 35.5, y: 58.5, highlights: "Recanto Ecológico Rio da Prata, Lagoa Misteriosa e Buraco das Araras." },
-        { id: "ms-bodoquena", state: "MS", name: "Bodoquena / Boca da Onça", mapsQuery: "Boca da Onça, Bodoquena, MS, Brasil", region: "Bonito e Bodoquena", distBH: 265, distCapital: 265, icon: "waterfall", priority: true, x: 30.5, y: 47.5, highlights: "Cachoeira Boca da Onça (156m), Parque Nacional da Serra da Bodoquena." },
+        { id: "ms-bonito", state: "MS", name: "Bonito", mapsQuery: "Bonito, MS, Brasil", region: "Bonito e Bodoquena", distBH: 295, distCapital: 295, icon: "waterfall", priority: true, x: 32.42, y: 56.15, highlights: "Gruta do Lago Azul, Rio Sucuri, Abismo Anhumas e flutuação em águas cristalinas." },
+        { id: "ms-jardim", state: "MS", name: "Jardim / Buraco das Araras", mapsQuery: "Buraco das Araras, Jardim, MS, Brasil", region: "Bonito e Bodoquena", distBH: 235, distCapital: 235, icon: "cave", priority: true, x: 35.46, y: 60.45, highlights: "Recanto Ecológico Rio da Prata, Lagoa Misteriosa e Buraco das Araras." },
+        { id: "ms-bodoquena", state: "MS", name: "Bodoquena / Boca da Onça", mapsQuery: "Boca da Onça, Bodoquena, MS, Brasil", region: "Bonito e Bodoquena", distBH: 265, distCapital: 265, icon: "waterfall", priority: true, x: 30.33, y: 49, highlights: "Cachoeira Boca da Onça (156m), Parque Nacional da Serra da Bodoquena." },
 
         // Pantanal Sul
-        { id: "ms-corumba", state: "MS", name: "Corumbá / Estrada Parque", mapsQuery: "Corumbá, MS, Brasil", region: "Pantanal Sul", distBH: 425, distCapital: 425, icon: "beach", priority: true, x: 19.5, y: 34.5, highlights: "Capital do Pantanal, Rio Paraguai, Casario do Porto e Estrada Parque." },
-        { id: "ms-miranda", state: "MS", name: "Miranda", mapsQuery: "Miranda, MS, Brasil", region: "Pantanal Sul", distBH: 205, distCapital: 205, icon: "train", priority: true, x: 31.5, y: 41.5, highlights: "Fazenda San Francisco, Trem do Pantanal e safári pantaneiro." },
+        { id: "ms-corumba", state: "MS", name: "Corumbá / Estrada Parque", mapsQuery: "Corumbá, MS, Brasil", region: "Pantanal Sul", distBH: 425, distCapital: 425, icon: "beach", priority: true, x: 21.8, y: 30.43, highlights: "Capital do Pantanal, Rio Paraguai, Casario do Porto e Estrada Parque." },
+        { id: "ms-miranda", state: "MS", name: "Miranda", mapsQuery: "Miranda, MS, Brasil", region: "Pantanal Sul", distBH: 205, distCapital: 205, icon: "train", priority: true, x: 33.41, y: 45.34, highlights: "Fazenda San Francisco, Trem do Pantanal e safári pantaneiro." },
 
         // Norte & Bolsão
-        { id: "ms-costa-rica", state: "MS", name: "Costa Rica", mapsQuery: "Parque Estadual das Nascentes do Rio Taquari, Costa Rica, MS, Brasil", region: "Norte e Bolsão", distBH: 335, distCapital: 335, icon: "canyon", priority: true, x: 64.5, y: 21.5, highlights: "Capital dos Esportes de Aventura, Salto do Sucuriú e cânions." },
-        { id: "ms-coxim", state: "MS", name: "Coxim", mapsQuery: "Coxim, MS, Brasil", region: "Norte e Bolsão", distBH: 255, distCapital: 255, icon: "waterfall", x: 50.5, y: 21.5, highlights: "Capital do Peixe, Rio Taquari e cachoeiras." },
-        { id: "ms-tres-lagoas", state: "MS", name: "Três Lagoas", mapsQuery: "Três Lagoas, MS, Brasil", region: "Norte e Bolsão", distBH: 325, distCapital: 325, icon: "city", x: 76.5, y: 41.5, highlights: "Lagoa Maior, Balneário Municipal e Rio Paraná." },
+        { id: "ms-costa-rica", state: "MS", name: "Costa Rica", mapsQuery: "Parque Estadual das Nascentes do Rio Taquari, Costa Rica, MS, Brasil", region: "Norte e Bolsão", distBH: 335, distCapital: 335, icon: "canyon", priority: true, x: 62.92, y: 24.79, highlights: "Capital dos Esportes de Aventura, Salto do Sucuriú e cânions." },
+        { id: "ms-coxim", state: "MS", name: "Coxim", mapsQuery: "Coxim, MS, Brasil", region: "Norte e Bolsão", distBH: 255, distCapital: 255, icon: "waterfall", x: 48.17, y: 24.27, highlights: "Capital do Peixe, Rio Taquari e cachoeiras." },
+        { id: "ms-tres-lagoas", state: "MS", name: "Três Lagoas", mapsQuery: "Três Lagoas, MS, Brasil", region: "Norte e Bolsão", distBH: 325, distCapital: 325, icon: "city", x: 75.9, y: 52, highlights: "Lagoa Maior, Balneário Municipal e Rio Paraná." },
 
         // Sul & Fronteira
-        { id: "ms-dourados", state: "MS", name: "Dourados", mapsQuery: "Dourados, MS, Brasil", region: "Sul e Fronteira", distBH: 230, distCapital: 230, icon: "city", x: 48.5, y: 63.5, highlights: "Parque Antenor Martins, Museu Histórico e cultura fronteiriça." },
-        { id: "ms-ponta-pora", state: "MS", name: "Ponta Porã", mapsQuery: "Ponta Porã, MS, Brasil", region: "Sul e Fronteira", distBH: 325, distCapital: 325, icon: "city", x: 40.5, y: 71.5, highlights: "Fronteira aberta com Pedro Juan Caballero (Paraguai) e Parque dos Ervais." }
+        { id: "ms-dourados", state: "MS", name: "Dourados", mapsQuery: "Dourados, MS, Brasil", region: "Sul e Fronteira", distBH: 230, distCapital: 230, icon: "city", x: 47.61, y: 69.47, highlights: "Parque Antenor Martins, Museu Histórico e cultura fronteiriça." },
+        { id: "ms-ponta-pora", state: "MS", name: "Ponta Porã", mapsQuery: "Ponta Porã, MS, Brasil", region: "Sul e Fronteira", distBH: 325, distCapital: 325, icon: "city", x: 39.36, y: 73.19, highlights: "Fronteira aberta com Pedro Juan Caballero (Paraguai) e Parque dos Ervais." }
     ];
 
     registerStateModule("MS", {
         name: "Mato Grosso do Sul",
         capitalName: "Campo Grande",
         capitalShort: "MS",
-        capitalCoords: { x: 51.5, y: 42.5 },
+        capitalCoords: { x: 49.27, y: 47.92 },
         defaultRegion: "Mato Grosso do Sul",
         svgInnerHtml: MS_SVG_INNER,
         places: MS_PLACES

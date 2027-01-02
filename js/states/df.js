@@ -19,7 +19,7 @@
                 <stop offset="0%" stop-color="#8A3E22"/>
                 <stop offset="100%" stop-color="#692D17"/>
             </linearGradient>
-            <path id="df-outline-path" d="M 140,175 L 860,175 L 875,410 L 855,625 L 145,625 L 125,400 Z"/>
+            <path id="df-outline-path" d="M 307.1,648.4 L 374.7,648.6 L 597.4,648.5 L 925,648.7 L 923.7,636.3 L 872.4,606.2 L 863.7,498.2 L 919.5,374.7 L 914.2,228.2 L 764.1,151.3 L 290.7,151.6 L 273.9,151.6 L 273.7,151.6 L 256.1,151.6 L 146.4,151.7 L 116,294.8 L 139.5,347.3 L 75,449.6 L 78.5,648.3 L 247,648.4 L 305.3,648.4 L 307.1,648.4 Z"/>
             <clipPath id="df-clip">
                 <use href="#df-outline-path"/>
             </clipPath>
@@ -123,23 +123,23 @@
     `;
 
     const DF_PLACES = [
-        { id: "df-brasilia", state: "DF", name: "Brasília (Plano Piloto)", mapsQuery: "Esplanada dos Ministérios, Brasília, DF, Brasil", region: "Plano Piloto", distBH: 0, distCapital: 0, icon: "monument", priority: true, x: 48.5, y: 50.0, highlights: "Catedral Metropolitana, Congresso Nacional, Memorial JK e Torre de TV." },
-        { id: "df-pontao-lago-sul", state: "DF", name: "Lago Paranoá / Pontão", mapsQuery: "Pontão do Lago Sul, Brasília, DF, Brasil", region: "Lago Paranoá", distBH: 8, distCapital: 8, icon: "beach", priority: true, x: 56.5, y: 52.5, highlights: "Orla gastronômica, Ponte JK, stand-up paddle e pôr do sol no lago." },
-        { id: "df-ermida-dom-bosco", state: "DF", name: "Ermida Dom Bosco", mapsQuery: "Ermida Dom Bosco, Lago Sul, Brasília, DF, Brasil", region: "Lago Paranoá", distBH: 18, distCapital: 18, icon: "mirante", x: 61.5, y: 56.5, highlights: "Vista panorâmica de Brasília, pirâmide de Niemeyer e trilhas à beira do lago." },
-        { id: "df-parque-nacional-agua-mineral", state: "DF", name: "Parque Nacional (Água Mineral)", mapsQuery: "Parque Nacional de Brasília, DF, Brasil", region: "Parques e Natureza", distBH: 12, distCapital: 12, icon: "thermal", priority: true, x: 42.5, y: 40.5, highlights: "Piscinas naturais de água mineral, trilhas de cerrado e macacos-prego." },
-        { id: "df-jardim-botanico", state: "DF", name: "Jardim Botânico de Brasília", mapsQuery: "Jardim Botânico de Brasília, DF, Brasil", region: "Parques e Natureza", distBH: 20, distCapital: 20, icon: "museum", x: 64.5, y: 63.5, highlights: "Trilhas ecológicas, orquidário, casa de chá e mirante do cerrado." },
-        { id: "df-torre-tv-digital", state: "DF", name: "Torre de TV Digital / Sobradinho", mapsQuery: "Torre de TV Digital, Brasília, DF, Brasil", region: "Região Norte", distBH: 24, distCapital: 24, icon: "mirante", x: 58.5, y: 31.5, highlights: "Flor do Cerrado projetada por Oscar Niemeyer com mirante 360°." },
-        { id: "df-chapada-imperial", state: "DF", name: "Chapada Imperial", mapsQuery: "Chapada Imperial, Brazlândia, DF, Brasil", region: "Parques e Natureza", distBH: 52, distCapital: 52, icon: "waterfall", priority: true, x: 24.5, y: 32.5, highlights: "Mais de 30 cachoeiras preservadas, tirolesa e trilhas ecológicas." },
-        { id: "df-salto-tororo", state: "DF", name: "Salto do Tororó", mapsQuery: "Cachoeira do Tororó, Brasília, DF, Brasil", region: "Região Sul", distBH: 35, distCapital: 35, icon: "waterfall", x: 63.5, y: 71.5, highlights: "Cachoeira de 18 metros no cerrado a poucos minutos do Plano Piloto." },
-        { id: "df-catetinho", state: "DF", name: "Museu do Catetinho", mapsQuery: "Museu do Catetinho, Brasília, DF, Brasil", region: "Região Sul", distBH: 25, distCapital: 25, icon: "museum", x: 42.5, y: 69.5, highlights: "Primeira residência presidencial de JK durante a construção de Brasília." },
-        { id: "df-planaltina", state: "DF", name: "Planaltina / Pedra Fundamental", mapsQuery: "Pedra Fundamental, Planaltina, DF, Brasil", region: "Região Leste", distBH: 42, distCapital: 42, icon: "church", x: 76.5, y: 36.5, highlights: "Centro histórico, Igreja de São Sebastião e marco da Pedra Fundamental." }
+        { id: "df-brasilia", state: "DF", name: "Brasília (Plano Piloto)", mapsQuery: "Esplanada dos Ministérios, Brasília, DF, Brasil", region: "Plano Piloto", distBH: 0, distCapital: 0, icon: "monument", priority: true, x: 38.25, y: 50.4, highlights: "Catedral Metropolitana, Congresso Nacional, Memorial JK e Torre de TV." },
+        { id: "df-pontao-lago-sul", state: "DF", name: "Lago Paranoá / Pontão", mapsQuery: "Pontão do Lago Sul, Brasília, DF, Brasil", region: "Lago Paranoá", distBH: 8, distCapital: 8, icon: "beach", priority: true, x: 43.25, y: 52.4, highlights: "Orla gastronômica, Ponte JK, stand-up paddle e pôr do sol no lago." },
+        { id: "df-ermida-dom-bosco", state: "DF", name: "Ermida Dom Bosco", mapsQuery: "Ermida Dom Bosco, Lago Sul, Brasília, DF, Brasil", region: "Lago Paranoá", distBH: 18, distCapital: 18, icon: "mirante", x: 46.25, y: 56.4, highlights: "Vista panorâmica de Brasília, pirâmide de Niemeyer e trilhas à beira do lago." },
+        { id: "df-parque-nacional-agua-mineral", state: "DF", name: "Parque Nacional (Água Mineral)", mapsQuery: "Parque Nacional de Brasília, DF, Brasil", region: "Parques e Natureza", distBH: 12, distCapital: 12, icon: "thermal", priority: true, x: 34.25, y: 43.4, highlights: "Piscinas naturais de água mineral, trilhas de cerrado e macacos-prego." },
+        { id: "df-jardim-botanico", state: "DF", name: "Jardim Botânico de Brasília", mapsQuery: "Jardim Botânico de Brasília, DF, Brasil", region: "Parques e Natureza", distBH: 20, distCapital: 20, icon: "museum", x: 47.25, y: 60.4, highlights: "Trilhas ecológicas, orquidário, casa de chá e mirante do cerrado." },
+        { id: "df-torre-tv-digital", state: "DF", name: "Torre de TV Digital / Sobradinho", mapsQuery: "Torre de TV Digital, Brasília, DF, Brasil", region: "Região Norte", distBH: 24, distCapital: 24, icon: "mirante", x: 43.25, y: 37.4, highlights: "Flor do Cerrado projetada por Oscar Niemeyer com mirante 360°." },
+        { id: "df-chapada-imperial", state: "DF", name: "Chapada Imperial", mapsQuery: "Chapada Imperial, Brazlândia, DF, Brasil", region: "Parques e Natureza", distBH: 52, distCapital: 52, icon: "waterfall", priority: true, x: 22.25, y: 38.4, highlights: "Mais de 30 cachoeiras preservadas, tirolesa e trilhas ecológicas." },
+        { id: "df-salto-tororo", state: "DF", name: "Salto do Tororó", mapsQuery: "Cachoeira do Tororó, Brasília, DF, Brasil", region: "Região Sul", distBH: 35, distCapital: 35, icon: "waterfall", x: 48.25, y: 65.4, highlights: "Cachoeira de 18 metros no cerrado a poucos minutos do Plano Piloto." },
+        { id: "df-catetinho", state: "DF", name: "Museu do Catetinho", mapsQuery: "Museu do Catetinho, Brasília, DF, Brasil", region: "Região Sul", distBH: 25, distCapital: 25, icon: "museum", x: 33.25, y: 64.4, highlights: "Primeira residência presidencial de JK durante a construção de Brasília." },
+        { id: "df-planaltina", state: "DF", name: "Planaltina / Pedra Fundamental", mapsQuery: "Pedra Fundamental, Planaltina, DF, Brasil", region: "Região Leste", distBH: 42, distCapital: 42, icon: "church", x: 56.25, y: 41.4, highlights: "Centro histórico, Igreja de São Sebastião e marco da Pedra Fundamental." }
     ];
 
     registerStateModule("DF", {
         name: "Distrito Federal",
         capitalName: "Brasília",
         capitalShort: "DF",
-        capitalCoords: { x: 48.5, y: 50.0 },
+        capitalCoords: { x: 38.25, y: 50.4 },
         defaultRegion: "Distrito Federal",
         svgInnerHtml: DF_SVG_INNER,
         places: DF_PLACES

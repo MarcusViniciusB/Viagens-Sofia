@@ -622,6 +622,7 @@ function renderMarkers() {
 
     placesMap.forEach((place) => {
         if ((place.state || "MG") !== activeCode) return;
+        if (typeof isCityHiddenOnMap === "function" && isCityHiddenOnMap(place.id)) return;
         const pin = document.createElement("div");
         const isSelected = place.id === selectedPlaceId;
         const placeDist = place.distCapital ?? place.distBH ?? 0;
