@@ -79,11 +79,29 @@
         return arr;
     }
 
-    function parsePlaceYearMonth(place) {
-        if (!place || typeof place.date !== "string") return null;
-        const match = place.date.trim().match(/^(\d{4})-(\d{2})(?:-\d{2})?/);
+    function parseDateYearMonth(dateStr) {
+        if (typeof dateStr !== "string") return null;
+        const match = dateStr.trim().match(/^(\d{4})-(\d{2})(?:-\d{2})?/);
         if (!match) return null;
         return { year: match[1], month: match[2] };
+    }
+
+    function parsePlaceYearMonth(place) {
+        if (!place) return null;
+        return parseDateYearMonth(place.date);
+    }
+
+    function getPlacePhotosList(place) {
+        return typeof getUserVisiblePhotos === "function"
+            ? getUserVisiblePhotos(place)
+            : (Array.isArray(place?.photos) ? place.photos : []);
+    }
+
+    function getPhotoEffectiveDate(photo, place) {
+        if (photo && typeof photo === "object" && typeof photo.date === "string" && photo.date.trim()) {
+            return photo.date.trim();
+        }
+        return typeof place?.date === "string" ? place.date.trim() : "";
     }
 
     function getVisitedPlaces() {
@@ -123,8 +141,12 @@
     function getAvailableYears() {
         const years = new Set([String(new Date().getFullYear())]);
         getVisitedPlaces().forEach(p => {
-            const parsed = parsePlaceYearMonth(p);
-            if (parsed) years.add(parsed.year);
+            const parsedPlace = parsePlaceYearMonth(p);
+            if (parsedPlace) years.add(parsedPlace.year);
+            getPlacePhotosList(p).forEach(ph => {
+                const parsedPh = parseDateYearMonth(getPhotoEffectiveDate(ph, p));
+                if (parsedPh) years.add(parsedPh.year);
+            });
         });
         return Array.from(years).sort((a, b) => Number(b) - Number(a));
     }
@@ -135,13 +157,19 @@
         if (!yearSelect || !monthSelect) return;
 
         const years = getAvailableYears();
-        const visitedWithDates = getVisitedPlaces()
-            .map(p => parsePlaceYearMonth(p))
-            .filter(Boolean)
-            .sort((a, b) => `${b.year}-${b.month}`.localeCompare(`${a.year}-${a.month}`));
+        const allDates = [];
+        getVisitedPlaces().forEach(p => {
+            const parsedPlace = parsePlaceYearMonth(p);
+            if (parsedPlace) allDates.push(parsedPlace);
+            getPlacePhotosList(p).forEach(ph => {
+                const parsedPh = parseDateYearMonth(getPhotoEffectiveDate(ph, p));
+                if (parsedPh) allDates.push(parsedPh);
+            });
+        });
+        allDates.sort((a, b) => `${b.year}-${b.month}`.localeCompare(`${a.year}-${a.month}`));
 
         if (!years.includes(retroState.year) && retroState.year !== "all") {
-            retroState.year = visitedWithDates[0]?.year || years[0];
+            retroState.year = allDates[0]?.year || years[0];
         }
 
         yearSelect.innerHTML = "";
@@ -198,22 +226,51 @@
         }
     }
 
+    function matchesSelectedPeriod(dateStr) {
+        if (retroState.mode === "month") {
+            const parsed = parseDateYearMonth(dateStr);
+            return Boolean(parsed && parsed.year === retroState.year && parsed.month === retroState.month);
+        }
+        if (retroState.year !== "all") {
+            const parsed = parseDateYearMonth(dateStr);
+            return Boolean(parsed && parsed.year === retroState.year);
+        }
+        return true;
+    }
+
     function getFilteredData() {
         const visited = getVisitedPlaces();
-        const undatedCount = visited.filter(p => !parsePlaceYearMonth(p)).length;
+        const undatedCount = visited.filter(p => {
+            if (parsePlaceYearMonth(p)) return false;
+            return !getPlacePhotosList(p).some(ph => parseDateYearMonth(getPhotoEffectiveDate(ph, p)));
+        }).length;
 
-        let filtered = visited;
-        if (retroState.mode === "month") {
-            filtered = visited.filter(p => {
-                const parsed = parsePlaceYearMonth(p);
-                return parsed && parsed.year === retroState.year && parsed.month === retroState.month;
+        const filtered = [];
+        const poolPhotos = [];
+
+        visited.forEach(place => {
+            const photos = getPlacePhotosList(place);
+            const matchingPhotos = [];
+            photos.forEach(ph => {
+                const url = typeof ph === "string" ? ph : ph?.url;
+                if (!url) return;
+                const effDate = getPhotoEffectiveDate(ph, place);
+                if (matchesSelectedPeriod(effDate)) {
+                    matchingPhotos.push({
+                        url,
+                        caption: typeof ph === "object" ? (ph.caption || "") : "",
+                        date: effDate,
+                        cityName: place.name
+                    });
+                }
             });
-        } else if (retroState.year !== "all") {
-            filtered = visited.filter(p => {
-                const parsed = parsePlaceYearMonth(p);
-                return parsed && parsed.year === retroState.year;
-            });
-        }
+
+            const placeMatches = matchesSelectedPeriod(place.date);
+            if (placeMatches || matchingPhotos.length > 0) {
+                filtered.push(place);
+                poolPhotos.push(...matchingPhotos);
+            }
+        });
 
         filtered.sort((a, b) => (a.date || "").localeCompare(b.date || "") || a.name.localeCompare(b.name, "pt-BR"));
 
@@ -222,20 +279,6 @@
             const dist = typeof p.distBH === "number" ? p.distBH : 0;
             return sum + dist * multiplier;
         }, 0);
-
-        const poolPhotos = [];
-        filtered.forEach(place => {
-            const photos = typeof getUserVisiblePhotos === "function" ? getUserVisiblePhotos(place) : (Array.isArray(place.photos) ? place.photos : []);
-            photos.forEach(ph => {
-                const url = typeof ph === "string" ? ph : ph?.url;
-                if (!url) return;
-                poolPhotos.push({
-                    url,
-                    caption: typeof ph === "object" ? (ph.caption || "") : "",
-                    cityName: place.name
-                });
-            });
-        });
 
         return {
             places: filtered,

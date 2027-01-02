@@ -128,6 +128,7 @@ function renderPhotos(place) {
                 <button type="button" data-del="${idx}" title="Excluir foto" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white border border-ink text-[10px] font-black flex items-center justify-center shadow">✕</button>
             </div>
             <input type="text" data-cap="${idx}" value="${(photo.caption || "").replace(/"/g, "&quot;")}" placeholder="Legenda..." class="w-full px-2 py-1 text-[11px] font-bold bg-white border-t border-ink/20 focus:outline-none">
+            <input type="date" data-date="${idx}" value="${(photo.date || place.date || "").replace(/"/g, "&quot;")}" title="Data desta foto / viagem" class="w-full px-2 py-1 text-[10px] font-bold bg-creme/70 border-t border-ink/15 focus:outline-none">
         `;
         card.querySelector("img").addEventListener("click", () => openLightbox(idx));
         card.querySelector(`[data-pub="${idx}"]`).addEventListener("click", async (e) => {
@@ -190,6 +191,16 @@ function renderPhotos(place) {
                 loadCommunityPhotos(place, true);
             }
         });
+        const dateInput = card.querySelector(`[data-date="${idx}"]`);
+        if (dateInput) {
+            dateInput.addEventListener("change", () => {
+                photo.date = dateInput.value || "";
+                savePlaceToCloud(place);
+                if (typeof window.refreshRetrospectiveIfOpen === "function") {
+                    window.refreshRetrospectiveIfOpen();
+                }
+            });
+        }
         fragment.appendChild(card);
     });
     grid.appendChild(fragment);
@@ -348,10 +359,12 @@ document.getElementById("photo-upload-input").addEventListener("change", async (
                 hitLimit = true;
                 break;
             }
+            const defaultPhotoDate = place.date || new Date().toISOString().slice(0, 10);
             place.photos.push({
                 id: `ph_${currentAuthUser?.uid || "local"}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 url: dataUrl,
                 caption: "",
+                date: defaultPhotoDate,
                 isPublic: false,
                 ownerUid: currentAuthUser?.uid || null,
                 ownerEmail: currentAuthUser?.email || null,
