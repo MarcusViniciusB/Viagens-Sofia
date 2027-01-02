@@ -502,7 +502,9 @@
                     if (typeof place.date === "string" && place.date.trim() && uniqueDates.size === 0) {
                         uniqueDates.add(place.date.trim());
                     }
-                    const tripCount = Math.max(1, uniqueDates.size);
+                    const tripCount = typeof countTripsFromDates === "function"
+                        ? countTripsFromDates(uniqueDates)
+                        : Math.max(1, uniqueDates.size);
                     totalKm += dist * 2 * tripCount;
                 }
 

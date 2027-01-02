@@ -56,3 +56,29 @@ const viewport = document.getElementById("viewport");
 const panZoomLayer = document.getElementById("pan-zoom-layer");
 const mapStage = document.getElementById("map-stage");
 const pinsLayer = document.getElementById("pins-layer");
+
+/**
+ * Agrupa datas próximas (até 7 dias de intervalo) em uma única viagem,
+ * evitando contar cada dia de estadia ou foto com data próxima como viagem separada.
+ */
+function countTripsFromDates(dates, maxGapDays = 7) {
+    const timestamps = [];
+    const seen = new Set();
+    (dates || []).forEach((raw) => {
+        const str = typeof raw === "string" ? raw.trim().slice(0, 10) : "";
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(str) || seen.has(str)) return;
+        seen.add(str);
+        const ms = Date.parse(`${str}T12:00:00Z`);
+        if (Number.isFinite(ms)) timestamps.push(ms);
+    });
+    if (timestamps.length <= 1) return 1;
+    timestamps.sort((a, b) => a - b);
+    const maxGapMs = maxGapDays * 24 * 60 * 60 * 1000;
+    let trips = 1;
+    for (let i = 1; i < timestamps.length; i++) {
+        if (timestamps[i] - timestamps[i - 1] > maxGapMs) {
+            trips++;
+        }
+    }
+    return trips;
+}

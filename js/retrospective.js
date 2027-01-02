@@ -277,7 +277,9 @@
                 const dist = typeof place.distCapital === "number"
                     ? place.distCapital
                     : (typeof place.distBH === "number" ? place.distBH : 0);
-                const tripCount = Math.max(1, matchingDates.size);
+                const tripCount = typeof countTripsFromDates === "function"
+                    ? countTripsFromDates(matchingDates)
+                    : Math.max(1, matchingDates.size);
                 totalKm += dist * multiplier * tripCount;
             }
         });
