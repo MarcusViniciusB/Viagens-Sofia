@@ -85,6 +85,9 @@ h1, h2, h3, h4, .font-cartoon {
     margin-left: -500px;
     margin-top: -400px;
     transform-origin: 500px 400px;
+}
+
+#pan-zoom-layer.is-interacting {
     will-change: transform;
 }
 

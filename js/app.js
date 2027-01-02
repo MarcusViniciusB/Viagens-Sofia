@@ -8,6 +8,6 @@ if (typeof initBrazilSelector === "function") initBrazilSelector();
 initAuthGate();
 initIconPicker();
 initCalculator();
-if (typeof initGraphicsSettings === "function") initGraphicsSettings();
 zoom = computeInitialZoom();
 applyTransform(false);
+if (typeof initGraphicsSettings === "function") initGraphicsSettings();

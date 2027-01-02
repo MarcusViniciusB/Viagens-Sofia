@@ -818,7 +818,7 @@ function renderRating(currentRating) {
     for (let i = 1; i <= 5; i++) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "text-2xl transition-transform hover:scale-125 focus:outline-none";
+        btn.className = "text-xl leading-none p-0 shrink-0 transition-transform hover:scale-125 focus:outline-none";
         btn.textContent = i <= currentRating ? "💖" : "🤍";
         btn.addEventListener("click", async () => {
             if (!selectedPlaceId) return;
