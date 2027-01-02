@@ -149,6 +149,7 @@ function switchMap(mapId) {
     if (!mapsList.some(m => m.id === mapId)) return;
     currentMapId = mapId;
     saveMapsListToLocal();
+    if (typeof loadHiddenCitiesFromLocal === "function") loadHiddenCitiesFromLocal();
     closePanel();
     updateCurrentMapHeader();
     resetPlacesToDefault();

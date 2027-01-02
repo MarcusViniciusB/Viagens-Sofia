@@ -562,6 +562,7 @@ window.addEventListener("resize", () => { refreshViewportSize(); scheduleTransfo
 function matchesFilterAndSearch(place) {
     const activeCode = typeof currentStateCode !== "undefined" ? currentStateCode : "MG";
     if ((place.state || "MG") !== activeCode) return false;
+    if (typeof isCityHiddenOnMap === "function" && isCityHiddenOnMap(place.id)) return false;
     if (activeFilter !== "all" && place.status !== activeFilter) return false;
     if (searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
