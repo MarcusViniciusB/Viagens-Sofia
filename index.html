@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Estilos Customizados -->
-    <link rel="stylesheet" href="css/styles.css?v=2.7.0">
+    <link rel="stylesheet" href="css/styles.css?v=2.7.1">
 </head>
 <body class="h-screen h-[100dvh] w-screen flex flex-col overflow-hidden">
 
@@ -91,7 +91,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-ink leading-tight">Mappins</h1>
                 <p class="text-xs sm:text-sm font-bold text-ink/65 mt-1">Entre com sua conta para acessar nossas viagens e memórias</p>
-                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.7.0</span>
+                <span id="app-version-badge" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-ouro/40 border border-ink/25 text-[10px] font-extrabold text-ink/80 tracking-wide">Versão 2.7.1</span>
             </div>
 
             <div id="login-auth-checking" class="py-4 space-y-2">
@@ -594,6 +594,7 @@
                     <button id="btn-lightbox-like" type="button" title="Curtir foto" class="hidden items-center gap-1.5 px-3.5 py-1.5 sm:px-2.5 sm:py-0.5 min-h-[38px] sm:min-h-0 rounded-full border-2 border-ink text-sm sm:text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>🤍</span><span>0</span></button>
                     <button id="btn-lightbox-comments" type="button" title="Ver comentários" class="hidden items-center gap-1.5 px-3.5 py-1.5 sm:px-2.5 sm:py-0.5 min-h-[38px] sm:min-h-0 rounded-full border-2 border-ink text-sm sm:text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>💬</span><span>0</span></button>
                     <button id="btn-lightbox-visibility" type="button" title="Alternar visibilidade pública/privada" class="hidden items-center gap-1.5 px-3.5 py-1.5 sm:px-2.5 sm:py-0.5 min-h-[38px] sm:min-h-0 rounded-full border-2 border-ink text-sm sm:text-xs font-extrabold bg-white text-ink shrink-0 cursor-pointer"><span>🔒</span><span>Privada</span></button>
+                    <button id="btn-lightbox-delete" type="button" title="Excluir foto" class="hidden items-center gap-1.5 px-3.5 py-1.5 sm:px-2.5 sm:py-0.5 min-h-[38px] sm:min-h-0 rounded-full border-2 border-ink text-sm sm:text-xs font-extrabold bg-rose-600 text-white shrink-0 cursor-pointer"><span>🗑️</span><span>Excluir</span></button>
                 </div>
             </div>
             <div id="lightbox-comments-panel" class="hidden w-full max-w-lg cartoon-card bg-creme p-3 space-y-2.5 animate-pop">
@@ -610,6 +611,23 @@
         </div>
 
         <button id="btn-lightbox-next" title="Próxima foto" class="cartoon-btn-sm bg-creme/95 text-ink w-10 h-10 sm:w-12 sm:h-12 rounded-full font-black text-xl flex items-center justify-center absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-[80]">›</button>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE FOTO -->
+    <div id="confirm-delete-photo-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-ink/70 sm:backdrop-blur-[2px] p-4">
+        <div class="cartoon-card w-full max-w-sm p-5 space-y-4 animate-pop">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 border-2 border-ink flex items-center justify-center text-lg shrink-0">🗑️</div>
+                <div>
+                    <h3 class="text-base font-extrabold text-ink">Excluir esta foto?</h3>
+                    <p class="text-xs font-bold text-ink/70 mt-1">Essa ação não pode ser desfeita. Se a foto estiver pública, ela também será removida da comunidade.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button id="btn-cancel-delete-photo" type="button" class="cartoon-btn-sm bg-white text-ink px-4 py-2 rounded-xl text-xs font-extrabold">Cancelar</button>
+                <button id="btn-confirm-delete-photo" type="button" class="cartoon-btn-sm bg-rose-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">Sim, excluir</button>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL DE GERENCIAMENTO DE MÚLTIPLOS MAPAS -->
@@ -1479,39 +1497,39 @@
     <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-creme px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pop"></div>
 
     <!-- SCRIPTS DA APLICAÇÃO (ORGANIZADOS POR RESPONSABILIDADE) -->
-    <script src="js/config.js?v=2.7.0"></script>
-    <script src="js/states/biome-decorator.js?v=2.7.0"></script>
-    <script src="js/states/registry.js?v=2.7.0"></script>
-    <script src="js/states/mg.js?v=2.7.0"></script>
-    <script src="js/states/sp.js?v=2.7.0"></script>
-    <script src="js/states/rj.js?v=2.7.0"></script>
-    <script src="js/states/es.js?v=2.7.0"></script>
-    <script src="js/states/pr.js?v=2.7.0"></script>
-    <script src="js/states/sc.js?v=2.7.0"></script>
-    <script src="js/states/rs.js?v=2.7.0"></script>
-    <script src="js/states/go.js?v=2.7.0"></script>
-    <script src="js/states/df.js?v=2.7.0"></script>
-    <script src="js/states/mt.js?v=2.7.0"></script>
-    <script src="js/states/ms.js?v=2.7.0"></script>
-    <script src="js/data-places.js?v=2.7.0"></script>
-    <script src="js/icons.js?v=2.7.0"></script>
-    <script src="js/state.js?v=2.7.0"></script>
-    <script src="js/brazil-selector.js?v=2.7.0"></script>
-    <script src="js/ui.js?v=2.7.0"></script>
-    <script src="js/photos.js?v=2.7.0"></script>
-    <script src="js/place-photos.js?v=2.7.0"></script>
-    <script src="js/hotels.js?v=2.7.0"></script>
-    <script src="js/map-engine.js?v=2.7.0"></script>
-    <script src="js/storage.js?v=2.7.0"></script>
-    <script src="js/calculator.js?v=2.7.0"></script>
-    <script src="js/retrospective.js?v=2.7.0"></script>
-    <script src="js/graphics-settings.js?v=2.7.0"></script>
-    <script src="js/vehicle.js?v=2.7.0"></script>
-    <script src="js/exploration.js?v=2.7.0"></script>
-    <script src="js/navigation.js?v=2.7.0"></script>
-    <script src="js/city-visibility.js?v=2.7.0"></script>
-    <script src="js/community-feed.js?v=2.7.0"></script>
-    <script src="js/app.js?v=2.7.0"></script>
-    <script src="js/firebase-sync.js?v=2.7.0"></script>
+    <script src="js/config.js?v=2.7.1"></script>
+    <script src="js/states/biome-decorator.js?v=2.7.1"></script>
+    <script src="js/states/registry.js?v=2.7.1"></script>
+    <script src="js/states/mg.js?v=2.7.1"></script>
+    <script src="js/states/sp.js?v=2.7.1"></script>
+    <script src="js/states/rj.js?v=2.7.1"></script>
+    <script src="js/states/es.js?v=2.7.1"></script>
+    <script src="js/states/pr.js?v=2.7.1"></script>
+    <script src="js/states/sc.js?v=2.7.1"></script>
+    <script src="js/states/rs.js?v=2.7.1"></script>
+    <script src="js/states/go.js?v=2.7.1"></script>
+    <script src="js/states/df.js?v=2.7.1"></script>
+    <script src="js/states/mt.js?v=2.7.1"></script>
+    <script src="js/states/ms.js?v=2.7.1"></script>
+    <script src="js/data-places.js?v=2.7.1"></script>
+    <script src="js/icons.js?v=2.7.1"></script>
+    <script src="js/state.js?v=2.7.1"></script>
+    <script src="js/brazil-selector.js?v=2.7.1"></script>
+    <script src="js/ui.js?v=2.7.1"></script>
+    <script src="js/photos.js?v=2.7.1"></script>
+    <script src="js/place-photos.js?v=2.7.1"></script>
+    <script src="js/hotels.js?v=2.7.1"></script>
+    <script src="js/map-engine.js?v=2.7.1"></script>
+    <script src="js/storage.js?v=2.7.1"></script>
+    <script src="js/calculator.js?v=2.7.1"></script>
+    <script src="js/retrospective.js?v=2.7.1"></script>
+    <script src="js/graphics-settings.js?v=2.7.1"></script>
+    <script src="js/vehicle.js?v=2.7.1"></script>
+    <script src="js/exploration.js?v=2.7.1"></script>
+    <script src="js/navigation.js?v=2.7.1"></script>
+    <script src="js/city-visibility.js?v=2.7.1"></script>
+    <script src="js/community-feed.js?v=2.7.1"></script>
+    <script src="js/app.js?v=2.7.1"></script>
+    <script src="js/firebase-sync.js?v=2.7.1"></script>
 </body>
 </html>

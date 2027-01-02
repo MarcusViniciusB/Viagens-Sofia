@@ -713,6 +713,17 @@ function updateLightbox() {
             visBtn.classList.remove("inline-flex");
         }
     }
+
+    const delBtn = document.getElementById("btn-lightbox-delete");
+    if (delBtn) {
+        if (p.isOwnPhoto && p._sourcePhoto && p.placeId) {
+            delBtn.classList.remove("hidden");
+            delBtn.classList.add("inline-flex");
+        } else {
+            delBtn.classList.add("hidden");
+            delBtn.classList.remove("inline-flex");
+        }
+    }
 }
 
 document.getElementById("btn-lightbox-like")?.addEventListener("click", async () => {
@@ -799,6 +810,96 @@ document.getElementById("btn-lightbox-visibility")?.addEventListener("click", as
         showToast("Não foi possível atualizar a foto na nuvem.");
     } finally {
         if (visBtn) visBtn.disabled = false;
+    }
+});
+
+function openDeletePhotoConfirm() {
+    const modal = document.getElementById("confirm-delete-photo-modal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeDeletePhotoConfirm() {
+    const modal = document.getElementById("confirm-delete-photo-modal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+}
+
+document.getElementById("btn-lightbox-delete")?.addEventListener("click", () => {
+    if (!lightboxPhotos.length) return;
+    const p = lightboxPhotos[lightboxIndex];
+    if (!p?.isOwnPhoto || !p._sourcePhoto || !p.placeId) return;
+    openDeletePhotoConfirm();
+});
+
+document.getElementById("btn-cancel-delete-photo")?.addEventListener("click", closeDeletePhotoConfirm);
+document.getElementById("confirm-delete-photo-modal")?.addEventListener("click", (e) => {
+    if (e.target.id === "confirm-delete-photo-modal") closeDeletePhotoConfirm();
+});
+
+document.getElementById("btn-confirm-delete-photo")?.addEventListener("click", async () => {
+    if (!lightboxPhotos.length) {
+        closeDeletePhotoConfirm();
+        return;
+    }
+    const p = lightboxPhotos[lightboxIndex];
+    if (!p?.isOwnPhoto || !p._sourcePhoto || !p.placeId) {
+        closeDeletePhotoConfirm();
+        return;
+    }
+    const place = placesMap.get(p.placeId);
+    if (!place) {
+        closeDeletePhotoConfirm();
+        return;
+    }
+
+    const confirmBtn = document.getElementById("btn-confirm-delete-photo");
+    if (confirmBtn) confirmBtn.disabled = true;
+
+    try {
+        const photo = p._sourcePhoto;
+        if (photo.isPublic && photo.id && window.NossoMapaCommunity && currentAuthUser) {
+            try {
+                await window.NossoMapaCommunity.unpublishPhoto(photo.id);
+                communityPhotosCache.delete(place.id);
+            } catch (_) {}
+        }
+
+        const realIdx = Array.isArray(place.photos) ? place.photos.indexOf(photo) : -1;
+        if (realIdx !== -1) {
+            place.photos.splice(realIdx, 1);
+        }
+
+        savePlaceToCloud(place);
+        renderCityList();
+        if (selectedPlaceId === place.id) {
+            renderPhotos(place);
+            loadCommunityPhotos(place, true);
+        }
+        if (typeof window.refreshMyProfileIfOpen === "function") {
+            window.refreshMyProfileIfOpen();
+        }
+        if (typeof window.refreshRetrospectiveIfOpen === "function") {
+            window.refreshRetrospectiveIfOpen();
+        }
+
+        lightboxPhotos.splice(lightboxIndex, 1);
+        closeDeletePhotoConfirm();
+
+        if (lightboxPhotos.length === 0) {
+            closeLightbox();
+        } else {
+            lightboxIndex = Math.min(lightboxIndex, lightboxPhotos.length - 1);
+            updateLightbox();
+        }
+
+        if (typeof showToast === "function") {
+            showToast("🗑️ Foto excluída.");
+        }
+    } finally {
+        if (confirmBtn) confirmBtn.disabled = false;
     }
 });
 
