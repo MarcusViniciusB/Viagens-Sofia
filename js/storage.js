@@ -694,7 +694,7 @@ function exitTempMode() {
     if (typeof window.refreshRetrospectiveIfOpen === "function") {
         window.refreshRetrospectiveIfOpen();
     }
-    setSyncBadge("local");
+    setSyncBadge("local", true);
     if (typeof window.NossoMapaSincronizarTudo === "function") {
         window.NossoMapaSincronizarTudo();
     }

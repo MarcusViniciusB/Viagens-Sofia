@@ -762,23 +762,32 @@ body.night-mode .cartoon-btn-sm {
 
 body.night-mode .bg-creme,
 body.night-mode .bg-creme\/95,
+body.night-mode .bg-creme\/90,
 body.night-mode .bg-creme\/80,
+body.night-mode .bg-creme\/75,
+body.night-mode .bg-creme\/60,
 body.night-mode .bg-white,
 body.night-mode .bg-white\/95,
 body.night-mode .bg-white\/90,
+body.night-mode .bg-white\/85,
 body.night-mode .bg-white\/80,
-body.night-mode .bg-white\/75 {
+body.night-mode .bg-white\/75,
+body.night-mode .bg-white\/70,
+body.night-mode .bg-white\/60 {
     background-color: #273449 !important;
     color: #F1F5F9 !important;
 }
 
 body.night-mode .bg-ouro,
-body.night-mode .bg-ouro\/85,
+body.night-mode .bg-ouro\/85 {
+    color: #2D241E !important;
+}
+
 body.night-mode .bg-ouro\/40,
 body.night-mode .bg-ouro\/35,
 body.night-mode .bg-ouro\/30,
 body.night-mode .bg-ouro\/25 {
-    color: #2D241E !important;
+    color: #FDE68A !important;
 }
 
 body.night-mode .bg-ouro *,
@@ -793,7 +802,10 @@ body.night-mode .text-ink {
 
 body.night-mode .text-ink\/90,
 body.night-mode .text-ink\/80,
-body.night-mode .text-ink\/75,
+body.night-mode .text-ink\/75 {
+    color: #CBD5E1 !important;
+}
+
 body.night-mode .text-ink\/70,
 body.night-mode .text-ink\/65,
 body.night-mode .text-ink\/60,
@@ -801,6 +813,34 @@ body.night-mode .text-ink\/55,
 body.night-mode .text-ink\/50,
 body.night-mode .text-ink\/45 {
     color: #94A3B8 !important;
+}
+
+body.night-mode .text-terracota {
+    color: #FB923C !important;
+}
+
+body.night-mode .text-serraDark {
+    color: #86EFAC !important;
+}
+
+body.night-mode .text-amber-600,
+body.night-mode .text-amber-700,
+body.night-mode .text-amber-800 {
+    color: #FCD34D !important;
+}
+
+body.night-mode .border-ink {
+    border-color: #475569 !important;
+}
+
+body.night-mode .border-ink\/15,
+body.night-mode .border-ink\/20,
+body.night-mode .border-ink\/25 {
+    border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+body.night-mode .ring-ink {
+    --tw-ring-color: #F4B942 !important;
 }
 
 body.night-mode .bg-ouro .text-ink,
@@ -868,7 +908,7 @@ body.night-mode #toast {
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 0.75rem 0.75rem 3rem 0.75rem;
+    padding: 0.85rem;
 }
 
 .feed-carousel::-webkit-scrollbar {
@@ -964,4 +1004,15 @@ body.night-mode #mgFogGrad stop:nth-child(2) {
 body.night-mode #exploration-fog-layer > g {
     fill: #FFFFFF;
     opacity: 0.28;
+}
+
+/* Garante texto escuro em botões/elementos bg-ouro com text-ink no modo noturno */
+body.night-mode .bg-ouro.text-ink,
+body.night-mode .bg-ouro\/85.text-ink {
+    color: #2D241E !important;
+}
+
+/* Cabeçalhos com gradiente suave em modo noturno */
+body.night-mode .cartoon-card > .bg-gradient-to-r {
+    background-image: linear-gradient(to right, rgba(244, 185, 66, 0.16), #1E293B, rgba(200, 100, 59, 0.18)) !important;
 }

@@ -846,31 +846,29 @@ function renderRating(currentRating) {
     }
 }
 
-// Indicador de status de sincronização
-function setSyncBadge(state) {
-    const headerBadge = document.getElementById("header-sync-badge");
-    const syncDot = document.getElementById("sync-dot");
-    const syncText = document.getElementById("sync-text");
+// Alerta pop-up apenas quando não estiver sincronizado com a nuvem
+let lastSyncAlertState = null;
 
+function setSyncBadge(state, silent = false) {
     if (isTempSession || state === "temp") {
-        if (headerBadge) headerBadge.innerHTML = `<span>👀</span><span>Modo Temporário</span>`;
-        if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-ouro";
-        if (syncText) syncText.textContent = "Modo Temporário (não salva)";
+        lastSyncAlertState = "temp";
         return;
     }
 
     if (state === "synced") {
-        if (headerBadge) headerBadge.innerHTML = `<span>🟢</span><span>Sincronizado</span>`;
-        if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-serra";
-        if (syncText) syncText.textContent = "Sincronizado";
-    } else if (state === "saving") {
-        if (headerBadge) headerBadge.innerHTML = `<span>🟡</span><span>Salvando...</span>`;
-        if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-        if (syncText) syncText.textContent = "Salvando...";
-    } else {
-        if (headerBadge) headerBadge.innerHTML = `<span>🟠</span><span>Modo Local</span>`;
-        if (syncDot) syncDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
-        if (syncText) syncText.textContent = "Modo Local";
+        lastSyncAlertState = "synced";
+        return;
+    }
+
+    if (state === "saving") {
+        return;
+    }
+
+    if (!silent && lastSyncAlertState !== "local") {
+        lastSyncAlertState = "local";
+        if (typeof showToast === "function") {
+            showToast("⚠️ Sem sincronização com a nuvem. Alterações salvas localmente.");
+        }
     }
 }
 
