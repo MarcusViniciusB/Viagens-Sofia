@@ -1080,3 +1080,9 @@ body.fx-enabled.fx-balloons:not(.fx-paused):not(.fx-reduced-motion) .state-ballo
 body.fx-enabled.fx-balloons:not(.fx-paused):not(.fx-reduced-motion) .state-balloon-float-alt {
     animation: stateBalloonFloatAlt 15s ease-in-out infinite;
 }
+
+@media (max-width: 767px) {
+    body.feed-active #desktop-sidebar-header {
+        display: none !important;
+    }
+}
