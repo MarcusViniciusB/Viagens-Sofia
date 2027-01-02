@@ -885,3 +885,62 @@ body.night-mode #feed-modal {
     background-color: #0F172A !important;
 }
 
+
+/* =====================================================================
+   BARRA LATERAL ESQUERDA FULL-HEIGHT NO DESKTOP (MAXIMIZADA / MINIMIZADA)
+   ===================================================================== */
+@media (min-width: 768px) {
+    #btn-brazil-selector {
+        left: 280px;
+        transition: left 0.2s ease;
+    }
+    #bottom-sync-bar {
+        left: 280px;
+    }
+    body.sidebar-minimized #desktop-sidebar-header {
+        width: 72px;
+    }
+    body.sidebar-minimized .sidebar-expanded-only {
+        display: none !important;
+    }
+    body.sidebar-minimized #sidebar-brand-row {
+        justify-content: center;
+    }
+    body.sidebar-minimized #sidebar-actions-list {
+        align-items: center;
+    }
+    body.sidebar-minimized #sidebar-actions-list > .cartoon-btn-sm,
+    body.sidebar-minimized #btn-appearance-menu {
+        width: 44px;
+        height: 42px;
+        padding-left: 0;
+        padding-right: 0;
+        justify-content: center;
+    }
+    body.sidebar-minimized #appearance-popover {
+        margin-left: 18px;
+    }
+    body.sidebar-minimized #sidebar-footer-row {
+        justify-content: center;
+    }
+    body.sidebar-minimized #btn-logout {
+        width: 44px;
+        height: 42px;
+        padding-left: 0;
+        padding-right: 0;
+        justify-content: center;
+    }
+    body.sidebar-minimized #btn-toggle-header {
+        width: 44px;
+        height: 36px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 0;
+        padding-right: 0;
+        justify-content: center;
+    }
+    body.sidebar-minimized #btn-brazil-selector,
+    body.sidebar-minimized #bottom-sync-bar {
+        left: 96px;
+    }
+}

@@ -906,17 +906,16 @@ function setHeaderMinimized(minimized, persist = true) {
     const labelEl = document.getElementById("header-toggle-label");
     const isMin = Boolean(minimized);
 
-    headerBar.classList.toggle("hidden", isMin);
+    headerBar.classList.remove("hidden");
+    document.body.classList.toggle("sidebar-minimized", isMin);
     toggleBtn.setAttribute("aria-expanded", String(!isMin));
-    toggleBtn.title = isMin ? "Abrir barra superior" : "Minimizar barra superior";
+    toggleBtn.title = isMin ? "Maximizar barra lateral" : "Minimizar barra lateral";
     toggleBtn.classList.toggle("bg-ouro", isMin);
     toggleBtn.classList.toggle("bg-creme", !isMin);
 
-    if (iconEl) iconEl.textContent = isMin ? "▼" : "▲";
+    if (iconEl) iconEl.textContent = isMin ? "▶" : "◀";
     if (labelEl) {
-        labelEl.textContent = isMin ? "Abrir barra" : "Minimizar";
-        labelEl.classList.toggle("hidden", !isMin);
-        labelEl.classList.toggle("sm:inline", !isMin);
+        labelEl.textContent = isMin ? "Maximizar" : "Minimizar";
     }
 
     if (persist) {
@@ -929,8 +928,7 @@ function setHeaderMinimized(minimized, persist = true) {
 const btnToggleHeader = document.getElementById("btn-toggle-header");
 if (btnToggleHeader) {
     btnToggleHeader.addEventListener("click", () => {
-        const headerBar = document.getElementById("header-main-bar");
-        const currentlyMinimized = headerBar ? headerBar.classList.contains("hidden") : false;
+        const currentlyMinimized = document.body.classList.contains("sidebar-minimized");
         setHeaderMinimized(!currentlyMinimized, true);
     });
 }
