@@ -832,6 +832,7 @@
                 b.classList.toggle("ring-2", active);
                 b.classList.toggle("ring-ink", active);
                 b.classList.toggle("bg-ouro/30", active);
+                b.classList.toggle("bg-white", !active);
             });
             refreshRetrospective(false);
         });
@@ -1072,6 +1073,7 @@
                 b.classList.toggle("ring-2", active);
                 b.classList.toggle("ring-ink", active);
                 b.classList.toggle("bg-ouro/30", active);
+                b.classList.toggle("bg-white", !active);
             });
             refreshRetrospective(false);
         });
