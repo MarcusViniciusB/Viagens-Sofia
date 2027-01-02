@@ -184,9 +184,16 @@ function renderPhotos(place) {
                     communityPhotosCache.delete(place.id);
                 } catch (_) {}
             }
-            const realIdx = place.photos.indexOf(photo);
-            if (realIdx !== -1) {
-                place.photos.splice(realIdx, 1);
+            if (Array.isArray(place.photos)) {
+                const realIdx = place.photos.indexOf(photo);
+                if (realIdx !== -1) {
+                    place.photos.splice(realIdx, 1);
+                } else {
+                    place.photos = place.photos.filter((item) => {
+                        if (photo.id && item?.id) return item.id !== photo.id;
+                        return item?.url !== photo.url;
+                    });
+                }
             }
             renderPhotos(place);
             renderCityList();
@@ -867,9 +874,16 @@ document.getElementById("btn-confirm-delete-photo")?.addEventListener("click", a
             } catch (_) {}
         }
 
-        const realIdx = Array.isArray(place.photos) ? place.photos.indexOf(photo) : -1;
-        if (realIdx !== -1) {
-            place.photos.splice(realIdx, 1);
+        if (Array.isArray(place.photos)) {
+            const realIdx = place.photos.indexOf(photo);
+            if (realIdx !== -1) {
+                place.photos.splice(realIdx, 1);
+            } else {
+                place.photos = place.photos.filter((item) => {
+                    if (photo.id && item?.id) return item.id !== photo.id;
+                    return item?.url !== photo.url;
+                });
+            }
         }
 
         savePlaceToCloud(place);
