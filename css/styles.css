@@ -944,3 +944,24 @@ body.night-mode #feed-modal {
         left: 96px;
     }
 }
+
+/* Polaroid da retrospectiva sempre branca mesmo no modo noturno */
+body.night-mode .retro-polaroid-frame {
+    background-color: #FFFFFF !important;
+    color: #2D241E !important;
+}
+
+/* Névoa branca no modo exploração durante o modo noturno para melhor contraste */
+body.night-mode #mgFogGrad stop:nth-child(1),
+body.night-mode #mgFogGrad stop:nth-child(3) {
+    stop-color: #F8FAFC;
+    stop-opacity: 0.72;
+}
+body.night-mode #mgFogGrad stop:nth-child(2) {
+    stop-color: #E2E8F0;
+    stop-opacity: 0.64;
+}
+body.night-mode #exploration-fog-layer > g {
+    fill: #FFFFFF;
+    opacity: 0.28;
+}

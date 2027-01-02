@@ -860,8 +860,8 @@
                     const tilt = tilts[idx] || 0;
                     return `
                         <div class="relative ${spanClass} flex items-center justify-center min-h-0">
-                            <div class="relative w-full h-full bg-white rounded-[4px] border-[1.5px] border-[#2D241E] shadow-[0_5px_12px_rgba(0,0,0,0.22)] p-[6px] pb-[22px]"
-                                 style="transform: rotate(${tilt}deg);">
+                            <div class="retro-polaroid-frame relative w-full h-full rounded-[4px] border-[1.5px] border-[#2D241E] shadow-[0_5px_12px_rgba(0,0,0,0.22)] p-[6px] pb-[22px]"
+                                 style="background-color: #FFFFFF; transform: rotate(${tilt}deg);">
                                 <span class="absolute -top-3 left-1/2 -translate-x-1/2 text-base leading-none drop-shadow z-10 pointer-events-none">📌</span>
                                 <div class="w-full h-full overflow-hidden bg-ink/10 rounded-[2px]">
                                     <img src="${ph.url}" alt="${escapeHtml(ph.cityName)}" class="w-full h-full object-cover">

@@ -11,9 +11,8 @@ function updateExplorationFog() {
     if (!fogLayer || !clearSpotsGroup) return;
 
     const explorationActive = typeof gfxState !== "undefined" && Boolean(gfxState.explorationMode);
-    const fogActive = typeof isFeatureActive === "function" ? isFeatureActive("fog") : false;
 
-    if (!explorationActive || !fogActive) {
+    if (!explorationActive) {
         fogLayer.classList.add("hidden");
         return;
     }
