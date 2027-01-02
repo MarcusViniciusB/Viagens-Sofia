@@ -476,9 +476,9 @@
                     const carouselRect = feedCarousel.getBoundingClientRect();
                     const cards = feedCarousel.querySelectorAll(".feed-card");
                     for (const card of cards) {
-                        const relTop = card.getBoundingClientRect().top - carouselRect.top;
-                        if (relTop > padTop + 4 && relTop <= viewH * 0.1) {
-                            feedCarousel.scrollBy({ top: relTop - padTop, behavior: "smooth" });
+                        const delta = card.getBoundingClientRect().top - carouselRect.top - padTop;
+                        if (Math.abs(delta) > 4 && Math.abs(delta) <= viewH * 0.1) {
+                            feedCarousel.scrollBy({ top: delta, behavior: "smooth" });
                             break;
                         }
                     }
